@@ -1,7 +1,300 @@
-import { useEffect,useState } from "react";
-import type { PageId,WorldSnapshot } from "../domain/models";
+import { useEffect, useState } from "react";
+import type { PageId, WorldStatus } from "../domain/models";
 import { worldGateway } from "../data/gateway";
-const nav:Array<{id:PageId;label:string;mark:string}>=[{id:"home",label:"今日",mark:"✦"},{id:"chat",label:"对话",mark:"◌"},{id:"tasks",label:"任务",mark:"✓"},{id:"calendar",label:"日历",mark:"□"},{id:"practice",label:"练习",mark:"♪"},{id:"character",label:"角色",mark:"◇"},{id:"console",label:"控制台",mark:"⌁"},{id:"settings",label:"设置",mark:"⚙"}];
-const copy:Record<PageId,{eyebrow:string;title:string;body:string}>={home:{eyebrow:"SEPTEMBER 02 · EVENING",title:"世界正在继续",body:"这里会呈现今天真正值得留意的事，而不是把生活压缩成奖励数字。"},chat:{eyebrow:"CONVERSATION",title:"对话",body:"角色接入将在人物、记忆与知识边界完成后启用。"},tasks:{eyebrow:"REALITY BRIDGE",title:"任务",body:"任务是现实记录，不会被兑换为好感度。"},calendar:{eyebrow:"WORLD TIME",title:"日历",body:"现实时间与角色计划将在这里相遇。"},practice:{eyebrow:"PRACTICE LOG",title:"圆号练习",body:"记录练习本身，保留归属与访问权限。"},character:{eyebrow:"PERSON ENTITY",title:"角色",body:"人物不是提示词卡；她拥有独立生活与信息边界。"},console:{eyebrow:"DEVELOPER VIEW",title:"控制台",body:"诊断只显示问题类别，封存信息默认保持隐藏。"},settings:{eyebrow:"LOCAL FIRST",title:"设置",body:"模型、权限、世界规则和存储位置都将可检查。"}};
-export function App(){const [page,setPage]=useState<PageId>("home");const [world,setWorld]=useState<WorldSnapshot|null>(null);useEffect(()=>{void worldGateway.snapshot().then(setWorld);},[]);const current=copy[page];return <main className="shell"><aside><div className="brand"><span>H</span><div>Hikari<small>RESONANCE</small></div></div><nav>{nav.map(item=><button className={page===item.id?"active":""} onClick={()=>setPage(item.id)} key={item.id}><i>{item.mark}</i>{item.label}</button>)}</nav><div className="local"><b>● 本地世界</b><small>{world?.canonVersion?`Canon ${world.canonVersion}`:"正在连接…"}</small></div></aside><section className="stage"><header><span>{current.eyebrow}</span><div className="window-dots">— □ ×</div></header><article><div className="orb"><span></span></div><p className="eyebrow">{current.eyebrow}</p><h1>{current.title}</h1><p className="lead">{current.body}</p>{page==="home"&&<div className="cards"><section><small>当前角色</small><h2>尚未生成</h2><p>人物创建属于下一里程碑。</p></section><section><small>世界状态</small><h2>{world?"运行中":"载入中"}</h2><p>{world?new Date(world.logicalTime).toLocaleString("zh-CN"):"正在读取本地时间"}</p></section><section><small>待处理事件</small><h2>{world?.pendingEvents??"—"}</h2><p>事件日志已预留同步边界。</p></section></div>}</article><footer>HIKARI RESONANCE · PROTOTYPE 0.1</footer></section></main>}
 
+const nav: Array<{ id: PageId; label: string; mark: string }> = [
+  { id: "home", label: "今日", mark: "✦" },
+  { id: "chat", label: "对话", mark: "◌" },
+  { id: "tasks", label: "任务", mark: "✓" },
+  { id: "calendar", label: "日历", mark: "□" },
+  { id: "practice", label: "练习", mark: "♪" },
+  { id: "character", label: "角色", mark: "◇" },
+  { id: "console", label: "控制台", mark: "⌁" },
+  { id: "settings", label: "设置", mark: "⚙" },
+];
+
+const copy: Record<PageId, { eyebrow: string; title: string; body: string }> = {
+  home: {
+    eyebrow: "WORLD STATUS",
+    title: "世界正在继续",
+    body: "世界身份、Canon 与时间都由本地 World Engine 持有，并在应用关闭后继续保持连续。",
+  },
+  chat: {
+    eyebrow: "CONVERSATION",
+    title: "对话",
+    body: "角色接入将在人物、记忆与知识边界完成后启用。",
+  },
+  tasks: {
+    eyebrow: "REALITY BRIDGE",
+    title: "任务",
+    body: "任务是现实记录，不会被兑换为好感度。",
+  },
+  calendar: {
+    eyebrow: "WORLD TIME",
+    title: "日历",
+    body: "现实时间与角色计划将在这里相遇。",
+  },
+  practice: {
+    eyebrow: "PRACTICE LOG",
+    title: "圆号练习",
+    body: "记录练习本身，保留归属与访问权限。",
+  },
+  character: {
+    eyebrow: "PERSON ENTITY",
+    title: "角色",
+    body: "人物不是提示词卡；她拥有独立生活与信息边界。",
+  },
+  console: {
+    eyebrow: "DEVELOPER VIEW",
+    title: "控制台",
+    body: "诊断只显示问题类别，封存信息默认保持隐藏。",
+  },
+  settings: {
+    eyebrow: "LOCAL FIRST",
+    title: "设置",
+    body: "模型、权限、世界规则和存储位置都将可检查。",
+  },
+};
+
+function formatTimestamp(timestamp: string | null, timezone?: string | null): string {
+  if (!timestamp) return "—";
+  try {
+    return new Intl.DateTimeFormat("zh-CN", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+      ...(timezone ? { timeZone: timezone } : {}),
+    }).format(new Date(timestamp));
+  } catch {
+    return timestamp;
+  }
+}
+
+function formatOffset(minutes: number | null): string {
+  if (minutes === null) return "—";
+  const sign = minutes >= 0 ? "+" : "−";
+  const absolute = Math.abs(minutes);
+  const hours = Math.floor(absolute / 60).toString().padStart(2, "0");
+  const remainder = (absolute % 60).toString().padStart(2, "0");
+  return "UTC" + sign + hours + ":" + remainder;
+}
+
+function clockLabel(status: WorldStatus | null): string {
+  if (!status || status.clockStatus === "UNAVAILABLE") return "不可用";
+  if (status.clockStatus === "PAUSED") return "已暂停";
+  return "流逝中 · " + (status.clockRate?.toFixed(1) ?? "1.0") + ":1";
+}
+
+function WorldStatusView({
+  status,
+  error,
+}: {
+  status: WorldStatus | null;
+  error: string | null;
+}) {
+  const canonError = status && !status.canon.loaded ? status.canon.message : null;
+  return (
+    <div className="world-status">
+      {(error || canonError) && (
+        <section className="status-error" role="alert">
+          <strong>世界未能安全载入</strong>
+          <p>{error ?? canonError}</p>
+        </section>
+      )}
+
+      <div className="status-badges" aria-label="系统状态">
+        <span className={status?.databaseStatus === "READY" ? "ok" : "pending"}>
+          <i /> Database {status?.databaseStatus === "READY" ? "Ready" : "Connecting"}
+        </span>
+        <span className={status?.canon.loaded ? "ok" : "pending"}>
+          <i /> Canon {status?.canon.loaded ? "Loaded" : "Unavailable"}
+        </span>
+        <span className={status?.clockStatus === "RUNNING" ? "ok" : "pending"}>
+          <i /> Clock {status?.clockStatus ?? "Connecting"}
+        </span>
+      </div>
+
+      <div className="time-grid">
+        <section className="time-card real-time">
+          <small>REAL / SYSTEM TIME</small>
+          <strong>{formatTimestamp(status?.systemTimestamp ?? null)}</strong>
+          <p>由 Rust 读取的当前系统时间</p>
+        </section>
+        <section className="time-card world-time">
+          <small>WORLD TIME</small>
+          <strong>
+            {formatTimestamp(status?.worldTimestamp ?? null, status?.timezone)}
+          </strong>
+          <p>
+            {status?.timezone ?? "等待 Canon"} · {formatOffset(status?.utcOffsetMinutes ?? null)}
+          </p>
+        </section>
+      </div>
+
+      <div className="world-grid">
+        <section className="detail-card identity-card">
+          <small>WORLD IDENTITY</small>
+          <h2>{status?.worldDisplayName ?? "世界尚未载入"}</h2>
+          <dl>
+            <div>
+              <dt>本地世界 ID</dt>
+              <dd>{status?.worldId ?? "—"}</dd>
+            </div>
+            <div>
+              <dt>Canon 世界 ID</dt>
+              <dd>{status?.canonWorldId ?? "—"}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="detail-card">
+          <small>CANON</small>
+          <h2>{status?.canon.loaded ? "v" + status.canonVersion : "加载失败"}</h2>
+          <dl>
+            <div>
+              <dt>完整性</dt>
+              <dd>{status?.canon.loaded ? "已验证" : "不可用"}</dd>
+            </div>
+            <div>
+              <dt>最小实体</dt>
+              <dd>{status?.canon.entityCount ?? "—"}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="detail-card">
+          <small>WORLD CLOCK</small>
+          <h2>{clockLabel(status)}</h2>
+          <dl>
+            <div>
+              <dt>调试偏移</dt>
+              <dd>{status?.debugTimeShiftSeconds ?? 0} 秒</dd>
+            </div>
+            <div>
+              <dt>时钟锚点</dt>
+              <dd>{formatTimestamp(status?.anchorWorldTimestamp ?? null, status?.timezone)}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="detail-card continuity-card">
+          <small>PERSISTENT CONTINUITY</small>
+          <h2>本地世界已持续存在</h2>
+          <dl>
+            <div>
+              <dt>本次打开</dt>
+              <dd>{formatTimestamp(status?.lastOpenSystemTimestamp ?? null)}</dd>
+            </div>
+            <div>
+              <dt>上次打开</dt>
+              <dd>
+                {status?.previousOpenSystemTimestamp
+                  ? formatTimestamp(status.previousOpenSystemTimestamp)
+                  : "首次记录"}
+              </dd>
+            </div>
+            <div>
+              <dt>上次模拟时间</dt>
+              <dd>
+                {formatTimestamp(
+                  status?.lastSimulatedWorldTimestamp ?? null,
+                  status?.timezone,
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>待处理事件</dt>
+              <dd>{status?.pendingEvents ?? "—"}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export function App() {
+  const [page, setPage] = useState<PageId>("home");
+  const [world, setWorld] = useState<WorldStatus | null>(null);
+  const [worldError, setWorldError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        const status = await worldGateway.status();
+        if (active) {
+          setWorld(status);
+          setWorldError(null);
+        }
+      } catch (reason) {
+        if (active) {
+          setWorldError(reason instanceof Error ? reason.message : String(reason));
+        }
+      }
+    };
+
+    void refresh();
+    const interval = window.setInterval(() => void refresh(), 1_000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  const current = copy[page];
+  return (
+    <main className="shell">
+      <aside>
+        <div className="brand">
+          <span>H</span>
+          <div>
+            Hikari<small>RESONANCE</small>
+          </div>
+        </div>
+        <nav>
+          {nav.map((item) => (
+            <button
+              className={page === item.id ? "active" : ""}
+              onClick={() => setPage(item.id)}
+              key={item.id}
+            >
+              <i>{item.mark}</i>
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        <div className="local">
+          <b>● 本地世界</b>
+          <small>
+            {world?.canon.loaded
+              ? world.worldDisplayName + " · Canon " + world.canonVersion
+              : "正在连接 World Engine…"}
+          </small>
+        </div>
+      </aside>
+
+      <section className="stage">
+        <header>
+          <span>{current.eyebrow}</span>
+          <div className="window-dots">— □ ×</div>
+        </header>
+        <article className={page === "home" ? "world-home" : ""}>
+          <div className="orb">
+            <span />
+          </div>
+          <p className="eyebrow">{current.eyebrow}</p>
+          <h1>{current.title}</h1>
+          <p className="lead">{current.body}</p>
+          {page === "home" && <WorldStatusView status={world} error={worldError} />}
+        </article>
+        <footer>HIKARI RESONANCE · PROTOTYPE 0.1</footer>
+      </section>
+    </main>
+  );
+}

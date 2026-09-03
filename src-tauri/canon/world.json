@@ -1,0 +1,35 @@
+{
+  "canonVersion": "0.1.0",
+  "world": {
+    "worldId": "world_saint_garden_001",
+    "displayName": "圣栀世界",
+    "clock": {
+      "timezone": "Asia/Shanghai",
+      "utcOffsetMinutes": 480,
+      "rate": 1.0,
+      "paused": false,
+      "debugTimeShiftSeconds": 0
+    }
+  },
+  "entities": [
+    {
+      "id": "city_saint_garden_001",
+      "entityType": "city",
+      "displayName": "圣栀市",
+      "parentId": "world_saint_garden_001"
+    },
+    {
+      "id": "location_clock_validation_001",
+      "entityType": "test_location",
+      "displayName": "世界时钟观测点",
+      "parentId": "city_saint_garden_001"
+    },
+    {
+      "id": "organization_canon_validation_001",
+      "entityType": "test_organization",
+      "displayName": "Canon 验证组织",
+      "parentId": "city_saint_garden_001",
+      "referenceIds": ["location_clock_validation_001"]
+    }
+  ]
+}

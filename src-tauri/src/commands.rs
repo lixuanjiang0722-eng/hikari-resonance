@@ -4,7 +4,9 @@ use crate::{
         AppendEventResult, PlayerRealityRecord, RealityRecordInput, SqliteRepository,
         TimelineEvent, WorldSnapshot,
     },
+    world::{WorldEngine, WorldStatus},
 };
+use chrono::Utc;
 use tauri::State;
 
 type CommandResult<T> = Result<T, String>;
@@ -13,6 +15,17 @@ type CommandResult<T> = Result<T, String>;
 pub async fn get_world_snapshot(database: State<'_, Database>) -> CommandResult<WorldSnapshot> {
     SqliteRepository::new(&database)
         .world_snapshot()
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn get_world_status(
+    database: State<'_, Database>,
+    world_engine: State<'_, WorldEngine>,
+) -> CommandResult<WorldStatus> {
+    world_engine
+        .status(&database, Utc::now())
         .await
         .map_err(|error| error.to_string())
 }
@@ -51,4 +64,3 @@ pub async fn list_player_reality_records(
         .await
         .map_err(|error| error.to_string())
 }
-
