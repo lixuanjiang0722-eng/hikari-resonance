@@ -1,0 +1,12 @@
+export type Visibility = "PLAYER" | "DISCOVERED" | "SEALED" | "DEVELOPER_SECRET";
+export type PageId = "home" | "chat" | "tasks" | "calendar" | "practice" | "character" | "console" | "settings";
+
+export interface WorldSnapshot { worldId:string; canonVersion:string; logicalTime:string; pendingEvents:number; }
+export interface CharacterPresence { characterId:string; displayName:string; activity:string; available:boolean; nextTransition?:string; }
+export interface TimelineEvent<T = unknown> { eventId:string; deviceId:string; occurredAt:string; recordedAt:string; origin:string; schemaVersion:number; kind:string; payload:T; }
+export interface RealityRecord { recordId:string; kind:"task"|"practice"|"study"|"calendar"; occurredAt:string; summary:string; visibility:Visibility; }
+export interface ModelProvider { readonly id:string; generate(request:ModelRequest):Promise<ModelResult>; }
+export interface ModelRequest { purpose:string; context:readonly ContextSlice[]; }
+export interface ContextSlice { sourceId:string; visibility:Visibility; content:string; }
+export interface ModelResult { speech:string; proposedActions:readonly ProposedAction[]; }
+export interface ProposedAction { type:string; motive:string; payload:unknown; }
