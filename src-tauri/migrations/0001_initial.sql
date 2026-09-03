@@ -59,4 +59,3 @@ SELECT 'active_world_id', world_id
 FROM worlds
 ORDER BY created_at, world_id
 LIMIT 1;
-
