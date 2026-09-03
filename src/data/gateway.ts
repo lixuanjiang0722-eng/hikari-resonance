@@ -6,10 +6,12 @@ import type {
   RealityRecordInput,
   TimelineEvent,
   WorldSnapshot,
+  WorldStatus,
 } from "../domain/models";
 
 export interface WorldGateway {
   snapshot(): Promise<WorldSnapshot>;
+  status(): Promise<WorldStatus>;
   presence(): Promise<CharacterPresence | null>;
   appendEvent(event: TimelineEvent): Promise<AppendEventResult>;
 }
@@ -21,6 +23,7 @@ export interface RealityRepository {
 
 export const worldGateway: WorldGateway = {
   snapshot: () => invoke<WorldSnapshot>("get_world_snapshot"),
+  status: () => invoke<WorldStatus>("get_world_status"),
   async presence() {
     return null;
   },

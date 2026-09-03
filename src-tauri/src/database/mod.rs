@@ -1,8 +1,6 @@
 use sqlx::{
     migrate::{MigrateError, Migrator},
-    sqlite::{
-        SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous,
-    },
+    sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous},
     SqlitePool,
 };
 use std::{error::Error, fmt, fs, path::PathBuf};
@@ -16,6 +14,7 @@ pub enum DatabaseError {
     Sql(sqlx::Error),
     Json(serde_json::Error),
     InvalidVisibility(String),
+    InvalidWorldState(String),
 }
 
 impl fmt::Display for DatabaseError {
@@ -28,6 +27,7 @@ impl fmt::Display for DatabaseError {
             Self::InvalidVisibility(value) => {
                 write!(formatter, "invalid stored visibility value: {value}")
             }
+            Self::InvalidWorldState(message) => write!(formatter, "invalid world state: {message}"),
         }
     }
 }
@@ -100,4 +100,3 @@ impl Database {
         self.pool.close().await;
     }
 }
-

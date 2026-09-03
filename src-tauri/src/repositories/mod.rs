@@ -12,6 +12,43 @@ pub struct WorldSnapshot {
     pending_events: i64,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct WorldIdentityRecord {
+    pub world_id: String,
+    pub canon_version: String,
+    pub pending_events: i64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct WorldClockRecord {
+    pub world_id: String,
+    pub canon_world_id: String,
+    pub timezone_name: String,
+    pub utc_offset_minutes: i32,
+    pub clock_mode: String,
+    pub clock_rate: f64,
+    pub debug_time_shift_seconds: i64,
+    pub anchor_system_timestamp: String,
+    pub anchor_world_timestamp: String,
+    pub previous_open_system_timestamp: Option<String>,
+    pub last_open_system_timestamp: String,
+    pub last_simulated_world_timestamp: String,
+}
+
+pub(crate) struct NewWorldClockRecord<'value> {
+    pub world_id: &'value str,
+    pub canon_world_id: &'value str,
+    pub timezone_name: &'value str,
+    pub utc_offset_minutes: i32,
+    pub clock_mode: &'value str,
+    pub clock_rate: f64,
+    pub debug_time_shift_seconds: i64,
+    pub anchor_system_timestamp: &'value str,
+    pub anchor_world_timestamp: &'value str,
+    pub last_open_system_timestamp: &'value str,
+    pub last_simulated_world_timestamp: &'value str,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TimelineEvent {
@@ -113,6 +150,112 @@ impl<'database> SqliteRepository<'database> {
         })
     }
 
+    pub(crate) async fn world_identity(&self) -> DatabaseResult<WorldIdentityRecord> {
+        let row = sqlx::query(
+            r#"SELECT w.world_id, w.canon_version,
+                      (SELECT COUNT(*) FROM world_events e
+                       WHERE e.world_id = w.world_id AND e.applied_at IS NULL) AS pending_events
+               FROM worlds w
+               JOIN database_metadata m ON m.key = 'active_world_id' AND m.value = w.world_id"#,
+        )
+        .fetch_one(self.database.pool())
+        .await?;
+
+        Ok(WorldIdentityRecord {
+            world_id: row.try_get("world_id")?,
+            canon_version: row.try_get("canon_version")?,
+            pending_events: row.try_get("pending_events")?,
+        })
+    }
+
+    pub(crate) async fn world_clock(&self) -> DatabaseResult<Option<WorldClockRecord>> {
+        let row = sqlx::query(
+            r#"SELECT c.world_id, c.canon_world_id, c.timezone_name, c.utc_offset_minutes,
+                      c.clock_mode, c.clock_rate, c.debug_time_shift_seconds,
+                      c.anchor_system_timestamp, c.anchor_world_timestamp,
+                      c.previous_open_system_timestamp, c.last_open_system_timestamp,
+                      c.last_simulated_world_timestamp
+               FROM world_clock_state c
+               JOIN database_metadata m ON m.key = 'active_world_id' AND m.value = c.world_id"#,
+        )
+        .fetch_optional(self.database.pool())
+        .await?;
+
+        row.map(|row| {
+            Ok(WorldClockRecord {
+                world_id: row.try_get("world_id")?,
+                canon_world_id: row.try_get("canon_world_id")?,
+                timezone_name: row.try_get("timezone_name")?,
+                utc_offset_minutes: row.try_get("utc_offset_minutes")?,
+                clock_mode: row.try_get("clock_mode")?,
+                clock_rate: row.try_get("clock_rate")?,
+                debug_time_shift_seconds: row.try_get("debug_time_shift_seconds")?,
+                anchor_system_timestamp: row.try_get("anchor_system_timestamp")?,
+                anchor_world_timestamp: row.try_get("anchor_world_timestamp")?,
+                previous_open_system_timestamp: row.try_get("previous_open_system_timestamp")?,
+                last_open_system_timestamp: row.try_get("last_open_system_timestamp")?,
+                last_simulated_world_timestamp: row.try_get("last_simulated_world_timestamp")?,
+            })
+        })
+        .transpose()
+    }
+
+    pub(crate) async fn create_world_clock(
+        &self,
+        clock: &NewWorldClockRecord<'_>,
+    ) -> DatabaseResult<()> {
+        sqlx::query(
+            r#"INSERT INTO world_clock_state(
+                   world_id, canon_world_id, timezone_name, utc_offset_minutes, clock_mode,
+                   clock_rate, debug_time_shift_seconds, anchor_system_timestamp,
+                   anchor_world_timestamp, previous_open_system_timestamp,
+                   last_open_system_timestamp, last_simulated_world_timestamp
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)"#,
+        )
+        .bind(clock.world_id)
+        .bind(clock.canon_world_id)
+        .bind(clock.timezone_name)
+        .bind(clock.utc_offset_minutes)
+        .bind(clock.clock_mode)
+        .bind(clock.clock_rate)
+        .bind(clock.debug_time_shift_seconds)
+        .bind(clock.anchor_system_timestamp)
+        .bind(clock.anchor_world_timestamp)
+        .bind(clock.last_open_system_timestamp)
+        .bind(clock.last_simulated_world_timestamp)
+        .execute(self.database.pool())
+        .await?;
+        Ok(())
+    }
+
+    pub(crate) async fn record_world_open(
+        &self,
+        world_id: &str,
+        system_timestamp: &str,
+        simulated_world_timestamp: &str,
+    ) -> DatabaseResult<()> {
+        let result = sqlx::query(
+            r#"UPDATE world_clock_state
+               SET previous_open_system_timestamp = last_open_system_timestamp,
+                   last_open_system_timestamp = ?,
+                   last_simulated_world_timestamp = ?
+               WHERE world_id = ?"#,
+        )
+        .bind(system_timestamp)
+        .bind(simulated_world_timestamp)
+        .bind(world_id)
+        .execute(self.database.pool())
+        .await?;
+
+        if result.rows_affected() != 1 {
+            return Err(DatabaseError::InvalidWorldState(format!(
+                "expected one clock row for {world_id}, updated {}",
+                result.rows_affected()
+            )));
+        }
+        Ok(())
+    }
+
     pub async fn append_world_event(&self, event: &TimelineEvent) -> DatabaseResult<bool> {
         let mut transaction = self.database.pool().begin().await?;
         let applied = Self::insert_event(&mut transaction, event).await?;
@@ -204,14 +347,12 @@ impl<'database> SqliteRepository<'database> {
         Ok(result.rows_affected() == 1)
     }
 
-    async fn active_world_id(
-        transaction: &mut Transaction<'_, Sqlite>,
-    ) -> DatabaseResult<String> {
-        Ok(sqlx::query_scalar(
-            "SELECT value FROM database_metadata WHERE key = 'active_world_id'",
+    async fn active_world_id(transaction: &mut Transaction<'_, Sqlite>) -> DatabaseResult<String> {
+        Ok(
+            sqlx::query_scalar("SELECT value FROM database_metadata WHERE key = 'active_world_id'")
+                .fetch_one(&mut **transaction)
+                .await?,
         )
-        .fetch_one(&mut **transaction)
-        .await?)
     }
 }
 
@@ -285,17 +426,16 @@ mod tests {
         database.migrate().await.expect("rerun migrations");
         database.migrate().await.expect("rerun migrations again");
 
-        let migration_count: i64 =
-            sqlx::query_scalar("SELECT COUNT(*) FROM _sqlx_migrations WHERE version = 1")
-                .fetch_one(database.pool())
-                .await
-                .expect("count migration records");
+        let migration_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM _sqlx_migrations")
+            .fetch_one(database.pool())
+            .await
+            .expect("count migration records");
         let world_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM worlds")
             .fetch_one(database.pool())
             .await
             .expect("count worlds");
 
-        assert_eq!(migration_count, 1);
+        assert_eq!(migration_count, 2);
         assert_eq!(world_count, 1);
     }
 
@@ -306,7 +446,10 @@ mod tests {
         let database = Database::open(path.clone()).await.expect("open database");
         let repository = SqliteRepository::new(&database);
         assert!(repository
-            .record_reality_event(&event("event-persist"), &record("record-persist", Visibility::Player))
+            .record_reality_event(
+                &event("event-persist"),
+                &record("record-persist", Visibility::Player)
+            )
             .await
             .expect("write record"));
         database.close().await;
@@ -385,12 +528,15 @@ mod tests {
             .collect();
 
         assert_eq!(player_records.len(), 2);
-        assert!(!summaries.iter().any(|summary| summary.contains("record-visibility-2")));
-        assert!(!summaries.iter().any(|summary| summary.contains("record-visibility-3")));
+        assert!(!summaries
+            .iter()
+            .any(|summary| summary.contains("record-visibility-2")));
+        assert!(!summaries
+            .iter()
+            .any(|summary| summary.contains("record-visibility-3")));
         assert!(player_records.iter().all(|record| matches!(
             record.visibility,
             Visibility::Player | Visibility::Discovered
         )));
     }
 }
-
