@@ -1,7 +1,10 @@
+@import "./tokens.css";
+@import "./components/primitives.css";
+
 :root {
-  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
-  color: #eee9ff;
-  background: #0c0b13;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg-raised);
   font-synthesis: none;
 }
 
@@ -13,7 +16,7 @@ body {
   margin: 0;
   min-width: 900px;
   min-height: 100vh;
-  background: radial-gradient(circle at 70% 20%, #262038 0, #11101a 45%, #090910 100%);
+  background: radial-gradient(circle at 70% 20%, #262038 0, #11101a 45%, var(--color-bg) 100%);
 }
 
 button {
@@ -75,6 +78,16 @@ nav button {
   background: transparent;
   text-align: left;
   cursor: pointer;
+}
+
+nav button:hover {
+  color: var(--color-text-soft);
+  background: var(--color-surface-soft);
+}
+
+nav button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 nav button i {
@@ -212,64 +225,11 @@ h1 {
   margin-top: 28px;
 }
 
-.status-error {
-  margin-bottom: 14px;
-  padding: 14px 18px;
-  border: 1px solid #d47d8b55;
-  border-radius: 10px;
-  background: #6b243044;
-}
-
-.status-error strong {
-  color: #ffd2d9;
-}
-
-.status-error p {
-  margin: 6px 0 0;
-  color: #cfaab1;
-  font-size: 12px;
-}
-
 .status-badges {
   display: flex;
   gap: 9px;
   margin-bottom: 12px;
   flex-wrap: wrap;
-}
-
-.status-badges span {
-  display: inline-flex;
-  gap: 7px;
-  padding: 6px 10px;
-  align-items: center;
-  border: 1px solid #ffffff12;
-  border-radius: 999px;
-  color: #817990;
-  background: #0d0c14cc;
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.status-badges i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #8d849b;
-}
-
-.status-badges .ok {
-  color: #9ed2bc;
-  border-color: #6bb99426;
-}
-
-.status-badges .ok i {
-  background: #71c59c;
-  box-shadow: 0 0 8px #71c59c88;
-}
-
-.status-badges .pending i {
-  background: #b9a374;
 }
 
 .time-grid,
