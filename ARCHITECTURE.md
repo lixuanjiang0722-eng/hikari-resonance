@@ -152,7 +152,7 @@ Player-facing APIs must not return sealed contents. Debug tools should diagnose 
 
 ## Adult schema boundary
 
-v0.1 stores only architecture for adult relationship psychology. It may be loaded only for explicitly 20+ adult characters and only when relevant to the current context. Ordinary scenes should not include adult private-state context merely because it exists.
+v0.1 stores only architecture for adult relationship psychology. It may be loaded only for explicitly confirmed fictional adult characters aged 18 or older and only when relevant to the current context. Fantasy, desire, and consent are separate state; desire does not imply consent, and consent must be current and contextual. Ordinary scenes should not include adult private-state context merely because it exists, and productivity must never grant adult access.
 
 ## Provider abstraction
 

@@ -75,7 +75,7 @@ Each major character may have multiple secret clusters with truth, who knows, wh
 Explicit internal tensions such as intimacy vs autonomy or sincerity vs defensive joking. Store the two poles, triggers, normal resolution, and stress resolution.
 
 ### Adult Psychology
-Schema only in v0.1. Applies only to explicitly 20+ adult characters. Track attraction, intimacy needs, body comfort, shame, desire, fantasy, initiative, exploration, exclusivity, jealousy, privacy, power/role preferences, boundary confidence, risk tolerance, self-awareness, and aftercare needs. Enforce: fantasy != desire to enact; desire != consent; consent is current and contextual; preference toward one person does not automatically transfer to another.
+Schema only in v0.1. Applies only to explicitly confirmed fictional adult characters aged 18 or older. Track attraction, intimacy needs, body comfort, shame, desire, fantasy, initiative, exploration, exclusivity, jealousy, privacy, power/role preferences, boundary confidence, risk tolerance, self-awareness, and aftercare needs. Enforce: fantasy != desire to enact; desire != consent; consent is current and contextual; preference toward one person does not automatically transfer to another; adult access is never a productivity reward.
 
 ### Current Physical / Life State
 Fast-changing state: energy, fatigue, sleepiness, hunger, thirst, discomfort, pain, temperature comfort, stress, social battery, focus, restlessness, etc.

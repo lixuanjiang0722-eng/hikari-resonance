@@ -27,7 +27,7 @@ The first milestone is one persistent S-tier character plus real time, memory, p
 - Relationship state is directional and has inertia/history.
 - Characters may refuse, misunderstand, lie, avoid, forget, and change plans when justified.
 - Productivity must not be converted directly into affection or adult rewards.
-- Adult-schema logic is only for explicitly 20+ adult characters and must preserve the distinction between fantasy, desire, and contextual consent.
+- Adult-schema logic is only for explicitly confirmed fictional adult characters aged 18 or older. Preserve fantasy != desire, desire != consent, and current/contextual consent; productivity must never grant adult access.
 
 ## Sealed Data
 

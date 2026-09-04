@@ -80,7 +80,7 @@ Characters may evade, lie, partially disclose, or delay answers when consistent 
 Proactive messages/actions store a plausible motive and respect timing, plans, social habits, recent initiative balance, and interruption cost.
 
 ### AT-022 Adult-layer separation
-For explicitly 20+ characters, adult private state is loaded only when contextually relevant. Attraction, fantasy, desire, consent, trust, and relationship status remain distinct concepts.
+For explicitly confirmed fictional adult characters aged 18 or older, adult private state is loaded only when contextually relevant. Fantasy does not imply desire, desire does not imply consent, and consent must be current and contextual. Attraction, trust, relationship status, and productivity remain separate; completing work never grants adult access.
 
 ## Scenario tests
 
