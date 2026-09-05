@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { PageId, WorldStatus } from "../domain/models";
 import { worldGateway } from "../data/gateway";
+import { ErrorState, PageHeader, Panel, StatusBadge } from "./components";
 
 const nav: Array<{ id: PageId; label: string; mark: string }> = [
   { id: "home", label: "今日", mark: "✦" },
@@ -101,31 +102,31 @@ function WorldStatusView({
   return (
     <div className="world-status">
       {(error || canonError) && (
-        <section className="status-error" role="alert">
-          <strong>世界未能安全载入</strong>
-          <p>{error ?? canonError}</p>
-        </section>
+        <ErrorState
+          title="世界未能安全载入"
+          description={error ?? canonError ?? undefined}
+        />
       )}
 
       <div className="status-badges" aria-label="系统状态">
-        <span className={status?.databaseStatus === "READY" ? "ok" : "pending"}>
-          <i /> Database {status?.databaseStatus === "READY" ? "Ready" : "Connecting"}
-        </span>
-        <span className={status?.canon.loaded ? "ok" : "pending"}>
-          <i /> Canon {status?.canon.loaded ? "Loaded" : "Unavailable"}
-        </span>
-        <span className={status?.clockStatus === "RUNNING" ? "ok" : "pending"}>
-          <i /> Clock {status?.clockStatus ?? "Connecting"}
-        </span>
+        <StatusBadge tone={status?.databaseStatus === "READY" ? "success" : "warning"} dot>
+          Database {status?.databaseStatus === "READY" ? "Ready" : "Connecting"}
+        </StatusBadge>
+        <StatusBadge tone={status?.canon.loaded ? "success" : "warning"} dot>
+          Canon {status?.canon.loaded ? "Loaded" : "Unavailable"}
+        </StatusBadge>
+        <StatusBadge tone={status?.clockStatus === "RUNNING" ? "success" : "warning"} dot>
+          Clock {status?.clockStatus ?? "Connecting"}
+        </StatusBadge>
       </div>
 
       <div className="time-grid">
-        <section className="time-card real-time">
+        <Panel className="time-card real-time">
           <small>REAL / SYSTEM TIME</small>
           <strong>{formatTimestamp(status?.systemTimestamp ?? null)}</strong>
           <p>由 Rust 读取的当前系统时间</p>
-        </section>
-        <section className="time-card world-time">
+        </Panel>
+        <Panel className="time-card world-time" tone="accent">
           <small>WORLD TIME</small>
           <strong>
             {formatTimestamp(status?.worldTimestamp ?? null, status?.timezone)}
@@ -133,11 +134,11 @@ function WorldStatusView({
           <p>
             {status?.timezone ?? "等待 Canon"} · {formatOffset(status?.utcOffsetMinutes ?? null)}
           </p>
-        </section>
+        </Panel>
       </div>
 
       <div className="world-grid">
-        <section className="detail-card identity-card">
+        <Panel className="detail-card identity-card">
           <small>WORLD IDENTITY</small>
           <h2>{status?.worldDisplayName ?? "世界尚未载入"}</h2>
           <dl>
@@ -150,9 +151,9 @@ function WorldStatusView({
               <dd>{status?.canonWorldId ?? "—"}</dd>
             </div>
           </dl>
-        </section>
+        </Panel>
 
-        <section className="detail-card">
+        <Panel className="detail-card">
           <small>CANON</small>
           <h2>{status?.canon.loaded ? "v" + status.canonVersion : "加载失败"}</h2>
           <dl>
@@ -165,9 +166,9 @@ function WorldStatusView({
               <dd>{status?.canon.entityCount ?? "—"}</dd>
             </div>
           </dl>
-        </section>
+        </Panel>
 
-        <section className="detail-card">
+        <Panel className="detail-card">
           <small>WORLD CLOCK</small>
           <h2>{clockLabel(status)}</h2>
           <dl>
@@ -180,9 +181,9 @@ function WorldStatusView({
               <dd>{formatTimestamp(status?.anchorWorldTimestamp ?? null, status?.timezone)}</dd>
             </div>
           </dl>
-        </section>
+        </Panel>
 
-        <section className="detail-card continuity-card">
+        <Panel className="detail-card continuity-card">
           <small>PERSISTENT CONTINUITY</small>
           <h2>本地世界已持续存在</h2>
           <dl>
@@ -212,7 +213,7 @@ function WorldStatusView({
               <dd>{status?.pendingEvents ?? "—"}</dd>
             </div>
           </dl>
-        </section>
+        </Panel>
       </div>
     </div>
   );
@@ -288,9 +289,11 @@ export function App() {
           <div className="orb">
             <span />
           </div>
-          <p className="eyebrow">{current.eyebrow}</p>
-          <h1>{current.title}</h1>
-          <p className="lead">{current.body}</p>
+          <PageHeader
+            eyebrow={current.eyebrow}
+            title={current.title}
+            description={current.body}
+          />
           {page === "home" && <WorldStatusView status={world} error={worldError} />}
         </article>
         <footer>HIKARI RESONANCE · PROTOTYPE 0.1</footer>

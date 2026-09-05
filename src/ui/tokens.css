@@ -1,0 +1,66 @@
+:root {
+  color-scheme: dark;
+
+  --font-sans: "Segoe UI", "Microsoft YaHei", sans-serif;
+  --font-display: Georgia, "Songti SC", serif;
+  --font-mono: Consolas, "Microsoft YaHei", monospace;
+
+  --font-size-2xs: 9px;
+  --font-size-xs: 10px;
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 18px;
+  --font-size-xl: 24px;
+  --font-size-display: 48px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --line-height-tight: 1.25;
+  --line-height-body: 1.65;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  --color-bg: #090910;
+  --color-bg-raised: #0c0b13;
+  --color-surface: #14121d;
+  --color-surface-soft: #ffffff08;
+  --color-surface-hover: #ffffff0d;
+  --color-surface-active: #ffffff14;
+  --color-overlay: #07060bbd;
+  --color-border: #ffffff12;
+  --color-border-strong: #ffffff20;
+  --color-text: #eee9ff;
+  --color-text-soft: #aaa3b5;
+  --color-text-muted: #777185;
+  --color-text-faint: #5f596b;
+  --color-accent: #b696e9;
+  --color-accent-strong: #c8a9f5;
+  --color-accent-soft: #7655a533;
+  --color-accent-faint: #7655a512;
+  --color-success: #71c59c;
+  --color-success-soft: #6bb99426;
+  --color-warning: #d2b375;
+  --color-warning-soft: #8b6d2c33;
+  --color-danger: #df8292;
+  --color-danger-soft: #6b243044;
+  --color-focus: #cdb3ff;
+
+  --shadow-glow: 0 0 24px #8c5fbe18;
+  --shadow-dialog: 0 24px 80px #00000080, 0 0 40px #8c5fbe18;
+  --transition-fast: 120ms ease;
+  --transition-base: 180ms ease;
+}

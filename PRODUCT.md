@@ -19,7 +19,7 @@ It is **not** an AI chat app with anime skin, not a productivity app with affect
 9. **Persistent world** — characters retain plans, obligations, relationships, and continuity while the app is closed.
 10. **Configurable** — model choice, prompts, initiative, memory strategy, world rules, and character configuration must be inspectable and adjustable.
 11. **No forced productivity** — characters must not become tutors or task nags unless their personality and context justify it.
-12. **Adult content is relationship content** — adult systems, when enabled, apply only to clearly 20+ adult characters and must never be unlocked by task completion or productivity points.
+12. **Adult content is relationship content** — adult systems, when enabled, apply only to explicitly confirmed fictional adult characters aged 18 or older. Fantasy is not desire, desire is not consent, and consent must be current and contextual. Adult access must never be unlocked by task completion or productivity points.
 
 ## v0.1 scope
 
