@@ -1,8 +1,8 @@
 use crate::{
     database::Database,
     repositories::{
-        AppendEventResult, PlayerRealityRecord, RealityRecordInput, SqliteRepository,
-        TimelineEvent, WorldSnapshot,
+        AppendEventResult, CreateTaskInput, PlayerRealityRecord, RealityRecordInput, RealityTask,
+        SqliteRepository, TimelineEvent, WorldSnapshot,
     },
     world::{WorldEngine, WorldStatus},
 };
@@ -61,6 +61,36 @@ pub async fn list_player_reality_records(
 ) -> CommandResult<Vec<PlayerRealityRecord>> {
     SqliteRepository::new(&database)
         .player_reality_records()
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn list_reality_tasks(database: State<'_, Database>) -> CommandResult<Vec<RealityTask>> {
+    SqliteRepository::new(&database)
+        .list_reality_tasks()
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn create_reality_task(
+    database: State<'_, Database>,
+    input: CreateTaskInput,
+) -> CommandResult<RealityTask> {
+    SqliteRepository::new(&database)
+        .create_reality_task(input)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn complete_reality_task(
+    database: State<'_, Database>,
+    task_id: String,
+) -> CommandResult<RealityTask> {
+    SqliteRepository::new(&database)
+        .complete_reality_task(&task_id)
         .await
         .map_err(|error| error.to_string())
 }
