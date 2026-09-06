@@ -37,10 +37,18 @@ Stores episodic, semantic, emotional, relational, procedural, and identity memor
 Owns real/world clock mapping, calendars, locations, NPC schedules, events, catch-up simulation, and canon version references.
 
 ### Reality Bridge
-Owns tasks, calendar entries, horn practice, study logs, life logs, and access policies. Reality data is not globally visible to all characters.
+Owns factual real-life records, provenance, and permissions. Reserved domains are Tasks, Calendar, Horn Practice, Study, Finance, Life Logs, and Decision Journal. It must not silently turn facts into psychological conclusions. Reality data is not globally visible to all characters.
+
+### Growth Engine
+Performs longitudinal interpretation over permitted reality data. Owns analytical concepts such as observations, evidence, interpretations, patterns, competency hypotheses, goals, experiments, reflections, longitudinal changes, and reports. It does not own raw reality facts or character relationship mutations. Detailed future boundaries appear below.
 
 ### Reality Coach
 A separate AI role with analytical permission over explicitly granted reality data. It is not a romance character and must not silently leak its full analysis into character contexts.
+
+Future capabilities include immediate advice, decision analysis, finance reasoning, study analysis, horn-practice analysis, communication review, scenario simulation, and training sessions. These capabilities consume permitted evidence and analyses; model output remains subject to validation and cannot establish canonical facts by assertion.
+
+### Character Layer
+The character experience uses the Character, Relationship, Memory, and AI engines with per-character knowledge boundaries. It is separate from Reality Bridge, Growth Engine, and Reality Coach. Characters receive only explicitly permissioned reality/growth information or information legitimately learned, shared, or observed in-world; access granted to the coach or growth analysis does not grant access to characters.
 
 ### AI Engine
 Contains Context Builder, Knowledge Filter, Memory Retrieval, Model Router, structured-response parsing, and validation.
@@ -139,6 +147,48 @@ The world should show continuity without manufacturing excessive drama during ab
 ## Reality permissions
 
 Reality records carry explicit visibility policies. Example: horn-practice raw logs may be fully accessible to Reality Coach, conditionally accessible to a horn colleague after legitimate sharing, summary-only to a roommate, and invisible to unrelated NPCs.
+
+## Growth architecture reservation (future; no runtime schema yet)
+
+The following concepts reserve future architecture, not current implementations, database tables, migrations, or a commitment to expand v0.1. The four layers above remain separate: Reality Bridge stores facts and provenance; Growth Engine derives longitudinal analysis; Reality Coach provides analytical interaction; Character Layer performs the GAL experience within its own knowledge boundaries. Database owns facts, rule engines own mutations, and AI remains an actor/interpreter rather than world authority.
+
+### Evidence and longitudinal interpretation
+
+**OBSERVATION != INTERPRETATION.** An observation describes recorded or reported behavior with its source; an interpretation proposes what that behavior might mean. Self-reports retain their reported status rather than becoming independently verified facts. For example, three recorded practice sessions are evidence of those records, not proof of persistence or a psychological trait.
+
+Every meaningful interpretation must retain evidence/provenance, confidence, the time range it describes, uncertainty and limits, and a way to revise it when contradicted. Keep derived observations traceable to source records and distinguish patterns from competency hypotheses. Sparse, missing, conflicting, or context-limited evidence requires restraint; absence of a log is not proof an activity did not happen. Do not infer stable traits or diagnoses from isolated records.
+
+Longitudinal changes compare evidence within explicit time ranges and contexts. Contradictory evidence must permit weakening, revising, or withdrawing a hypothesis while retaining prior interpretation history and the reason for revision. New interpretations never silently overwrite source facts.
+
+Reserved growth domains are cognition / reasoning, emotional intelligence, communication, relationship skills, decision making, finance / money management, learning, professional development, self-management, values / identity, and practical life competence. Possible qualitative states include unknown, insufficient evidence, emerging, observed strength, observed difficulty, mixed, and context dependent. These are design examples; exact runtime schema is deferred. Do not collapse domains into one-dimensional scores or invent IQ, EQ, or Financial Intelligence measurements. Legitimate external standardized assessment results may be imported with provenance, assessment date, context, and limitations, without being relabeled as native engine measurements.
+
+### Finance reservation
+
+Reserve accounts / money sources, income, expenses, transfers, categories, recurring expenses, planned expenses, budgets, savings, and financial goals. Finance is not implemented by Task 003.6.
+
+Future analysis must distinguish **FACT**, **ASSUMPTION**, **FORECAST**, and **RECOMMENDATION**. Observed transactions are facts with provenance; scenario inputs are assumptions; calculated possible outcomes are forecasts; proposed actions are recommendations. A planned expense is not an actual transaction. Forecasts retain their input assumptions, time range, and uncertainty and must never silently become actual balances or spending records.
+
+Future scenarios may explore studying in Germany, buying major equipment, masterclass affordability, part-time work, and savings targets. Recommendations do not authorize transactions or canonical record changes.
+
+### Decision Journal reservation
+
+Reserve decision, timestamp, context, options, known information, assumptions, expected outcome, selected option, reasoning, confidence, risks, opportunity cost, emotional state, later review, actual outcome, and lessons.
+
+**Later outcomes must never rewrite what the player actually knew at decision time.** Preserve the original decision-time record and link later reviews, corrections, outcomes, and lessons separately with their own provenance and times. A favorable or unfavorable outcome does not retroactively prove the original reasoning was sound or unsound.
+
+### Reports reservation
+
+Reserve weekly reflection, monthly growth report, semester / seasonal report, annual report, and long-term life snapshot. Each distinguishes **OBSERVED FACTS**, **PATTERNS**, **INTERPRETATIONS**, **UNCERTAINTIES**, **PROGRESS**, **RISKS**, and **POSSIBLE EXPERIMENTS**. Reports retain the time range and evidence supporting their claims, acknowledge missing evidence, and reflect hypothesis revisions. No fake praise/punishment scoring or automatic relationship rewards.
+
+### Growth privacy and character boundaries
+
+Preserve local-first storage and processing by default. Any future external model request must respect explicit permission for the selected data and purpose; local storage alone is not permission to send data to a provider.
+
+Distinguish permissions for raw reality records, derived observations, interpretations, competency hypotheses, reports, and character-facing summaries. Permission to read one category never implicitly grants another; transformations and summaries must not bypass source restrictions. Enforce access when constructing contexts and retrieving derived material. Existence of data does not grant character access, and permission for Growth Engine or Reality Coach is not permission for Character Layer.
+
+Character-facing information should be a relevant, natural summary such as “Jason has been practicing German more consistently lately.” It must have a permitted or legitimate in-world source. Never automatically expose full private analysis or numeric labels such as “Jason persistence score = 73.” Characters may form their own fallible beliefs from legitimate evidence; those beliefs neither reveal private analysis nor become authoritative growth conclusions.
+
+Keep the productivity firewall across all four layers: **TASK COMPLETION != AFFECTION; PRACTICE != ROMANCE POINTS; FINANCIAL DISCIPLINE != RELATIONSHIP REWARD; GROWTH != ADULT ACCESS.** No hidden conversion is allowed. Relationship changes require legitimate shared history and existing relationship rules, not growth metrics, report outcomes, or productivity rewards.
 
 ## Sealed data
 

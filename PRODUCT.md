@@ -21,9 +21,47 @@ It is **not** an AI chat app with anime skin, not a productivity app with affect
 11. **No forced productivity** — characters must not become tutors or task nags unless their personality and context justify it.
 12. **Adult content is relationship content** — adult systems, when enabled, apply only to explicitly confirmed fictional adult characters aged 18 or older. Fantasy is not desire, desire is not consent, and consent must be current and contextual. Adult access must never be unlocked by task completion or productivity points.
 
+## Long-term product purposes
+
+Hikari Resonance has two long-term purposes: **GAL-first persistent life simulation** and **long-term personal development through a Growth Engine**. GAL first remains principle #1; growth supports the player's life over years without replacing the primary character experience.
+
+Reserve growth support for cognition / reasoning, emotional intelligence, communication, relationship skills, decision making, finance / money management, learning, professional development, self-management, values / identity, and practical life competence. These are contextual, multidimensional areas, not one-dimensional scores.
+
+The product must not become a generic productivity app, a streak/points app, a fake IQ/EQ test, a therapy simulator, or a life-coach chatbot with anime characters. It must never invent metrics such as `IQ = 143`, `EQ = 81`, or `Financial Intelligence = 74`. A score may be imported only from a legitimate external standardized assessment, retaining its source and limits; it is not a native Growth Engine measurement.
+
+### Four separate layers
+
+- **Reality Bridge:** factual real-life records, provenance, and permissions for Tasks, Calendar, Horn Practice, Study, Finance, Life Logs, and Decision Journal.
+- **Growth Engine:** longitudinal interpretation of permitted reality data, including evidence, patterns, competency hypotheses, goals, experiments, reflections, changes over time, and reports. Observation is not interpretation.
+- **Reality Coach:** a separate analytical AI role for future immediate advice, decision analysis, finance reasoning, study and horn-practice analysis, communication review, scenario simulation, and training sessions. It is not a romance character.
+- **Character Layer:** characters receive only explicitly permissioned information or information legitimately learned, shared, or observed in-world. Private growth analysis is never automatically supplied to characters.
+
+### Productivity firewall
+
+- **TASK COMPLETION != AFFECTION**
+- **PRACTICE != ROMANCE POINTS**
+- **FINANCIAL DISCIPLINE != RELATIONSHIP REWARD**
+- **GROWTH != ADULT ACCESS**
+
+Relationships may evolve naturally through legitimate shared history. No direct or hidden productivity-to-affection conversion, growth reward, or penalty may control relationship or adult access.
+
+### Future development tools
+
+Finance may later support real records and scenarios such as studying in Germany, buying major equipment, masterclass affordability, part-time work, and savings targets. Facts, assumptions, forecasts, and recommendations remain distinct.
+
+A Decision Journal may later preserve choices, decision-time knowledge and reasoning, and subsequent reviews without letting hindsight rewrite what the player actually knew.
+
+Future reports include weekly reflection, monthly growth reports, semester / seasonal reports, annual reports, and long-term life snapshots. They distinguish observed facts, patterns, interpretations, uncertainties, progress, risks, and possible experiments, without fake praise/punishment scoring.
+
+Growth information is sensitive and local-first. Raw records, derived observations, interpretations, competency hypotheses, reports, and character-facing summaries need distinct permissions. The existence of data never grants character access. Detailed evidence and privacy boundaries are defined in `ARCHITECTURE.md`.
+
 ## v0.1 scope
 
-The first playable prototype proves **one complete character can live consistently for 14 days**.
+The first playable prototype proves **one complete S-tier character can live consistently for 14 days**.
+
+Task 003.6 reserves future product and architecture concepts only; it adds no Growth Engine, Finance, Decision Journal, report runtime, or schema. The basic Reality Coach scope below does not imply all future analytical capabilities are included in v0.1.
+
+The approximate implementation sequence remains: **003.6 Growth Engine specification alignment → 004 Reality Tasks → Calendar → Horn Practice → Settings / Console → Reality Data Foundation as needed → Character Entity → Memory / Knowledge → AI Provider / Context Builder → First real character interaction → Initiative / Independent Life**. Task 004 is not started by this alignment.
 
 ### Included
 - Windows desktop app
@@ -45,6 +83,7 @@ The first playable prototype proves **one complete character can live consistent
 - Event log designed for future PC↔mobile sync
 
 ### Explicitly deferred
+- Full Growth Engine, Finance, Decision Journal, longitudinal reports, and advanced Reality Coach capabilities
 - Main plot
 - Magic storyline
 - Open-world map
