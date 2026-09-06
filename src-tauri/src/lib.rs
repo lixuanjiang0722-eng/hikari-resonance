@@ -26,7 +26,10 @@ pub fn run() {
             commands::get_world_status,
             commands::append_world_event,
             commands::record_reality_event,
-            commands::list_player_reality_records
+            commands::list_player_reality_records,
+            commands::list_reality_tasks,
+            commands::create_reality_task,
+            commands::complete_reality_task
         ])
         .run(tauri::generate_context!())
         .expect("error while running Hikari Resonance");

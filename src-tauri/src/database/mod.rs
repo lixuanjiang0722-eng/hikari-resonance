@@ -15,6 +15,7 @@ pub enum DatabaseError {
     Json(serde_json::Error),
     InvalidVisibility(String),
     InvalidWorldState(String),
+    InvalidTask(String),
 }
 
 impl fmt::Display for DatabaseError {
@@ -28,6 +29,7 @@ impl fmt::Display for DatabaseError {
                 write!(formatter, "invalid stored visibility value: {value}")
             }
             Self::InvalidWorldState(message) => write!(formatter, "invalid world state: {message}"),
+            Self::InvalidTask(message) => write!(formatter, "invalid task: {message}"),
         }
     }
 }

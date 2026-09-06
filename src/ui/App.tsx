@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { PageId, WorldStatus } from "../domain/models";
 import { worldGateway } from "../data/gateway";
 import { ErrorState, PageHeader, Panel, StatusBadge } from "./components";
+import { TasksPage } from "./pages/TasksPage";
 
 const nav: Array<{ id: PageId; label: string; mark: string }> = [
   { id: "home", label: "今日", mark: "✦" },
@@ -295,6 +296,7 @@ export function App() {
             description={current.body}
           />
           {page === "home" && <WorldStatusView status={world} error={worldError} />}
+          {page === "tasks" && <TasksPage />}
         </article>
         <footer>HIKARI RESONANCE · PROTOTYPE 0.1</footer>
       </section>

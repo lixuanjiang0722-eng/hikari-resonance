@@ -3,6 +3,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::{Row, Sqlite, Transaction};
 
+mod tasks;
+pub use tasks::{CreateTaskInput, RealityTask};
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WorldSnapshot {
@@ -435,7 +438,7 @@ mod tests {
             .await
             .expect("count worlds");
 
-        assert_eq!(migration_count, 2);
+        assert_eq!(migration_count, 3);
         assert_eq!(world_count, 1);
     }
 
