@@ -92,6 +92,16 @@ Minute-scale goals such as finish lunch, avoid a private topic, tease the player
 ### Initiative
 Proactive behavior is motivated, not random. Candidate motives include sharing, asking for help, loneliness, promise follow-up, curiosity, jealousy, practical needs, relationship maintenance, or spontaneous social impulse.
 
+## Reality and growth knowledge boundary (future reservation)
+
+The Character Layer is separate from Reality Bridge, Growth Engine, and the analytical Reality Coach. The coach is not a romance character. Growth observations, interpretations, competency hypotheses, and reports are private unless explicitly permissioned for the relevant character; characters may also know what they legitimately learned, shared, or observed in-world. The existence of records or analytical access by another role never grants character access.
+
+Character knowledge of reality/growth information must retain the legitimate source, learning time, confidence, and privacy constraints. Permission for a natural summary does not grant access to raw records or full private analysis. Prefer “Jason has been practicing German more consistently lately,” when supported and allowed, over “Jason persistence score = 73.” Never import full private Growth Engine analysis into character contexts automatically.
+
+An observed action, a character's fallible belief about it, and a Growth Engine interpretation remain distinct. Characters may misunderstand legitimate evidence; their beliefs are not authoritative player competency assessments. Native growth domains must not become one-dimensional IQ/EQ or other invented scores. Any legitimate external standardized assessment result remains an attributed external result and is still subject to character access rules.
+
+**TASK COMPLETION != AFFECTION; PRACTICE != ROMANCE POINTS; FINANCIAL DISCIPLINE != RELATIONSHIP REWARD; GROWTH != ADULT ACCESS.** Relationships may evolve from legitimate shared history within existing relationship rules, never through direct or hidden productivity reward conversion. These boundaries reserve future integration; they add no runtime fields or change the current character implementation scope.
+
 ## Change-rate layers
 
 1. **Immutable Core** — identity and locked historical facts.

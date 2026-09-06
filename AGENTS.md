@@ -4,6 +4,8 @@
 
 Build **Hikari Resonance**, a GAL-first, local-first AI persistent life simulation. Character continuity, information boundaries, independent NPC life, and reality-linked utility are higher priority than visual polish or feature count.
 
+The two long-term purposes are GAL-first persistent life simulation and long-term personal development. **GAL first remains principle #1.** Growth must not turn the product into a generic productivity app, a streak/points app, a fake IQ/EQ test, a therapy simulator, or a life-coach chatbot with anime characters.
+
 ## Architecture Rules
 
 - **Database owns facts. Rule engines own mutations. AI models interpret and perform.**
@@ -13,6 +15,11 @@ Build **Hikari Resonance**, a GAL-first, local-first AI persistent life simulati
 - Keep provider-specific AI code behind a provider interface.
 - Keep API keys out of SQLite, source files, logs, sync events, fixtures, and commits.
 - Prefer local-first behavior and offline-safe state transitions.
+- Keep four layers separate: Reality Bridge owns factual records/provenance/permissions; Growth Engine interprets permitted data longitudinally; Reality Coach is a separate analytical AI role, not a romance character; Character Layer uses only explicitly permissioned or legitimately learned in-world information.
+- Observation != interpretation. Meaningful growth interpretations require evidence/provenance, confidence, time range, uncertainty, and revision when contradicted. Weak evidence must not become a stable trait claim; never silently overwrite source facts.
+- Never invent IQ/EQ/Financial Intelligence scores. Only legitimate external standardized assessment results may be imported as attributed external results; native growth domains are contextual and multidimensional.
+- Keep permissions distinct for raw records, derived observations, interpretations, competency hypotheses, reports, and character-facing summaries. Data existence or coach access never grants character access; summaries must not bypass source restrictions or leak private analysis.
+- Finance facts, assumptions, forecasts, and recommendations remain distinct. Decision reviews and actual outcomes must never rewrite decision-time knowledge or reasoning.
 
 ## Scope Discipline
 
@@ -20,13 +27,17 @@ For v0.1, do **not** add main plot, magic systems, open-world maps, combat, Live
 
 The first milestone is one persistent S-tier character plus real time, memory, planning, initiative, tasks, practice logging, and debugging tools.
 
+The decisive v0.1 goal remains **one complete S-tier character living consistently for 14 days**. Task 003.6 is documentation / architecture reservation only: no runtime source, migrations, exact growth schema, Finance, Decision Journal, or reports implementation. If runtime changes appear necessary for this alignment, stop and report the conflict.
+
+The approximate sequence remains: 003.6 Growth Engine specification alignment → 004 Reality Tasks → Calendar → Horn Practice → Settings / Console → Reality Data Foundation as needed → Character Entity → Memory / Knowledge → AI Provider / Context Builder → First real character interaction → Initiative / Independent Life. Task 004 is not started by Task 003.6; stop after opening the alignment PR.
+
 ## Character Requirements
 
 - Characters are persistent Person Entities, not prompt cards.
 - Important character facts must exist before first encounter.
 - Relationship state is directional and has inertia/history.
 - Characters may refuse, misunderstand, lie, avoid, forget, and change plans when justified.
-- Productivity must not be converted directly into affection or adult rewards.
+- Productivity must not be converted directly or indirectly into affection or adult rewards. TASK COMPLETION != AFFECTION; PRACTICE != ROMANCE POINTS; FINANCIAL DISCIPLINE != RELATIONSHIP REWARD; GROWTH != ADULT ACCESS. Natural relationship changes require legitimate shared history, never hidden productivity conversion.
 - Adult-schema logic is only for explicitly confirmed fictional adult characters aged 18 or older. Preserve fantasy != desire, desire != consent, and current/contextual consent; productivity must never grant adult access.
 
 ## Sealed Data
