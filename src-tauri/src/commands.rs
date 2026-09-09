@@ -1,8 +1,8 @@
 use crate::{
     database::Database,
     repositories::{
-        AppendEventResult, CreateTaskInput, PlayerRealityRecord, RealityRecordInput, RealityTask,
-        SqliteRepository, TimelineEvent, WorldSnapshot,
+        AppSettings, AppendEventResult, CreateTaskInput, PlayerRealityRecord, RealityRecordInput,
+        RealityTask, SqliteRepository, TimelineEvent, UpdateAppSettingsInput, WorldSnapshot,
     },
     world::{WorldEngine, WorldStatus},
 };
@@ -10,6 +10,25 @@ use chrono::Utc;
 use tauri::State;
 
 type CommandResult<T> = Result<T, String>;
+
+#[tauri::command]
+pub async fn get_app_settings(database: State<'_, Database>) -> CommandResult<AppSettings> {
+    SqliteRepository::new(&database)
+        .get_app_settings()
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn update_app_settings(
+    database: State<'_, Database>,
+    input: UpdateAppSettingsInput,
+) -> CommandResult<AppSettings> {
+    SqliteRepository::new(&database)
+        .update_app_settings(input)
+        .await
+        .map_err(|error| error.to_string())
+}
 
 #[tauri::command]
 pub async fn get_world_snapshot(database: State<'_, Database>) -> CommandResult<WorldSnapshot> {

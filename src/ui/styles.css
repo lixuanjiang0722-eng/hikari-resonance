@@ -29,6 +29,23 @@ button {
   min-height: 100vh;
 }
 
+.shell[data-reduce-motion="true"],
+.shell[data-reduce-motion="true"] *,
+.shell[data-reduce-motion="true"] *::before,
+.shell[data-reduce-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell, .shell *, .shell *::before, .shell *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 aside {
   padding: 34px 22px;
   border-right: 1px solid #ffffff10;
