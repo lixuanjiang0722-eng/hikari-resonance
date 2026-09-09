@@ -63,6 +63,8 @@ Task 003.6 reserves future product and architecture concepts only; it adds no Gr
 
 The approximate implementation sequence remains: **003.6 Growth Engine specification alignment → 004 Reality Tasks → Calendar → Horn Practice → Settings / Console → Reality Data Foundation as needed → Character Entity → Memory / Knowledge → AI Provider / Context Builder → First real character interaction → Initiative / Independent Life**. Task 004 is not started by this alignment.
 
+Task 004.5 brings forward only a small Settings Foundation: local application preferences for startup page, time display, and reduced motion, with read-only world/data/privacy status. It does not start Calendar, Console, or any character/AI runtime and does not change the remaining roadmap.
+
 ### Included
 - Windows desktop app
 - Local SQLite state

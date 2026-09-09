@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { taskRepository, type TaskRepository } from "../../data/tasks";
+import type { TimeFormat } from "../../domain/settings";
+import { formatTimestamp } from "../formatters/dateTime";
 import type {
   RealityTask,
   TaskCategory,
@@ -50,21 +52,12 @@ const emptyTitles: Record<TaskFilter, string> = {
   completed: "暂无已完成的任务",
 };
 
-function formatTimestamp(timestamp: string): string {
-  return new Intl.DateTimeFormat("zh-CN", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date(timestamp));
-}
-
 export function TasksPage({
   repository = taskRepository,
+  timeFormat = "24h",
 }: {
   repository?: TaskRepository;
+  timeFormat?: TimeFormat;
 }) {
   const formId = useId();
   const [tasks, setTasks] = useState<RealityTask[]>([]);
@@ -335,16 +328,16 @@ export function TasksPage({
                 <dl className="task-timestamps">
                   <div>
                     <dt>创建时间</dt>
-                    <dd><time dateTime={task.createdAt}>{formatTimestamp(task.createdAt)}</time></dd>
+                    <dd><time dateTime={task.createdAt}>{formatTimestamp(task.createdAt, null, timeFormat, "compact")}</time></dd>
                   </div>
                   <div>
                     <dt>更新时间</dt>
-                    <dd><time dateTime={task.updatedAt}>{formatTimestamp(task.updatedAt)}</time></dd>
+                    <dd><time dateTime={task.updatedAt}>{formatTimestamp(task.updatedAt, null, timeFormat, "compact")}</time></dd>
                   </div>
                   {task.completedAt && (
                     <div>
                       <dt>完成时间</dt>
-                      <dd><time dateTime={task.completedAt}>{formatTimestamp(task.completedAt)}</time></dd>
+                      <dd><time dateTime={task.completedAt}>{formatTimestamp(task.completedAt, null, timeFormat, "compact")}</time></dd>
                     </div>
                   )}
                 </dl>

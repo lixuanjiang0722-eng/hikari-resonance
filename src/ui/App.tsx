@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PageId, WorldStatus } from "../domain/models";
 import { worldGateway } from "../data/gateway";
-import { ErrorState, PageHeader, Panel, StatusBadge } from "./components";
+import { ErrorState, PageHeader, Panel, StatusBadge, Toast } from "./components";
 import { TasksPage } from "./pages/TasksPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import { useAppSettings } from "./useAppSettings";
+import type { TimeFormat } from "../domain/settings";
+import { formatTimestamp, formatOffset } from "./formatters/dateTime";
 
 const nav: Array<{ id: PageId; label: string; mark: string }> = [
   { id: "home", label: "今日", mark: "✦" },
@@ -54,37 +58,9 @@ const copy: Record<PageId, { eyebrow: string; title: string; body: string }> = {
   settings: {
     eyebrow: "LOCAL FIRST",
     title: "设置",
-    body: "模型、权限、世界规则和存储位置都将可检查。",
+    body: "调整应用偏好，查看当前世界与本地数据状态。",
   },
 };
-
-function formatTimestamp(timestamp: string | null, timezone?: string | null): string {
-  if (!timestamp) return "—";
-  try {
-    return new Intl.DateTimeFormat("zh-CN", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      weekday: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-      ...(timezone ? { timeZone: timezone } : {}),
-    }).format(new Date(timestamp));
-  } catch {
-    return timestamp;
-  }
-}
-
-function formatOffset(minutes: number | null): string {
-  if (minutes === null) return "—";
-  const sign = minutes >= 0 ? "+" : "−";
-  const absolute = Math.abs(minutes);
-  const hours = Math.floor(absolute / 60).toString().padStart(2, "0");
-  const remainder = (absolute % 60).toString().padStart(2, "0");
-  return "UTC" + sign + hours + ":" + remainder;
-}
 
 function clockLabel(status: WorldStatus | null): string {
   if (!status || status.clockStatus === "UNAVAILABLE") return "不可用";
@@ -95,9 +71,11 @@ function clockLabel(status: WorldStatus | null): string {
 function WorldStatusView({
   status,
   error,
+  timeFormat,
 }: {
   status: WorldStatus | null;
   error: string | null;
+  timeFormat: TimeFormat;
 }) {
   const canonError = status && !status.canon.loaded ? status.canon.message : null;
   return (
@@ -124,13 +102,13 @@ function WorldStatusView({
       <div className="time-grid">
         <Panel className="time-card real-time">
           <small>REAL / SYSTEM TIME</small>
-          <strong>{formatTimestamp(status?.systemTimestamp ?? null)}</strong>
+          <strong>{formatTimestamp(status?.systemTimestamp ?? null, null, timeFormat)}</strong>
           <p>由 Rust 读取的当前系统时间</p>
         </Panel>
         <Panel className="time-card world-time" tone="accent">
           <small>WORLD TIME</small>
           <strong>
-            {formatTimestamp(status?.worldTimestamp ?? null, status?.timezone)}
+            {formatTimestamp(status?.worldTimestamp ?? null, status?.timezone, timeFormat)}
           </strong>
           <p>
             {status?.timezone ?? "等待 Canon"} · {formatOffset(status?.utcOffsetMinutes ?? null)}
@@ -179,7 +157,7 @@ function WorldStatusView({
             </div>
             <div>
               <dt>时钟锚点</dt>
-              <dd>{formatTimestamp(status?.anchorWorldTimestamp ?? null, status?.timezone)}</dd>
+              <dd>{formatTimestamp(status?.anchorWorldTimestamp ?? null, status?.timezone, timeFormat)}</dd>
             </div>
           </dl>
         </Panel>
@@ -190,13 +168,13 @@ function WorldStatusView({
           <dl>
             <div>
               <dt>本次打开</dt>
-              <dd>{formatTimestamp(status?.lastOpenSystemTimestamp ?? null)}</dd>
+              <dd>{formatTimestamp(status?.lastOpenSystemTimestamp ?? null, null, timeFormat)}</dd>
             </div>
             <div>
               <dt>上次打开</dt>
               <dd>
                 {status?.previousOpenSystemTimestamp
-                  ? formatTimestamp(status.previousOpenSystemTimestamp)
+                  ? formatTimestamp(status.previousOpenSystemTimestamp, null, timeFormat)
                   : "首次记录"}
               </dd>
             </div>
@@ -206,6 +184,7 @@ function WorldStatusView({
                 {formatTimestamp(
                   status?.lastSimulatedWorldTimestamp ?? null,
                   status?.timezone,
+                  timeFormat,
                 )}
               </dd>
             </div>
@@ -224,6 +203,16 @@ export function App() {
   const [page, setPage] = useState<PageId>("home");
   const [world, setWorld] = useState<WorldStatus | null>(null);
   const [worldError, setWorldError] = useState<string | null>(null);
+  const preferences = useAppSettings();
+  const startupHandled = useRef(false);
+  const [dismissedSettingsError, setDismissedSettingsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!preferences.loading && !startupHandled.current) {
+      startupHandled.current = true;
+      setPage(preferences.settings?.startupPage === "tasks" ? "tasks" : "home");
+    }
+  }, [preferences.loading, preferences.settings]);
 
   useEffect(() => {
     let active = true;
@@ -251,7 +240,7 @@ export function App() {
 
   const current = copy[page];
   return (
-    <main className="shell">
+    <main className="shell" data-reduce-motion={String(preferences.preferences.reduceMotion)}>
       <aside>
         <div className="brand">
           <span>H</span>
@@ -263,7 +252,10 @@ export function App() {
           {nav.map((item) => (
             <button
               className={page === item.id ? "active" : ""}
-              onClick={() => setPage(item.id)}
+              onClick={() => {
+                startupHandled.current = true;
+                setPage(item.id);
+              }}
               key={item.id}
             >
               <i>{item.mark}</i>
@@ -290,16 +282,33 @@ export function App() {
           <div className="orb">
             <span />
           </div>
-          <PageHeader
+          {page !== "settings" && <PageHeader
             eyebrow={current.eyebrow}
             title={current.title}
             description={current.body}
-          />
-          {page === "home" && <WorldStatusView status={world} error={worldError} />}
-          {page === "tasks" && <TasksPage />}
+          />}
+          {page === "home" && <WorldStatusView status={world} error={worldError} timeFormat={preferences.preferences.timeFormat} />}
+          {page === "tasks" && <TasksPage timeFormat={preferences.preferences.timeFormat} />}
+          {page === "settings" && <SettingsPage
+            settings={preferences.settings}
+            loading={preferences.loading}
+            saving={preferences.saving}
+            loadError={preferences.loadError}
+            onReload={preferences.reload}
+            onSave={preferences.save}
+            world={world}
+            worldError={worldError}
+          />}
         </article>
         <footer>HIKARI RESONANCE · PROTOTYPE 0.1</footer>
       </section>
+      <Toast
+        open={Boolean(preferences.loadError && preferences.loadError !== dismissedSettingsError)}
+        title="应用设置暂不可用"
+        message={preferences.loadError ?? undefined}
+        tone="warning"
+        onClose={() => setDismissedSettingsError(preferences.loadError)}
+      />
     </main>
   );
 }

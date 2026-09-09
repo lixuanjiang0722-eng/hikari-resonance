@@ -127,6 +127,16 @@ AT-023 through AT-031 are future-facing specification requirements, not claims o
 **Pass:** weekly, monthly, semester / seasonal, annual, and long-term reports distinguish observed facts, patterns, interpretations, uncertainties, progress, risks, and possible experiments, with evidence and explicit time ranges.
 **Fail:** reports manufacture praise/punishment scores, hide uncertainty, or convert growth or financial discipline into relationship or adult rewards.
 
+## Settings Foundation (Task 004.5)
+
+- A fresh database initializes `home / 24h / false`; saving `tasks / 12h / true` survives database reopen and application remount. Migration 0001→0004 preserves existing Task 004 tasks, events, Reality Records, and world identity.
+- Rust and database constraints reject invalid preference values. Missing singleton rows initialize safely; corrupt stored fields fall back independently. Failed writes roll back completely, and the UI reports failure, preserves the draft, re-reads authoritative state, and permits retry.
+- The saved startup page is applied once without overriding subsequent user navigation. Settings read failure falls back safely without blocking World Status.
+- The shared formatter changes actual World Status/open/simulation and task timestamps between Chinese 24-hour and 12-hour display while retaining timezone behavior. Invalid timestamps safely display a placeholder.
+- Reduced motion changes the observable application-root state and disables nonessential CSS animation/transitions; OS `prefers-reduced-motion` remains respected. Rust clock updates continue independently.
+- World/Canon, Local Data, language, and Privacy/AI remain read-only. There is no fake AI enable switch or provider/key editor, raw-SQL access, world editing, data deletion, or automatic character permission grant. Settings writes produce no factual events or Reality/Growth/Character mutations.
+- Native smoke tests use a separate app identity/database, not the user's normal save. Verify all three preferences and existing task data after a full app close/reopen, unchanged world identity, and functional World Status.
+
 ## Scenario tests
 
 ### ST-001 “I like matcha”

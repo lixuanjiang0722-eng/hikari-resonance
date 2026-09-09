@@ -22,6 +22,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            commands::get_app_settings,
+            commands::update_app_settings,
             commands::get_world_snapshot,
             commands::get_world_status,
             commands::append_world_event,

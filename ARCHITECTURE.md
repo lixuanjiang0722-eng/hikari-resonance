@@ -24,6 +24,14 @@ Mobile/STARVEIL is intentionally deferred, but the data model must not assume a 
 ### Presentation
 Home, Chat, Tasks, Calendar, Practice, Character View, Console, Settings.
 
+#### Settings Foundation (Task 004.5)
+
+App preferences are separate from world facts: `SettingsPage → typed settingsGateway → Tauri commands → Rust settings repository → SQLite`. Forward-only migration `0004_app_settings.sql` creates a typed singleton with defaults `startupPage=home`, `timeFormat=24h`, and `reduceMotion=false`. Earlier migrations remain unchanged. Rust validates writes, commits all preferences atomically with UTC timestamps, and returns authoritative stored values. Missing settings initialize safely; invalid stored fields fall back independently without rewriting other preferences.
+
+The UI explicitly saves a draft, retains it on failure, and re-reads authoritative state before retry. Startup uses the stored page once; read failure leaves Home/World Status usable. Shared timestamp formatting only presents Rust-returned times, and reduced motion only affects presentation while respecting the OS preference. Neither changes clock authority, Canon, world identity/history, tasks, Reality Records, growth conclusions, or character state.
+
+World, Local Data, language, and Privacy/AI sections are read-only and reuse existing public WorldStatus. No raw SQL, extra database permissions, sealed-data access, reset/export controls, or provider configuration are exposed. No external AI provider is configured or invoked; no character or Reality data is sent to external models.
+
 ### Character Engine
 Loads identity, personality, needs, beliefs, knowledge, goals, plans, relationships, secrets, adult-schema state, current state, and permissions.
 
