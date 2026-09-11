@@ -152,11 +152,11 @@ describe("SettingsPage", () => {
     expect(worldSection).toHaveTextContent("1 ×");
     expect(worldSection).toHaveTextContent("不是普通应用偏好");
     const privacy = screen.getByRole("region", { name: "隐私与 AI 状态，只读" });
-    expect(privacy).toHaveTextContent("未配置 / Disabled");
+    expect(privacy).toHaveTextContent("后端环境配置 · 状态见相处页");
     expect(privacy).toHaveTextContent("Local by default");
     expect(privacy).toHaveTextContent("Protected");
     expect(privacy).toHaveTextContent("Not automatically granted");
-    expect(privacy).toHaveTextContent("不会向外部模型发送角色或 Reality 数据");
+    expect(privacy).toHaveTextContent("不自动读取或发送任务、Reality、Growth 或封存记录");
     for (const region of [worldSection, privacy, screen.getByRole("region", { name: "本地数据，只读" })]) {
       expect(within(region).queryByRole("button")).not.toBeInTheDocument();
       expect(within(region).queryByRole("combobox")).not.toBeInTheDocument();

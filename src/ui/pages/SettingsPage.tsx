@@ -196,12 +196,12 @@ export function SettingsPage({
         <Panel className="settings-panel settings-panel--wide" aria-label="隐私与 AI 状态，只读">
           <SectionHeader eyebrow="PRIVACY · READ ONLY" title="隐私与 AI 状态" />
           <dl className="settings-readonly settings-privacy">
-            <ReadOnlyValue label="External AI Provider"><StatusBadge>未配置 / Disabled</StatusBadge></ReadOnlyValue>
+            <ReadOnlyValue label="External AI Provider"><StatusBadge>后端环境配置 · 状态见相处页</StatusBadge></ReadOnlyValue>
             <ReadOnlyValue label="Reality Data">Local by default · 默认本地保存</ReadOnlyValue>
             <ReadOnlyValue label="Sealed Data"><StatusBadge tone="success">Protected · 受保护</StatusBadge></ReadOnlyValue>
             <ReadOnlyValue label="Character Reality Access">Not automatically granted · 不自动授予</ReadOnlyValue>
           </dl>
-          <p className="settings-note">当前版本尚未配置外部 AI Provider，因此不会向外部模型发送角色或 Reality 数据。</p>
+          <p className="settings-note">相处页仅在你发送或重试消息时，将光的最小身份与最近聊天交给所配置的 AI 服务；不自动读取或发送任务、Reality、Growth 或封存记录。此页不编辑 provider 或密钥。</p>
         </Panel>
       </div>
     </div>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { PageId, WorldStatus } from "../domain/models";
 import { worldGateway } from "../data/gateway";
-import { ErrorState, PageHeader, Panel, StatusBadge, Toast } from "./components";
+import { Button, EmptyState, ErrorState, PageHeader, Panel, StatusBadge, Toast } from "./components";
+import { HikariChatPage } from "./pages/HikariChatPage";
 import { TasksPage } from "./pages/TasksPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { useAppSettings } from "./useAppSettings";
@@ -10,13 +11,11 @@ import { formatTimestamp, formatOffset } from "./formatters/dateTime";
 
 const nav: Array<{ id: PageId; label: string; mark: string }> = [
   { id: "home", label: "今日", mark: "✦" },
-  { id: "chat", label: "对话", mark: "◌" },
-  { id: "tasks", label: "任务", mark: "✓" },
-  { id: "calendar", label: "日历", mark: "□" },
-  { id: "practice", label: "练习", mark: "♪" },
-  { id: "character", label: "角色", mark: "◇" },
-  { id: "console", label: "控制台", mark: "⌁" },
+  { id: "chat", label: "相处", mark: "◌" },
+  { id: "tasks", label: "生活", mark: "✓" },
+  { id: "growth", label: "成长", mark: "◇" },
   { id: "settings", label: "设置", mark: "⚙" },
+  { id: "developer", label: "开发者", mark: "⌁" },
 ];
 
 const copy: Record<PageId, { eyebrow: string; title: string; body: string }> = {
@@ -27,32 +26,22 @@ const copy: Record<PageId, { eyebrow: string; title: string; body: string }> = {
   },
   chat: {
     eyebrow: "CONVERSATION",
-    title: "对话",
-    body: "角色接入将在人物、记忆与知识边界完成后启用。",
+    title: "相处",
+    body: "与白川光交谈。聊天记录保存在这一个本地世界中。",
   },
   tasks: {
     eyebrow: "REALITY BRIDGE",
-    title: "任务",
+    title: "生活",
     body: "任务是现实记录，不会被兑换为好感度。",
   },
-  calendar: {
-    eyebrow: "WORLD TIME",
-    title: "日历",
-    body: "现实时间与角色计划将在这里相遇。",
+  growth: {
+    eyebrow: "GROWTH",
+    title: "成长",
+    body: "成长功能尚未实现。",
   },
-  practice: {
-    eyebrow: "PRACTICE LOG",
-    title: "圆号练习",
-    body: "记录练习本身，保留归属与访问权限。",
-  },
-  character: {
-    eyebrow: "PERSON ENTITY",
-    title: "角色",
-    body: "人物不是提示词卡；她拥有独立生活与信息边界。",
-  },
-  console: {
+  developer: {
     eyebrow: "DEVELOPER VIEW",
-    title: "控制台",
+    title: "开发者",
     body: "诊断只显示问题类别，封存信息默认保持隐藏。",
   },
   settings: {
@@ -248,17 +237,19 @@ export function App() {
             Hikari<small>RESONANCE</small>
           </div>
         </div>
-        <nav>
+        <nav aria-label="主导航">
           {nav.map((item) => (
             <button
-              className={page === item.id ? "active" : ""}
+              type="button"
+              className={`${page === item.id ? "active" : ""} ${item.id === "settings" ? "nav-tools" : ""}`}
+              aria-current={page === item.id ? "page" : undefined}
               onClick={() => {
                 startupHandled.current = true;
                 setPage(item.id);
               }}
               key={item.id}
             >
-              <i>{item.mark}</i>
+              <i aria-hidden="true">{item.mark}</i>
               {item.label}
             </button>
           ))}
@@ -286,9 +277,16 @@ export function App() {
             eyebrow={current.eyebrow}
             title={current.title}
             description={current.body}
+            actions={page === "home" ? <Button variant="primary" onClick={() => {
+              startupHandled.current = true;
+              setPage("chat");
+            }}>去找白川光</Button> : undefined}
           />}
           {page === "home" && <WorldStatusView status={world} error={worldError} timeFormat={preferences.preferences.timeFormat} />}
           {page === "tasks" && <TasksPage timeFormat={preferences.preferences.timeFormat} />}
+          {page === "chat" && <HikariChatPage timeFormat={preferences.preferences.timeFormat} />}
+          {page === "growth" && <EmptyState title="尚未实现" description="这里还没有成长分析或报告。" />}
+          {page === "developer" && <EmptyState title="诊断工具尚未实现" description="可在今日查看公开 World Status，设置页查看本地状态。此处不提供封存数据访问。" />}
           {page === "settings" && <SettingsPage
             settings={preferences.settings}
             loading={preferences.loading}
