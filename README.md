@@ -1,5 +1,11 @@
 # Hikari Resonance
 
+## Hikari runtime foundation (no AI)
+
+Navigation is 今日 / 相处 / 生活 / 成长, then 设置 / 开发者. Life reuses Tasks and preserves `startupPage=tasks`; Settings and World Status are unchanged. Interaction loads the bundled minimal Hikari definition through a read-only Rust command, shows an empty conversation and a disabled composer. Developer diagnostics show only version, database readiness and loaded character count. `created_at` records when this foundation's migration was installed, not fictional biography. ContextBuilder returns empty context without reading private data.
+
+`0005_character_messages.sql` creates only `conversation_messages` for future use; there are no message-write commands, AI calls, API-key configuration or provider dependencies added. **This branch is an alternative to unmerged PR #11: its migration 0005 has different contents. Do not combine both PRs or reuse a database already migrated by PR #11 without a separately reviewed migration plan.** Tests use isolated temporary databases; no existing save is modified.
+
 Windows-first, local-first GAL persistent-life prototype. This scaffold establishes the Tauri 2 + React + TypeScript shell, SQLite migration boundary, provider-neutral interfaces, and invariant tests. It intentionally contains no generated character, plot, or AI provider.
 
 ## Development

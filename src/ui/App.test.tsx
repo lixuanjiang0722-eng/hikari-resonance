@@ -37,6 +37,10 @@ describe("app navigation with Reality Tasks", () => {
         return storedSettings;
       }
       if (command === "list_reality_tasks") return [];
+      if (command === "get_runtime_foundation") return {
+        character: { id: "hikari", name: "白川光", display_name: "Shirakawa Hikari", description: "French horn student", created_at: "2026-09-12T00:00:00Z" },
+        app_version: "0.1.0", database_status: "READY", character_count: 1,
+      };
       if (command === "get_world_status") return {
         systemTimestamp: "2026-09-06T01:00:00.000Z", worldTimestamp: "2026-09-06T01:00:00.000Z",
         timezone: "Asia/Shanghai", utcOffsetMinutes: 480, worldId: "world-local",
@@ -56,12 +60,20 @@ describe("app navigation with Reality Tasks", () => {
     render(<App />);
     expect(await screen.findByText("Database Ready")).toBeInTheDocument();
     const navigation = within(screen.getByRole("navigation"));
-    await user.click(navigation.getByRole("button", { name: /任务/ }));
+    expect(navigation.getAllByRole("button").map(button => button.textContent?.slice(1))).toEqual(["今日", "相处", "生活", "成长", "设置", "开发者"]);
+    await user.click(navigation.getByRole("button", { name: "相处" }));
+    expect(await screen.findByText("Shirakawa Hikari")).toBeInTheDocument();
+    expect(screen.getByText("French horn student")).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toBeDisabled();
+    await user.click(navigation.getByRole("button", { name: "开发者" }));
+    expect(await screen.findByText("Current character count")).toBeInTheDocument();
+    expect(screen.getByText("1")).toBeInTheDocument();
+    expect(screen.getByText("READY")).toBeInTheDocument();
+    await user.click(navigation.getByRole("button", { name: /生活/ }));
     expect(await screen.findByText("暂无任务")).toBeInTheDocument();
     expect(invoke).toHaveBeenCalledWith("list_reality_tasks");
     for (const [label, title] of [
-      ["对话", "对话"], ["日历", "日历"], ["练习", "圆号练习"],
-      ["角色", "角色"], ["控制台", "控制台"], ["设置", "设置"],
+      ["相处", "相处"], ["成长", "成长"], ["开发者", "开发者"], ["设置", "设置"],
     ]) {
       await user.click(navigation.getByRole("button", { name: new RegExp(label) }));
       expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
@@ -104,7 +116,7 @@ describe("app navigation with Reality Tasks", () => {
     const base = vi.mocked(invoke).getMockImplementation()!;
     vi.mocked(invoke).mockImplementation(async (command, args, options) =>
       command === "list_reality_tasks" ? [storedTask] : base(command, args, options));
-    await user.click(screen.getByRole("button", { name: /任务/ }));
+    await user.click(screen.getByRole("button", { name: /生活/ }));
     await screen.findByRole("heading", { name: "保留的任务" });
     expect(screen.getByText(formatTimestamp(storedTask.createdAt, null, "12h", "compact"))).toBeInTheDocument();
     first.unmount();

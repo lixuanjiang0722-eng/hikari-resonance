@@ -1,4 +1,5 @@
 mod canon;
+mod character;
 mod commands;
 mod database;
 mod repositories;
@@ -22,6 +23,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            character::get_runtime_foundation,
             commands::get_app_settings,
             commands::update_app_settings,
             commands::get_world_snapshot,
