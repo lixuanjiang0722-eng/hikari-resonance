@@ -37,7 +37,7 @@ describe("app navigation with Reality Tasks", () => {
         return storedSettings;
       }
       if (command === "list_reality_tasks") return [];
-      if (command === "list_hikari_messages") return {
+      if (command === "list_messages") return {
         identity: { id: "hikari", name: "白川光", romanizedName: "Shirakawa Hikari", age: 19, role: "French horn student" },
         providerConfigured: false, messages: [],
       };
@@ -62,7 +62,7 @@ describe("app navigation with Reality Tasks", () => {
     const navigation = within(screen.getByRole("navigation"));
     expect(navigation.getAllByRole("button").map((button) => button.textContent?.slice(1))).toEqual(["今日", "相处", "生活", "成长", "设置", "开发者"]);
     await user.click(screen.getByRole("button", { name: "去找白川光" }));
-    expect(await screen.findByText(/AI provider 未配置/)).toBeInTheDocument();
+    expect(await screen.findByText(/AI Provider 未配置/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "白川光" })).toBeInTheDocument();
     await user.click(navigation.getByRole("button", { name: /生活/ }));
     expect(await screen.findByText("暂无任务")).toBeInTheDocument();

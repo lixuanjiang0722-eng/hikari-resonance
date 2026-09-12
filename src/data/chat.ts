@@ -16,6 +16,6 @@ export interface ChatView {
 }
 export interface SendInput { id: string; content: string }
 export const chatRepository = {
-  list: () => invoke<ChatView>("list_hikari_messages"),
-  send: (input: SendInput) => invoke<ChatView>("send_hikari_message", { input }),
+  list: () => invoke<ChatView>("list_messages"),
+  send: (input: SendInput) => invoke<ChatView>("create_message", { input }),
 };

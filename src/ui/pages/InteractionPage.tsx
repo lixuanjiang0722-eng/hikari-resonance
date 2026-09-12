@@ -5,7 +5,7 @@ import { Button, EmptyState, ErrorState, LoadingState, Panel, Textarea } from ".
 import { formatTimestamp } from "../formatters/dateTime";
 import "./HikariChatPage.css";
 
-export function HikariChatPage({ timeFormat }: { timeFormat: TimeFormat }) {
+export function InteractionPage({ timeFormat }: { timeFormat: TimeFormat }) {
   const [view, setView] = useState<ChatView | null>(null);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
@@ -66,12 +66,12 @@ export function HikariChatPage({ timeFormat }: { timeFormat: TimeFormat }) {
     <div className="hikari-identity">
       <span className="hikari-monogram" aria-hidden="true">光</span>
       <div><h2>{view?.identity.name ?? "白川光"}</h2>
-        <p>{view?.identity.romanizedName ?? "Shirakawa Hikari"} · {view?.identity.age ?? 19} 岁 · 圆号学生</p>
+        <p>{view?.identity.romanizedName ?? "Shirakawa Hikari"} · {view?.identity.age ?? 19} 岁 · 音乐学院圆号学生</p>
       </div>
     </div>
     {loading && <LoadingState title="正在读取本地聊天记录…" />}
     {!loading && !view && <Button onClick={() => void load()}>重新加载</Button>}
-    {view && !view.providerConfigured && <p className="chat-notice" role="status">AI provider 未配置或配置无效。历史仍可查看；请在后端设置 HIKARI_AI_BASE_URL、HIKARI_AI_API_KEY、HIKARI_AI_MODEL 后重启应用。</p>}
+    {view && !view.providerConfigured && <p className="chat-notice" role="status">AI Provider 未配置。历史仍可查看；请在后端设置有效的 DEEPSEEK_API_KEY 后重启应用。DEEPSEEK_MODEL 可选，默认 deepseek-v4-flash。</p>}
     <div className="chat-history" role="log" aria-label="与白川光的聊天记录" aria-live="polite" tabIndex={0} ref={historyRef}>
       {view?.messages.length === 0 && <EmptyState title="还没有聊天记录" description="发送第一条消息，开始你们的对话。" />}
       {view?.messages.map((message) => <div className={`chat-bubble chat-bubble--${message.role}`} key={message.id}>
@@ -88,7 +88,7 @@ export function HikariChatPage({ timeFormat }: { timeFormat: TimeFormat }) {
       <Textarea id="hikari-message" rows={3} maxLength={4000} value={draft}
         onChange={(e) => setDraft(e.target.value)} disabled={loading || sending || !view?.providerConfigured || Boolean(retryInput)}
         placeholder="输入消息…" aria-describedby="chat-privacy" />
-      <div className="chat-composer-footer"><small id="chat-privacy">发送时，最近聊天会交给所配置的 AI 服务；不读取你的任务或私密成长记录。</small>
+      <div className="chat-composer-footer"><small id="chat-privacy">发送时，最近聊天会交给 DeepSeek；不读取你的任务或私密成长记录。</small>
         <Button type="submit" variant="primary" loading={sending}
           disabled={loading || !view?.providerConfigured || !draft.trim() || Boolean(retryInput)}>发送</Button></div>
       {sending && <p role="status">正在等待光的回复…</p>}

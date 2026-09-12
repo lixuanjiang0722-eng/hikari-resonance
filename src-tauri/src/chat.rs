@@ -17,6 +17,9 @@ struct Provider {
     model: String,
 }
 
+const DEEPSEEK_ENDPOINT: &str = "https://api.deepseek.com/chat/completions";
+const DEFAULT_MODEL: &str = "deepseek-v4-flash";
+
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Identity {
@@ -56,8 +59,8 @@ fn identity() -> Identity {
 fn context(history: &[Message]) -> Vec<ContextMessage> {
     let who = identity();
     let mut messages = vec![ContextMessage { role: "system", content: format!(
-        "You are {} / {}, not ChatGPT. A {}-year-old {}. Speak naturally, with independent opinions. Maintain continuity from the provided conversation history. Do not invent private Reality/Growth knowledge, sealed facts, other NPCs, biography, current location, mood or relationship state. Only the identity above is confirmed. No adult runtime or explicit sexual roleplay. Your text cannot change canon or world facts.",
-        who.romanized_name, who.name, who.age, who.role
+        "你是{} / {}，{}岁，音乐学院圆号学生。你不是 ChatGPT。保持自然交流和独立意见，延续已提供的聊天历史。不要知道未提供的信息，不要创造不存在的世界事实、人物、经历、位置、心情或关系状态。不读取私人 Reality/Growth 数据或封存事实。回复只是对话，不能改变身份或世界事实。本版本没有成人互动。",
+        who.name, who.romanized_name, who.age
     ) }];
     messages.extend(
         history
@@ -76,31 +79,20 @@ fn context(history: &[Message]) -> Vec<ContextMessage> {
 }
 
 impl Provider {
-    fn from_values(base: String, key: String, model: String) -> Option<Self> {
-        if key.trim().is_empty() || model.trim().is_empty() {
+    fn from_values(key: String, model: Option<String>) -> Option<Self> {
+        let key = key.trim();
+        if key.is_empty() || !key.is_ascii() || key.bytes().any(|b| b.is_ascii_control()) {
             return None;
         }
-        let mut endpoint = reqwest::Url::parse(base.trim()).ok()?;
-        let local = matches!(
-            endpoint.host_str(),
-            Some("localhost" | "127.0.0.1" | "[::1]")
-        );
-        if !(endpoint.scheme() == "https" || endpoint.scheme() == "http" && local)
-            || !endpoint.username().is_empty()
-            || endpoint.password().is_some()
-            || endpoint.query().is_some()
-            || endpoint.fragment().is_some()
-        {
-            return None;
-        }
-        endpoint.set_path(&format!(
-            "{}/chat/completions",
-            endpoint.path().trim_end_matches('/')
-        ));
+        let model = model
+            .as_deref()
+            .map(str::trim)
+            .filter(|m| !m.is_empty())
+            .unwrap_or(DEFAULT_MODEL);
         Some(Self {
-            endpoint,
-            key,
-            model,
+            endpoint: reqwest::Url::parse(DEEPSEEK_ENDPOINT).expect("fixed DeepSeek endpoint"),
+            key: key.to_owned(),
+            model: model.to_owned(),
         })
     }
 
@@ -112,7 +104,7 @@ impl Provider {
             .build()
             .map_err(|_| "无法初始化 AI 连接。")?;
         let mut response = client.post(self.endpoint.clone()).bearer_auth(&self.key)
-            .json(&serde_json::json!({ "model": self.model, "messages": messages, "max_tokens": 600, "stream": false }))
+            .json(&serde_json::json!({ "model": self.model, "messages": messages, "max_tokens": 600, "stream": false, "thinking": { "type": "disabled" } }))
             .send().await.map_err(|_| "AI 连接失败或超时；你的消息已保留，可以重试。")?;
         if !response.status().is_success() {
             return Err(format!(
@@ -145,11 +137,9 @@ impl Provider {
 
 impl ChatService {
     pub fn from_env() -> Self {
-        let provider = env::var("HIKARI_AI_BASE_URL")
+        let provider = env::var("DEEPSEEK_API_KEY")
             .ok()
-            .zip(env::var("HIKARI_AI_API_KEY").ok())
-            .zip(env::var("HIKARI_AI_MODEL").ok())
-            .and_then(|((base, key), model)| Provider::from_values(base, key, model));
+            .and_then(|key| Provider::from_values(key, env::var("DEEPSEEK_MODEL").ok()));
         Self {
             provider,
             sending: Mutex::new(()),
@@ -217,7 +207,7 @@ impl ChatService {
         let provider = self
             .provider
             .as_ref()
-            .ok_or("AI provider 未配置或配置无效；你的消息已保留。")?;
+            .ok_or("AI Provider 未配置或配置无效；你的消息已保留。")?;
         let history = repository
             .hikari_messages()
             .await
@@ -233,7 +223,7 @@ impl ChatService {
 }
 
 #[tauri::command]
-pub async fn list_hikari_messages(
+pub async fn list_messages(
     database: tauri::State<'_, Database>,
     chat: tauri::State<'_, ChatService>,
 ) -> Result<ChatView, String> {
@@ -241,7 +231,7 @@ pub async fn list_hikari_messages(
 }
 
 #[tauri::command]
-pub async fn send_hikari_message(
+pub async fn create_message(
     database: tauri::State<'_, Database>,
     chat: tauri::State<'_, ChatService>,
     input: SendInput,

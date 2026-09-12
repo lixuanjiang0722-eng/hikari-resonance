@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PageId, WorldStatus } from "../domain/models";
 import { worldGateway } from "../data/gateway";
 import { Button, EmptyState, ErrorState, PageHeader, Panel, StatusBadge, Toast } from "./components";
-import { HikariChatPage } from "./pages/HikariChatPage";
+import { InteractionPage } from "./pages/InteractionPage";
 import { TasksPage } from "./pages/TasksPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { useAppSettings } from "./useAppSettings";
@@ -284,7 +284,7 @@ export function App() {
           />}
           {page === "home" && <WorldStatusView status={world} error={worldError} timeFormat={preferences.preferences.timeFormat} />}
           {page === "tasks" && <TasksPage timeFormat={preferences.preferences.timeFormat} />}
-          {page === "chat" && <HikariChatPage timeFormat={preferences.preferences.timeFormat} />}
+          {page === "chat" && <InteractionPage timeFormat={preferences.preferences.timeFormat} />}
           {page === "growth" && <EmptyState title="尚未实现" description="这里还没有成长分析或报告。" />}
           {page === "developer" && <EmptyState title="诊断工具尚未实现" description="可在今日查看公开 World Status，设置页查看本地状态。此处不提供封存数据访问。" />}
           {page === "settings" && <SettingsPage

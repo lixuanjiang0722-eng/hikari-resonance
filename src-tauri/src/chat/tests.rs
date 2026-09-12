@@ -43,12 +43,11 @@ fn server(status: u16, body: &'static str) -> (Provider, std::thread::JoinHandle
         String::from_utf8(request).unwrap()
     });
     (
-        Provider::from_values(
-            format!("http://{address}/v1"),
-            "test-only-key".into(),
-            "fixture-model".into(),
-        )
-        .unwrap(),
+        Provider {
+            endpoint: reqwest::Url::parse(&format!("http://{address}/chat/completions")).unwrap(),
+            key: "test-only-key".into(),
+            model: DEFAULT_MODEL.into(),
+        },
         worker,
     )
 }
@@ -150,7 +149,9 @@ async fn successful_reply_reopens_and_next_request_uses_persisted_history_once()
     assert_eq!(payload["messages"][1]["content"], "你好，光");
     assert_eq!(payload["messages"][2]["content"], "测试回复一");
     assert_eq!(payload["messages"][3]["content"], "继续聊吧");
-    assert!(request.starts_with("POST /v1/chat/completions"));
+    assert!(request.starts_with("POST /chat/completions"));
+    assert_eq!(payload["model"], "deepseek-v4-flash");
+    assert_eq!(payload["thinking"]["type"], "disabled");
 }
 
 #[tokio::test]
@@ -194,10 +195,28 @@ async fn validation_pending_order_and_context_boundary() {
         .unwrap()
         .contains("PRIVATE-SEALED-CANARY"));
     assert!(repo.player_reality_records().await.unwrap().is_empty());
-    assert!(Provider::from_values(
-        "http://external.example/v1".into(),
-        "key".into(),
-        "model".into()
-    )
-    .is_none());
+}
+
+#[test]
+fn deepseek_configuration_has_fixed_endpoint_default_and_optional_model() {
+    assert!(Provider::from_values(" ".into(), None).is_none());
+    assert!(Provider::from_values("invalid\nkey".into(), None).is_none());
+    let provider = Provider::from_values("test-only-key".into(), None).unwrap();
+    assert_eq!(
+        provider.endpoint.as_str(),
+        "https://api.deepseek.com/chat/completions"
+    );
+    assert_eq!(provider.model, "deepseek-v4-flash");
+    assert_eq!(
+        Provider::from_values("test-only-key".into(), Some("  ".into()))
+            .unwrap()
+            .model,
+        DEFAULT_MODEL
+    );
+    assert_eq!(
+        Provider::from_values("test-only-key".into(), Some(" deepseek-flash ".into()))
+            .unwrap()
+            .model,
+        "deepseek-flash"
+    );
 }
