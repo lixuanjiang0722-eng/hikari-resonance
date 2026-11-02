@@ -1,5 +1,9 @@
 # Technical Architecture v0.1
 
+## Player/AI ownership boundary
+
+The **human plays 白川光**. `player_character` and `npc` are distinct actor types even when both have canon, memories or a character display. AI/NPC output may not impersonate, author decisions for, or be attributed to the player's Hikari. The narrator has its own actor attribution. See `PLAYER_IDENTITY.md`. Main currently has no full NPC runtime; speculative identities must not be added as facts.
+
 ## Core rule
 
 **Database owns the world. Rule engines own mutations. AI models interpret and perform.**
