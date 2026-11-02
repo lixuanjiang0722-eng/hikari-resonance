@@ -1,5 +1,9 @@
 # Character Model Schema v0.1
 
+## Authority and scope
+
+**白川光 is the human-controlled player character, not an AI-operated Person Entity.** The independent S/A/B/C Person Entities below describe **NPCs**. Hikari may have a locked identity and player-authored history, but the AI cannot own her dialogue, private choices, consent or self-definition. See `PLAYER_IDENTITY.md`. Do not seed an AI-Hikari profile as the first NPC.
+
 ## Purpose
 
 A major character is a persistent **Person Entity**, not a prompt card. Her life, identity, history, values, relationships, knowledge, plans, contradictions, private layers, and current state exist before the player speaks to her.
