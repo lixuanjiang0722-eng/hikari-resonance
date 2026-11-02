@@ -1,8 +1,18 @@
 # Acceptance Tests v0.1
 
+## Player role invariant (confirmed 2026-11-02)
+
+The user **is** 白川光 in-world. Automated tests must forbid any AI prompt declaring “你是白川光” and any player-facing conversation presenting Hikari as the AI. NPC dialogue must name an approved NPC; narration must not make player-controlled choices for Hikari. See `PLAYER_IDENTITY.md`.
+
 ## Purpose
 
 These tests define what “correct” means before implementation. Automated tests protect data and rule invariants; Jason testing protects the intended human experience.
+
+### AT-000 Player-character authorship
+
+**Pass:** human input is authored by/for 白川光; AI only speaks as identified NPCs or a distinct narrator, without inventing her utterances, private motivation, consent, or key acts.
+
+**Fail:** system prompt or UI equates the AI assistant with 白川光, or saves an AI-authored Hikari utterance as player-authored.
 
 ## Automated / semi-automated invariants
 
@@ -84,7 +94,7 @@ For explicitly confirmed fictional adult characters aged 18 or older, adult priv
 
 ## Future Growth Engine acceptance invariants
 
-AT-023 through AT-031 are future-facing specification requirements, not claims of implemented behavior or passing runtime tests. Task 003.6 adds no runtime code, migrations, or exact schema and does not start Task 004. The decisive v0.1 goal remains one complete S-tier character living consistently for 14 days.
+AT-023 through AT-031 are future-facing specification requirements, not claims of implemented behavior or passing runtime tests. Task 003.6 adds no runtime code, migrations, or exact schema and does not start Task 004. The decisive v0.1 goal remains one complete AI-controlled S-tier NPC living consistently for 14 days.
 
 ### AT-023 Growth provenance
 **Pass:** every derived observation and meaningful interpretation traces to permitted evidence and source provenance; interpretations retain confidence, time range, uncertainty, and revision history.
