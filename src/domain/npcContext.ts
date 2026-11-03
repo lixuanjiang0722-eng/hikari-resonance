@@ -83,7 +83,7 @@ export function buildNpcChatContext(input: NpcContextInput): ChatCompletionMessa
   if (!Number.isInteger(maxHistoryTurns) || maxHistoryTurns < 0 || maxHistoryTurns > 200) {
     throw new Error("Invalid history budget");
   }
-  const history = relevant.slice(-maxHistoryTurns);
+  const history = maxHistoryTurns === 0 ? [] : relevant.slice(-maxHistoryTurns);
   const searchText = [input.scene, ...history.map(t => t.content)].join("\n");
   const facts = selectKnownWorldbook(
     input.npc.id, input.worldbook, searchText, input.maxWorldbookCharacters ?? 5000,
