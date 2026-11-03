@@ -33,6 +33,15 @@ Preserve prior H-C03-A direction **C 偏 B**: a softly oval face with a subtle h
 - Thin but not invisible upper-lid line; do not lock double-lid/inner fold based on reflected lenses
 - Expression capable of gentle, playful, detached or faintly mysterious nuance without a permanently narrowed seductive look
 
+## H-C03-B · Eyewear choice C (CONFIRMED by user, 2026-11-03)
+
+**Canonical presentation preference:** 白川光平时基本不戴眼镜。日常默认立绘、校园活动及圆号演奏形象均以**不戴眼镜**为正常外观。眼镜只作为偶发、可选择的**特殊造型差分**（例如特定服装摄影、角色装扮），不是日常佩戴习惯，不要根据现实玩家照片中佩戴眼镜推导她近视或需要视力矫正。
+
+- Default sprite: no glasses, fully visible eyes.
+- Alternate sprite: optional glasses only when deliberately selected or scene-specific art is approved.
+- Do not invent prescription, eye disease, contact lens habits or a canonical reason for the special look.
+- Other eye/eyebrow morphology remains at *proposal* status until separate approval. In particular, multiple performance photographs show natural facial expression and side profiles, but glare and performance embouchure prevent precise deduction of eyelids and resting mouth contours.
+
 ## Art continuity
 
 Existing art-reference documents propose Hikari: adult aged 19, music-college first-year French-horn student, approximately 163 cm visual scale, near-black deep-violet long straight hair, fair natural skin, slim balanced build, youthful adult visage, partly mysterious/deep-violet GAL style. **These are historical art references and must be reconciled with approved core canon before becoming immutable game state.**
