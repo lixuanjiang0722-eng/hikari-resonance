@@ -53,6 +53,9 @@ async fn run() -> Result<(), Box<dyn Error>> {
         .create_if_missing(false)
         .foreign_keys(true);
     let pool = SqlitePoolOptions::new().max_connections(1).connect_with(options).await?;
+    let original_world: String = sqlx::query_scalar(
+        "SELECT value FROM database_metadata WHERE key = 'active_world_id'",
+    ).fetch_one(&pool).await?;
     let tables = [
         "worlds", "world_events", "reality_records", "reality_tasks", "app_settings",
         "world_clock_state", "character_messages",
@@ -75,6 +78,17 @@ async fn run() -> Result<(), Box<dyn Error>> {
             previous.map_or("absent".to_owned(), |x| x.to_string()),
             after.map_or("absent".to_owned(), |x| x.to_string()),
         );
+    }
+    let current_world: String = sqlx::query_scalar(
+        "SELECT value FROM database_metadata WHERE key = 'active_world_id'",
+    ).fetch_one(&pool).await?;
+    if current_world != original_world {
+        return Err(invalid("Migration unexpectedly changed active world identity").into());
+    }
+    for table in ["approved_npcs", "npc_threads", "npc_turns"] {
+        if count_if_present(&pool, table).await? != Some(0) {
+            return Err(invalid("Rehearsal unexpectedly seeded an NPC or conversation").into());
+        }
     }
     let integrity: String = sqlx::query_scalar("PRAGMA integrity_check")
         .fetch_one(&pool).await?;
