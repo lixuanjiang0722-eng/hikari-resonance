@@ -54,3 +54,7 @@ More directly retrievable user statements: on **2026-07-04**, school type was op
 3. Resolve PR #11/#12 migration divergence without editing any applied migrations.
 4. Build player-character avatar and a distinct, approved AI NPC identity.
 5. Test message speaker roles, NPC knowledge, sealed facts, offline life and local data.
+
+## 2026-11-03 confirmed H-C02 morphology
+
+The user explicitly selected X-shaped waist with a slight A-shaped lower-body emphasis, a narrow defined waist and faint relaxed-standing abdominal lines, fuller rounded hips, and H-C02-B / B2 medium-full thighs with relatively slim calves. These are now in [`docs/canon/player/hikari/H-C02-body.md`](docs/canon/player/hikari/H-C02-body.md) as confirmed visual directions. All numerical dimensions remain provisional modeling references. This addition has no implication for NPC identities, magical powers, player agency, or prior story branches.
