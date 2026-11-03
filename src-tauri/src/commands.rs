@@ -3,6 +3,7 @@ use crate::{
     repositories::{
         AppSettings, AppendEventResult, CreateTaskInput, PlayerRealityRecord, RealityRecordInput,
         RealityTask, SqliteRepository, TimelineEvent, UpdateAppSettingsInput, WorldSnapshot,
+        ApprovedNpcSummary, NpcThread, VisibleNpcTurn,
     },
     world::{WorldEngine, WorldStatus},
 };
@@ -111,5 +112,43 @@ pub async fn complete_reality_task(
     SqliteRepository::new(&database)
         .complete_reality_task(&task_id)
         .await
+        .map_err(|error| error.to_string())
+}
+
+
+// No Tauri command can insert approved NPC profiles or append NPC-model speech.
+// Those operations require a separate approved canon loader / validated AI engine.
+#[tauri::command]
+pub async fn list_approved_npcs(database: State<'_, Database>) -> CommandResult<Vec<ApprovedNpcSummary>> {
+    SqliteRepository::new(&database).approved_npcs().await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn create_npc_thread(
+    database: State<'_, Database>,
+    npc_id: String,
+) -> CommandResult<NpcThread> {
+    SqliteRepository::new(&database).create_npc_thread(&npc_id).await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn append_player_npc_turn(
+    database: State<'_, Database>,
+    thread_id: String,
+    request_id: String,
+    content: String,
+) -> CommandResult<VisibleNpcTurn> {
+    SqliteRepository::new(&database).append_player_turn(&thread_id, &request_id, &content).await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn list_visible_npc_turns(
+    database: State<'_, Database>,
+    thread_id: String,
+) -> CommandResult<Vec<VisibleNpcTurn>> {
+    SqliteRepository::new(&database).visible_npc_turns(&thread_id).await
         .map_err(|error| error.to_string())
 }
