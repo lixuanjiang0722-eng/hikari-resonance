@@ -40,9 +40,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+      - name: Check Rust formatting before compiling
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
       - name: Run Rust + SQLx regression tests
         run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib
       - name: Compile copy-only SQLx migration rehearsal tool
         run: cargo check --locked --manifest-path src-tauri/Cargo.toml --example rehearse_migrations
-      - name: Check Rust formatting
-        run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
