@@ -42,6 +42,34 @@ async fn empty_canon_does_not_spawn_a_fake_npc_or_chat() {
 }
 
 #[tokio::test]
+async fn an_approved_but_undiscovered_npc_stays_invisible_and_uncontactable() {
+    let (_dir, database) = test_database().await;
+    let world_id = SqliteRepository::new(&database)
+        .world_identity().await.unwrap().world_id;
+    sqlx::query(
+        "INSERT INTO approved_npcs(world_id,npc_id,display_name,canon_version,profile_json,approved_at) \\
+         VALUES (?,'npc_hidden','Hidden NPC','test','{}','now')",
+    )
+    .bind(&world_id)
+    .execute(database.pool())
+    .await
+    .unwrap();
+    let repo = SqliteRepository::new(&database);
+    assert!(repo.approved_npcs().await.unwrap().is_empty());
+    assert!(repo.create_npc_thread("npc_hidden").await.is_err());
+    sqlx::query(
+        "UPDATE approved_npcs SET discovered_by_player = 1 \\
+         WHERE world_id = ? AND npc_id = 'npc_hidden'",
+    )
+    .bind(&world_id)
+    .execute(database.pool())
+    .await
+    .unwrap();
+    assert_eq!(repo.approved_npcs().await.unwrap().len(), 1);
+    assert!(repo.create_npc_thread("npc_hidden").await.is_ok());
+}
+
+#[tokio::test]
 async fn player_turns_are_attributed_to_human_hikari_and_retries_are_idempotent() {
     let (_dir, database) = test_database().await;
     insert_fixture_npc(&database, "npc_test_001").await;
