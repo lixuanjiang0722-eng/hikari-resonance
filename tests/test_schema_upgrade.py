@@ -97,11 +97,11 @@ class UpgradeTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM approved_npcs").fetchone()[0], 0)
                 with self.assertRaises(sqlite3.IntegrityError):
                     db.execute(
-                        "INSERT INTO approved_npcs VALUES (?, 'hikari', 'Wrong', '1', '{}', 'time')",
+                        "INSERT INTO approved_npcs(world_id,npc_id,display_name,canon_version,profile_json,approved_at,discovered_by_player) VALUES (?, 'hikari', 'Wrong', '1', '{}', 'time',1)",
                         (world,),
                     )
                 db.execute(
-                    "INSERT INTO approved_npcs VALUES (?, 'npc_test_001', 'Fixture NPC', '1', '{}', 'time')",
+                    "INSERT INTO approved_npcs(world_id,npc_id,display_name,canon_version,profile_json,approved_at,discovered_by_player) VALUES (?, 'npc_test_001', 'Fixture NPC', '1', '{}', 'time',1)",
                     (world,),
                 )
                 db.execute(
