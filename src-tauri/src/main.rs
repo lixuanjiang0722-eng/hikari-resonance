@@ -1,1 +1,3 @@
-fn main() { hikari_resonance_lib::run(); }
+fn main() {
+    hikari_resonance_lib::run();
+}

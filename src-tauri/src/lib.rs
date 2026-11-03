@@ -1,4 +1,5 @@
 mod canon;
+mod chat;
 mod commands;
 mod database;
 mod repositories;
@@ -19,9 +20,13 @@ pub fn run() {
             tauri::async_runtime::block_on(world_engine.initialize(&database, Utc::now()))?;
             app.manage(database);
             app.manage(world_engine);
+            app.manage(chat::ChatService::from_env());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            chat::list_messages,
+            chat::create_message,
+            chat::get_chat_clock,
             commands::get_app_settings,
             commands::update_app_settings,
             commands::get_world_snapshot,

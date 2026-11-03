@@ -228,7 +228,7 @@ async fn sqlx_migration_preserves_pr11_legacy_chat_on_upgrade() {
     .await
     .unwrap();
     assert_eq!(legacy_rows, 2);
-    assert_eq!(migration_count, 6);
+    assert_eq!(migration_count, 7);
     assert!(repo.approved_npcs().await.unwrap().is_empty());
     let new_rows: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM npc_turns")
         .fetch_one(database.pool())

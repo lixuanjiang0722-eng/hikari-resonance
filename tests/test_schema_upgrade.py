@@ -57,7 +57,7 @@ class UpgradeTests(unittest.TestCase):
             with self.subTest(start_version=version), tempfile.TemporaryDirectory() as d:
                 with closing(sqlite3.connect(str(Path(d) / "fixture.db"))) as db:
                     world = make_base(db, version)
-                    for n in range(version + 1, 7):
+                    for n in range(version + 1, 8):
                         apply(db, n)
                     self.assertEqual(
                         db.execute(
@@ -67,7 +67,7 @@ class UpgradeTests(unittest.TestCase):
                     self.assertEqual(
                         db.execute(
                             "SELECT value FROM database_metadata WHERE key='schema_version'"
-                        ).fetchone()[0], "6"
+                        ).fetchone()[0], "7"
                     )
                     self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
                     self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])

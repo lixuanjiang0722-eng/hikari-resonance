@@ -3,6 +3,7 @@ use crate::{
     database::{Database, DatabaseError},
     repositories::{NewWorldClockRecord, SqliteRepository, WorldClockRecord},
 };
+use chrono::Timelike;
 use chrono::{DateTime, Duration, FixedOffset, SecondsFormat, Utc};
 use serde::Serialize;
 use std::{error::Error, fmt};
@@ -67,6 +68,45 @@ pub struct WorldStatus {
 
 pub struct WorldEngine {
     canon: Result<CanonDocument, CanonError>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChatClock {
+    pub real_timestamp: String,
+    pub world_timestamp: String,
+    pub timezone: String,
+    pub clock_status: String,
+    pub day_period: String,
+}
+
+impl WorldEngine {
+    pub async fn chat_clock(
+        &self,
+        database: &Database,
+        now: DateTime<Utc>,
+    ) -> Result<ChatClock, WorldEngineError> {
+        let status = self.status(database, now).await?;
+        let timestamp = status
+            .world_timestamp
+            .ok_or_else(|| WorldEngineError::InvalidClock("世界时钟不可用".into()))?;
+        let local = DateTime::parse_from_rfc3339(&timestamp)
+            .map_err(|_| WorldEngineError::InvalidClock("世界时间格式无效".into()))?;
+        let period = match local.hour() {
+            0..=4 => "凌晨",
+            5..=10 => "上午",
+            11..=12 => "中午",
+            13..=17 => "下午",
+            _ => "晚上",
+        };
+        Ok(ChatClock {
+            real_timestamp: now.with_timezone(&chrono::Local).to_rfc3339(),
+            world_timestamp: timestamp,
+            timezone: status.timezone.unwrap_or_default(),
+            clock_status: status.clock_status,
+            day_period: period.into(),
+        })
+    }
 }
 
 impl WorldEngine {

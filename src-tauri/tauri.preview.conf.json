@@ -1,0 +1,6 @@
+{
+  "identifier": "com.hikari.resonance.actor-smoke",
+  "app": {
+    "windows": [{ "label": "main", "title": "Hikari Resonance — Player Identity Preview", "width": 1280, "height": 900 }]
+  }
+}

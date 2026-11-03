@@ -152,11 +152,11 @@ describe("SettingsPage", () => {
     expect(worldSection).toHaveTextContent("1 ×");
     expect(worldSection).toHaveTextContent("不是普通应用偏好");
     const privacy = screen.getByRole("region", { name: "隐私与 AI 状态，只读" });
-    expect(privacy).toHaveTextContent("未配置 / Disabled");
+    expect(privacy).toHaveTextContent("DeepSeek V4 Pro · 思考模式");
     expect(privacy).toHaveTextContent("Local by default");
     expect(privacy).toHaveTextContent("Protected");
     expect(privacy).toHaveTextContent("Not automatically granted");
-    expect(privacy).toHaveTextContent("不会向外部模型发送角色或 Reality 数据");
+    expect(privacy).toHaveTextContent("Reality 和封存数据不参与");
     for (const region of [worldSection, privacy, screen.getByRole("region", { name: "本地数据，只读" })]) {
       expect(within(region).queryByRole("button")).not.toBeInTheDocument();
       expect(within(region).queryByRole("combobox")).not.toBeInTheDocument();

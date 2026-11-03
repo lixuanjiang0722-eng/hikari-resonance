@@ -7,3 +7,5 @@ src-tauri/gen/schemas/
 .env.*
 !.env.example
 
+
+__pycache__/
