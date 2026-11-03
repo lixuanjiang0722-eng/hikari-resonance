@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,11 +13,12 @@ class AuditTests(unittest.TestCase):
             db_path = root / "sample.sqlite3"
             sql_path = root / "0005.sql"
             sql_path.write_text("SELECT 1;\n", encoding="utf-8")
-            with sqlite3.connect(db_path) as conn:
+            with closing(sqlite3.connect(db_path)) as conn:
                 conn.execute("CREATE TABLE _sqlx_migrations(version INTEGER, description TEXT, success INTEGER, checksum BLOB)")
                 conn.execute("CREATE TABLE character_messages(id TEXT)")
                 conn.execute("INSERT INTO _sqlx_migrations VALUES (5, 'test', 1, ?)", (bytes.fromhex(digest(sql_path)),))
                 conn.execute("INSERT INTO character_messages VALUES ('fixture')")
+                conn.commit()
             out = audit_one(db_path, root, {"TEST_0005": digest(sql_path)})
             self.assertEqual(out["migration_0005_lineage"], "TEST_0005")
             self.assertEqual(out["backup_integrity"], "ok")
