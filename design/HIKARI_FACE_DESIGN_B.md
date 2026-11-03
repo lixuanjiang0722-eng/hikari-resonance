@@ -42,6 +42,42 @@ Preserve prior H-C03-A direction **C 偏 B**: a softly oval face with a subtle h
 - Do not invent prescription, eye disease, contact lens habits or a canonical reason for the special look.
 - Other eye/eyebrow morphology remains at *proposal* status until separate approval. In particular, multiple performance photographs show natural facial expression and side profiles, but glare and performance embouchure prevent precise deduction of eyelids and resting mouth contours.
 
+## H-C03-C · Nose and lips (PROPOSAL; user review pending)
+
+Context: Hikari is the human-controlled adult GAL protagonist. Her face design direction **B** is confirmed, with conceptual inheritance weights of about 70% nose and 80% lips. These percentages are art-direction heuristics, not facial metrics or biometric similarity scores.
+
+### Nose design proposal
+- **Bridge:** fairly straight and natural with soft contours; moderate definition in 3/4 view; do not draw an unnaturally tall, narrow or sharp “template” nose.
+- **Nasal root:** transition from brow/eyes is soft and unforced, not sculpted into a high contrast ridge.
+- **Tip and alae:** gently rounded, compact without artificial pinching. Keep proportionate nostril/alar width and avoid an extreme doll-like button nose.
+- **Side view:** maintain a continuous, understated facial profile; allow a light highlight on bridge and tip, not a harsh anime triangle.
+- **Stylization:** slight reduction of incidental shadows and line weight, not a complete replacement of the original proportions.
+
+### Lip design proposal
+- **Upper lip:** relatively natural/moderate thickness; soft cupid's bow rather than a sharply exaggerated “M.”
+- **Lower lip:** gently fuller than upper lip, not swollen or dramatically enlarged.
+- **Corners:** relaxed by default; capable of a subtle, asymmetrical warm smile without fixed upturned corners.
+- **Color / texture:** muted rose-nude or natural pink; low-saturation with soft specular highlights, no heavy adult glamour gloss.
+- **Neutral pose:** lips rest softly together without a rigid smile; clear separation in conversational expressions.
+- **GAL adaptation:** cleaner contour and slightly softened skin shading while preserving recognizable reference-person balance.
+
+### Expression-sheet proposal
+1. **Neutral:** relaxed jaw, natural lip closure; perceptibly attentive, not blank.
+2. **Small smile:** corners gently lift, without forcing cheeks/eyes into a permanent expression.
+3. **Speaking:** modest mouth opening/phoneme range while maintaining the same facial proportions.
+4. **Concentrating:** subtle jaw/lip tension with no exaggerated scowl.
+5. **French-horn performance:** distinct, correct embouchure with mouthpiece contact and lip/cheek control; **never** use this temporary performance lip deformation as the resting-mouth canon.
+
+### Source/uncertainty limits
+The provided reference set includes a prior near-front selfie, group photographs, profile/three-quarter horn performance shots. The playing mouth is modified by a horn mouthpiece; some front views have lens reflections and phone perspective, while concert scenes have stage-light colour shifts. Thus no millimeter proportions, precise nasal bridge contour, facial landmark coordinates, skin pigmentation or definitive lip ratio have been inferred. The in-world Hikari profile is an illustration brief, not a biometric reconstruction.
+
+### Proposed selection for user
+- **A — conservative:** maximum recognizable real-world reference features; very subtle beautification.
+- **B — balanced (recommended):** natural original nose/lip structure with delicate, young-adult GAL refinement.
+- **C — strongly stylized:** noticeably more idealized small nose and lip treatment, less continuity with source reference.
+
+**Current provisional recommendation: B. Nothing in this section is a user-approved immutable final facial canon until explicitly selected.**
+
 ## Art continuity
 
 Existing art-reference documents propose Hikari: adult aged 19, music-college first-year French-horn student, approximately 163 cm visual scale, near-black deep-violet long straight hair, fair natural skin, slim balanced build, youthful adult visage, partly mysterious/deep-violet GAL style. **These are historical art references and must be reconciled with approved core canon before becoming immutable game state.**
