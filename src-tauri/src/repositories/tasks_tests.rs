@@ -290,5 +290,5 @@ async fn migration_upgrades_existing_database_without_losing_reality_data() {
             .fetch_one(upgraded.pool())
             .await
             .unwrap();
-    assert_eq!(schema, "4");
+    assert_eq!(schema, "6");
 }
