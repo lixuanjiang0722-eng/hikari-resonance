@@ -13,6 +13,7 @@ CREATE TABLE approved_npcs (
     canon_version TEXT NOT NULL CHECK(length(trim(canon_version)) > 0),
     profile_json TEXT NOT NULL CHECK(json_valid(profile_json)),
     approved_at TEXT NOT NULL,
+    discovered_by_player INTEGER NOT NULL DEFAULT 0 CHECK(discovered_by_player IN (0, 1)),
     PRIMARY KEY(world_id, npc_id)
 );
 
