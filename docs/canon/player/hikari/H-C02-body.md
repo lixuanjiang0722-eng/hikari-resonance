@@ -43,7 +43,7 @@ Keep all numbers adjustable until a coherent 2D/3D model is reviewed. A waist-to
 
 ## Boundaries and pending details
 
-- Foot size, arches, toes, exact skeletal dimensions, and upper-body measurements have not been finalized.
+- Toe-length silhouette **A / Egyptian type** was explicitly confirmed on 2026-11-03. Details on proposed moderate arch, instep, heel, and unconfirmed dimensions are in [`H-C02-C-foot.md`](H-C02-C-foot.md). Precise foot dimensions, skeletal dimensions, and upper-body measurements have not been finalized.
 - Appearance does not imply feelings, dialogue, player decisions, habits, or future events.
 - The human user plays Hikari. Read root-level PLAYER_IDENTITY.md before implementing any character prompt or interaction.
 - Keep revision history; changes to confirmed traits require explicit user approval.
