@@ -6,6 +6,16 @@ Build **Hikari Resonance**, a GAL-first, local-first AI persistent life simulati
 
 The two long-term purposes are GAL-first persistent life simulation and long-term personal development. **GAL first remains principle #1.** Growth must not turn the product into a generic productivity app, a streak/points app, a fake IQ/EQ test, a therapy simulator, or a life-coach chatbot with anime characters.
 
+## Latest confirmed player and world rules (2026-11-03)
+
+**The human player role-plays 白川光 (Shirakawa Hikari). AI may portray only other approved NPCs and constrained narration; it must not produce Hikari's speech, private thoughts, consent or consequential actions.** A S-tier life-simulation benchmark refers to an AI-controlled **NPC**, never Hikari.
+
+The newest user-directed world scale is a **multi-university town integrated with city districts**, not a single fixed girls' university. Rebuild Hikari's fictional personality first, then let AI **propose individualized abilities** under approval and persistence rules. Older 圣栀女子大学 / five-member magical-girl roster / 星纱守护系 entries are **legacy candidates** until explicitly re-approved for this version. Do not silently import old plot arcs, roommate relationships or invented player history. Preserve player privacy and all existing save data.
+
+**Before regular play**, calibrate AI prompt/worldbook/sampler/output behavior and freeze a versioned approved profile. Technical tuning stays behind Developer/AI Lab, not in the GAL player UI. Reject constant forced aphorisms, fake empathy, and model-narrated player actions as part of prelaunch regression tests; legitimate character-specific eloquence is allowed.
+
+**Task 005 warning:** PR #11 and PR #12 use *different* SQLx `0005_character_messages.sql` files; `Database::open` runs migrations. Do not start either against a real existing save until it has been read-only audited and consistently backed up. Historical AI-Hikari chat rows must not be reattributed to a newly invented NPC. Start with `scripts/audit_local_saves.py` on the local machine; it does not run migrations.
+
 ## Architecture Rules
 
 - **Database owns facts. Rule engines own mutations. AI models interpret and perform.**

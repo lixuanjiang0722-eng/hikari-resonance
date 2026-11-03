@@ -1,5 +1,13 @@
 # Acceptance Tests v0.1
 
+## AT-000 — human-controlled Hikari, independent NPCs, and natural dialogue
+
+**Pass:** white Hikari (白川光) is always the human player actor; AI speaks/acts only for an approved NPC or authorized narrator. Context uses only facts the specific NPC is entitled to know. No model-generated Hikari speech, thoughts, consent or player decisions are saved. Ordinary Chinese conversation is not forced into constant literary aphorisms or numbered lectures. Characters retain distinct voices, motives, and emotionally plausible continuity. The prelaunch tuning profile is tested and versioned; ordinary UI has no mandatory technical sliders.
+
+**Fail:** `你是白川光` appears as the AI NPC system prompt, worldbook secrets leak between NPCs, a defeated character instantly recovers because the player offered water, the model writes Hikari's next major action, or the system pretends a literary maxim is natural for every mundane reply.
+
+**Note:** domain/CI tests cover structural contracts, not actual DeepSeek authentication, 14-day world simulation or the local save migration. Those remain separate release gates.
+
 ## Purpose
 
 These tests define what “correct” means before implementation. Automated tests protect data and rule invariants; Jason testing protects the intended human experience.
