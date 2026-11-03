@@ -3,8 +3,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::{Row, Sqlite, Transaction};
 
+mod gal;
 mod settings;
 mod tasks;
+pub use gal::{ApprovedNpcSummary, NpcThread, VisibleNpcTurn};
 pub use settings::{AppSettings, UpdateAppSettingsInput};
 pub use tasks::{CreateTaskInput, RealityTask};
 
@@ -440,7 +442,7 @@ mod tests {
             .await
             .expect("count worlds");
 
-        assert_eq!(migration_count, 4);
+        assert_eq!(migration_count, 6);
         assert_eq!(world_count, 1);
     }
 
