@@ -196,12 +196,12 @@ export function SettingsPage({
         <Panel className="settings-panel settings-panel--wide" aria-label="隐私与 AI 状态，只读">
           <SectionHeader eyebrow="PRIVACY · READ ONLY" title="隐私与 AI 状态" />
           <dl className="settings-readonly settings-privacy">
-            <ReadOnlyValue label="External AI Provider"><StatusBadge>未配置 / Disabled</StatusBadge></ReadOnlyValue>
+            <ReadOnlyValue label="External AI Provider"><StatusBadge>DeepSeek V4 Pro · 思考模式</StatusBadge></ReadOnlyValue>
             <ReadOnlyValue label="Reality Data">Local by default · 默认本地保存</ReadOnlyValue>
             <ReadOnlyValue label="Sealed Data"><StatusBadge tone="success">Protected · 受保护</StatusBadge></ReadOnlyValue>
             <ReadOnlyValue label="Character Reality Access">Not automatically granted · 不自动授予</ReadOnlyValue>
           </dl>
-          <p className="settings-note">当前版本尚未配置外部 AI Provider，因此不会向外部模型发送角色或 Reality 数据。</p>
+          <p className="settings-note">聊天需本机密钥和已批准、已发现的 NPC。发送时仅提供批准资料、当前时间与最近对话；Reality 和封存数据不参与。</p>
         </Panel>
       </div>
     </div>

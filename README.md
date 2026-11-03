@@ -1,6 +1,6 @@
 # Hikari Resonance
 
-Windows-first, local-first GAL persistent-life prototype. This scaffold establishes the Tauri 2 + React + TypeScript shell, SQLite migration boundary, provider-neutral interfaces, and invariant tests. It intentionally contains no generated character, plot, or AI provider.
+Windows-first, local-first GAL persistent-life prototype. The human plays Hikari; AI never owns the player role. The current repair preview includes Pro streaming transport but ships no approved NPC or invented story.
 
 ## Development
 
@@ -10,12 +10,22 @@ Requirements: Node.js 20+, Rust stable, and the Windows prerequisites required b
 npm install
 npm run dev
 npm test
-npm run tauri dev
+npm run tauri dev -- --config src-tauri/tauri.preview.conf.json
 ```
 
 SQLite migrations live in `src-tauri/migrations` and run before the native window is made available. SQLx records applied migration versions and checksums in the database, so subsequent launches only apply new migrations. On Windows, the local database is stored in the Tauri application-data directory as `hikari-resonance.sqlite3`.
 
-The React application has no raw-SQL capability. It talks to typed Tauri commands backed by Rust repositories; Player View reality queries enforce `PLAYER`/`DISCOVERED` visibility in the database query itself. `SEALED` and `DEVELOPER_SECRET` rows are not returned for frontend filtering. API keys must use the OS credential store and must never enter this database.
+The React application has no raw-SQL capability. It talks to typed Tauri commands backed by Rust repositories; Player View queries enforce `PLAYER`/`DISCOVERED` visibility in the database query itself. `SEALED` and `DEVELOPER_SECRET` rows are not returned for frontend filtering. The transport reads `DEEPSEEK_API_KEY` from the backend process environment; keys never enter SQLite, frontend, logs or source control.
+
+## Player identity / streaming repair preview
+
+- Use the preview config above for an isolated `com.hikari.resonance.actor-smoke` database. Do not run the default identity against original saves before backup and copy-only rehearsal. Build the standalone preview with `npm run tauri build -- --debug --no-bundle --config src-tauri/tauri.preview.conf.json`.
+- PR11's `0005` and PR19's `0006` remain unchanged. Additive `0007` records world timestamps and unique reply links in PR19's existing conversation tables. Legacy AI-Hikari messages remain untouched and are never included in new context. Old turns lacking captured world time remain unknown, not reconstructed.
+- The approved runtime roster is deliberately empty. A future reviewed profile must match an approved, player-discovered database NPC and its version before interaction can be enabled. No first NPC is fabricated by this release.
+- Transport is pinned to `deepseek-v4-pro`, thinking enabled, high effort; `DEEPSEEK_MODEL` does not override this selection. There is no Flash fallback. Only approved profile, Rust clock snapshot and the latest 24 visible conversation turns enter a request; no Reality/Growth records or sealed turns.
+- Enter sends, Shift+Enter inserts a newline, and IME confirmation does not send. Incomplete streams are labelled and never stored as completed replies. Retry uses the same player-message ID; completed replies survive reopen without another provider request.
+- The real/world time panel polls Rust. Exact supported time questions return an explicitly labelled World Engine answer; conversational time context is refreshed per request. Prompt constraints do not prove arbitrary model prose will never hallucinate; NPC calibration remains required before play.
+- Ordinary tests are offline. The opt-in `cargo test --manifest-path src-tauri/Cargo.toml live_pro_stream_smoke -- --ignored` sends only a neutral connectivity prompt and can incur provider usage; it never sends real saves/history.
 
 ## Reality Tasks
 

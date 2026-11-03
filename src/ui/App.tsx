@@ -269,7 +269,7 @@ export function App() {
           <span>{current.eyebrow}</span>
           
         </header>
-        <article className={page === "home" ? "world-home" : ""}>
+        <article className={page === "home" ? "world-home" : page === "chat" ? "interaction-page" : ""}>
           <div className="orb">
             <span />
           </div>

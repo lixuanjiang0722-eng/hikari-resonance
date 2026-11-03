@@ -66,6 +66,7 @@ async fn database() -> (tempfile::TempDir, Database, WorldEngine) {
         .unwrap();
     let engine = WorldEngine::load_default();
     engine.initialize(&db, Utc::now()).await.unwrap();
+    sqlx::query("INSERT INTO approved_npcs(world_id,npc_id,display_name,canon_version,profile_json,approved_at,discovered_by_player) SELECT world_id,'test-npc','test','test-v1','{}','2026-01-01',1 FROM worlds LIMIT 1").execute(db.pool()).await.unwrap();
     (directory, db, engine)
 }
 fn frame(content: &str) -> String {
@@ -122,7 +123,7 @@ async fn missing_npc_cannot_create_player_or_ai_turns() {
         .send(&db, &world, input("hello"), |_| {})
         .await
         .is_err());
-    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM actor_turns")
+    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM npc_turns")
         .fetch_one(db.pool())
         .await
         .unwrap();
@@ -295,16 +296,37 @@ async fn provider_sends_pro_thinking_stream_and_parses_response() {
         endpoint: format!("http://{address}").parse().unwrap(),
         key: "test-only".into(),
     };
-    assert_eq!(
-        provider
-            .complete(json!([{"role":"user","content":"test"}]), &mut |_| {})
-            .await
-            .unwrap(),
-        "测试回复"
-    );
+    let (dir,db,world)=database().await;
+    let chat=ChatService{provider:Some(provider),npc:Some(npc()),sending:Mutex::new(())};
+    let first=chat.send(&db,&world,input("test current message"),|_|{}).await.unwrap();
+    assert_eq!(first.messages.len(),2);
+    assert_eq!(first.messages[1].content,"测试回复");
+    assert_eq!(first.messages[1].actor_id,"test-npc");
+    db.close().await;
+    let reopened=Database::open(dir.path().join("test.sqlite3")).await.unwrap();
+    let restored=chat.send(&reopened,&world,input("test current message"),|_|{}).await.unwrap();
+    assert_eq!(first.messages,restored.messages);
     let body = server.join().unwrap();
     assert_eq!(body["model"], "deepseek-v4-pro");
     assert_eq!(body["thinking"]["type"], "enabled");
     assert_eq!(body["reasoning_effort"], "high");
     assert_eq!(body["stream"], true);
+    assert_eq!(body["messages"].as_array().unwrap().len(),2);
+    assert_eq!(body.to_string().matches("test current message").count(),1);
+}
+
+#[tokio::test]
+async fn streaming_repository_hides_undiscovered_and_sealed_turns() {
+    let (_dir,db,world)=database().await;let chat=service();
+    chat.send(&db,&world,input("现在几点"),|_|{}).await.unwrap();
+    let repo=SqliteRepository::new(&db);let thread=repo.conversation("test-npc","test-v1").await.unwrap();
+    for (id,visibility) in [("sealed","SEALED"),("secret","DEVELOPER_SECRET")] {
+        sqlx::query("INSERT INTO npc_turns(turn_id,thread_id,actor_kind,actor_id,origin,content,visibility,created_at) VALUES(?,?,'NPC','test-npc','npc_model','private fixture',?,'2026-01-01')")
+            .bind(id).bind(&thread).bind(visibility).execute(db.pool()).await.unwrap();
+    }
+    let view=chat.view(&db).await.unwrap();assert_eq!(view.messages.len(),2);
+    let clock=world.chat_clock(&db,Utc::now()).await.unwrap();assert!(!context(&npc(),&view.messages,&clock).to_string().contains("private fixture"));
+    sqlx::query("UPDATE approved_npcs SET discovered_by_player=0").execute(db.pool()).await.unwrap();
+    let hidden=chat.view(&db).await.unwrap();assert!(hidden.npc.is_none());assert!(hidden.messages.is_empty());
+    assert!(chat.send(&db,&world,input("hello"),|_|{}).await.is_err());
 }

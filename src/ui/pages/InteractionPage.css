@@ -32,3 +32,14 @@
 .interaction-error { color: #edb2bc; font-size: 13px; }
 .interaction-notice { color: #c2b1d1; font-size: 12px; }
 @media (max-width: 700px) { .interaction-header, .interaction-history, .interaction-compose { padding: 18px; } .interaction-clocks > div { padding: 12px; } .interaction-clocks time { font-size: 12px; } .interaction-message { max-width: 95%; } }
+.stage > .interaction-page { padding: 20px 3vw; display: flex; flex-direction: column; gap: 16px; height: calc(100vh - 112px); min-height: 520px; }
+.interaction-page .orb { display: none; }
+.interaction-page .ui-page-header h1 { font-size: 25px; margin: 0 0 5px; }
+.interaction-page .ui-page-header .ui-eyebrow { display: none; }
+.interaction-page .ui-page-description { font-size: 12px; }
+.interaction-page .interaction { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.interaction-page .interaction-history { flex: 1; height: auto; min-height: 90px; }
+.interaction-page .interaction-header { padding: 16px 24px; }
+.interaction-page .interaction-clocks > div { padding: 10px 24px; }
+.interaction-page .interaction-compose { padding: 12px 24px; }
+.interaction-page .interaction-compose textarea { min-height: 60px; height: 70px; }

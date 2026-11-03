@@ -121,11 +121,14 @@ impl Provider {
             ));
         }
         let mut decoder = StreamDecoder::default();
-        while let Some(bytes) = response
-            .chunk()
-            .await
-            .map_err(|_| "回复流中断；未保存未完成回复。")?
-        {
+        if !response.headers().get(reqwest::header::CONTENT_TYPE).and_then(|v|v.to_str().ok()).is_some_and(|v|v.starts_with("text/event-stream")) {
+            return Err("AI 服务未返回有效流式响应；请稍后重试。".into());
+        }
+        while let Some(bytes) = response.chunk().await.map_err(|_| {
+            #[cfg(test)]
+            eprintln!("Stream interrupted: bytes={}, done={}, stop={}, visible_chars={}",decoder.total,decoder.done,decoder.stopped,decoder.content.chars().count());
+            "回复流中断；未保存未完成回复。"
+        })? {
             decoder.feed(&bytes, emit)?;
             if decoder.done {
                 break;
@@ -184,7 +187,7 @@ impl StreamDecoder {
                 .pointer("/choices/0/delta/content")
                 .and_then(Value::as_str)
             {
-                if self.content.chars().count() + text.chars().count() > 16_000 {
+                if self.content.chars().count() + text.chars().count() > 4000 {
                     return Err("回复过长；未保存回复。".into());
                 }
                 self.content.push_str(text);
@@ -197,6 +200,8 @@ impl StreamDecoder {
     }
     fn finish(self) -> Result<String, String> {
         if !self.done || !self.stopped || self.content.trim().is_empty() {
+            #[cfg(test)]
+            eprintln!("Stream completeness: bytes={}, done={}, stop={}, visible_chars={}, buffered_bytes={}",self.total,self.done,self.stopped,self.content.chars().count(),self.buffer.len());
             return Err("回复流未完成；你的消息已保留，请重试。".into());
         }
         Ok(self.content.trim().into())
@@ -257,7 +262,10 @@ impl ChatService {
         }
     }
     pub async fn view(&self, db: &Database) -> Result<ChatView, String> {
-        let messages = if let Some(npc) = &self.npc {
+        let npc = if let Some(npc) = &self.npc {
+            if SqliteRepository::new(db).chat_npc_available(&npc.id,&npc.profile_version).await.map_err(|_|"角色状态读取失败。")? {Some(npc)} else {None}
+        } else {None};
+        let messages = if let Some(npc) = npc {
             SqliteRepository::new(db)
                 .turns(&npc.id, &npc.profile_version)
                 .await
@@ -266,7 +274,7 @@ impl ChatService {
             vec![]
         };
         Ok(ChatView {
-            npc: self.npc.as_ref().map(|n| NpcSummary {
+            npc: npc.map(|n| NpcSummary {
                 id: n.id.clone(),
                 display_name: n.display_name.clone(),
             }),
