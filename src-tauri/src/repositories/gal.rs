@@ -58,7 +58,7 @@ impl<'database> SqliteRepository<'database> {
         let rows = sqlx::query(
             "SELECT n.npc_id, n.display_name FROM approved_npcs n \
              JOIN database_metadata m ON m.key = 'active_world_id' \
-             AND m.value = n.world_id ORDER BY n.npc_id",
+             AND m.value = n.world_id WHERE n.discovered_by_player = 1 ORDER BY n.npc_id",
         )
         .fetch_all(self.database.pool())
         .await?;
@@ -82,7 +82,7 @@ impl<'database> SqliteRepository<'database> {
         let mut tx = self.database.pool().begin().await?;
         let world_id = Self::active_world_id(&mut tx).await?;
         let exists: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM approved_npcs WHERE world_id = ? AND npc_id = ?",
+            "SELECT COUNT(*) FROM approved_npcs WHERE world_id = ? AND npc_id = ? AND discovered_by_player = 1",
         )
         .bind(&world_id)
         .bind(npc_id)
