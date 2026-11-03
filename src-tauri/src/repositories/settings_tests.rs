@@ -313,13 +313,13 @@ async fn migrations_one_through_four_upgrade_without_losing_task_data() {
     .fetch_all(upgraded.pool())
     .await
     .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5]);
     let schema: String =
         sqlx::query_scalar("SELECT value FROM database_metadata WHERE key = 'schema_version'")
             .fetch_one(upgraded.pool())
             .await
             .unwrap();
-    assert_eq!(schema, "4");
+    assert_eq!(schema, "5");
     upgraded.migrate().await.unwrap();
     assert_eq!(repository.list_reality_tasks().await.unwrap(), tasks);
 }

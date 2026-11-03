@@ -120,6 +120,11 @@ nav button.active {
   box-shadow: inset 2px 0 #b696e9;
 }
 
+nav button.nav-tools {
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
 .local {
   margin-top: auto;
   padding: 18px 8px 0;
