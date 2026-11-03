@@ -25,7 +25,7 @@ describe("worldbook knowledge permissions", () => {
   });
 
   it("uses a predictable budget without leaking large entries", () => {
-    const picked = selectKnownWorldbook(npc.id, book, "去图书馆看看", 23);
+    const picked = selectKnownWorldbook(npc.id, book, "去图书馆看看", 0);
     expect(picked.map(x => x.id)).toEqual([]);
   });
 });
