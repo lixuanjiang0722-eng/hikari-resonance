@@ -1,5 +1,9 @@
 # Hikari Resonance — Product Definition v0.1
 
+## Player-role correction (user-confirmed 2026-11-02)
+
+**The player is 白川光 / Shirakawa Hikari.** AI plays other independently living NPCs and limited narration, **not** 白川光. The player controls Hikari's dialogue, private thoughts and consequential choices. See `PLAYER_IDENTITY.md`. Earlier phrases such as “one S-tier character” mean **one AI-controlled NPC**, never AI-Hikari. The identity and final canon of that NPC are not yet approved; do not improvise one.
+
 ## One-line definition
 
 **Hikari Resonance** is a GAL-first, local-first AI persistent life simulation that links complete, independently living characters with the player’s real time, routines, tasks, practice, study, and long-term life context.
@@ -57,7 +61,7 @@ Growth information is sensitive and local-first. Raw records, derived observatio
 
 ## v0.1 scope
 
-The first playable prototype proves **one complete S-tier character can live consistently for 14 days**.
+The first playable prototype proves **one complete AI-controlled S-tier NPC can live consistently for 14 days**.
 
 Task 003.6 reserves future product and architecture concepts only; it adds no Growth Engine, Finance, Decision Journal, report runtime, or schema. The basic Reality Coach scope below does not imply all future analytical capabilities are included in v0.1.
 
@@ -69,7 +73,7 @@ Task 004.5 brings forward only a small Settings Foundation: local application pr
 - Windows desktop app
 - Local SQLite state
 - Real clock and calendar foundation
-- One S-tier character entity
+- One AI-controlled S-tier NPC entity, separate from the player-character Hikari
 - Long-term memory and provenance
 - Character goals and daily planning
 - Independent schedule and availability
@@ -95,6 +99,12 @@ Task 004.5 brings forward only a small Settings Foundation: local application pr
 - Full mobile client
 - Production-grade sync
 - Full adult interaction runtime
+
+## AI tuning: prelaunch, backstage by default (user direction 2026-11-03)
+
+Treat AI output tuning as **development and release qualification**, not a recurring player task. Before first regular play, calibrate versioned prompt/worldbook/style presets and provider-supported sampling options with a repeatable real-model regression suite and 14-day NPC-life evaluation. Preserve a reviewed configuration snapshot and rollback path. After launch keep settings **stable by default**; reopen calibration only for proven regressions, approved world/character changes, or provider/model/API changes. Do not silently self-retune prompts, abilities or canon.
+
+Prompt Studio, worldbook rules, parameter controls, quality diagnostics and evaluation tools belong in a collapsed **Developer → AI Lab / Advanced** area, not the four main player pages. Normal play should require **zero AI parameter adjustments**; do not reproduce SillyTavern's dense visible tuning panels. Optional response feedback/regeneration must be unobtrusive and must not retroactively rewrite committed events. See `AI_TUNING_RELEASE_POLICY.md`.
 
 ## Player vs developer views
 

@@ -6,6 +6,10 @@ Build **Hikari Resonance**, a GAL-first, local-first AI persistent life simulati
 
 The two long-term purposes are GAL-first persistent life simulation and long-term personal development. **GAL first remains principle #1.** Growth must not turn the product into a generic productivity app, a streak/points app, a fake IQ/EQ test, a therapy simulator, or a life-coach chatbot with anime characters.
 
+## Highest-priority player agency rule
+
+**The human user role-plays 白川光 (Shirakawa Hikari). The AI must NOT role-play Hikari as the default conversational partner.** AI owns only other authorized NPCs and bounded narration. Hikari's speech, thoughts and major decisions remain player-authored. See `PLAYER_IDENTITY.md` and the historical conflict list `CANON_RECONCILIATION.md` before character/chat work. The 14-day S-tier milestone must be an **NPC**, not an AI-controlled Hikari.
+
 ## Architecture Rules
 
 - **Database owns facts. Rule engines own mutations. AI models interpret and perform.**
@@ -21,13 +25,17 @@ The two long-term purposes are GAL-first persistent life simulation and long-ter
 - Keep permissions distinct for raw records, derived observations, interpretations, competency hypotheses, reports, and character-facing summaries. Data existence or coach access never grants character access; summaries must not bypass source restrictions or leak private analysis.
 - Finance facts, assumptions, forecasts, and recommendations remain distinct. Decision reviews and actual outcomes must never rewrite decision-time knowledge or reasoning.
 
+## UX and AI tuning — latest user direction (2026-11-03)
+
+Calibrate and regression-test model output **before normal gameplay**; then use a frozen versioned profile by default. Keep Prompt Studio, Worldbook Studio, samplers, evaluators and debug context in **Developer → AI Lab / Advanced** only. **Do not add SillyTavern-like slider walls to player-facing UI**, and do not make gameplay contingent on continual manual tuning. Reopen tests only for proven regressions or approved model/canon changes, retain rollback snapshots, and never auto-retune canon or player identity. See `AI_TUNING_RELEASE_POLICY.md`.
+
 ## Scope Discipline
 
 For v0.1, do **not** add main plot, magic systems, open-world maps, combat, Live2D, CG, TTS, or a full mobile app unless a task explicitly requests them.
 
-The first milestone is one persistent S-tier character plus real time, memory, planning, initiative, tasks, practice logging, and debugging tools.
+The first milestone is one persistent AI-controlled S-tier NPC plus real time, memory, planning, initiative, tasks, practice logging, and debugging tools.
 
-The decisive v0.1 goal remains **one complete S-tier character living consistently for 14 days**. Task 003.6 is documentation / architecture reservation only: no runtime source, migrations, exact growth schema, Finance, Decision Journal, or reports implementation. If runtime changes appear necessary for this alignment, stop and report the conflict.
+The decisive v0.1 goal remains **one complete AI-controlled S-tier NPC living consistently for 14 days**. Task 003.6 is documentation / architecture reservation only: no runtime source, migrations, exact growth schema, Finance, Decision Journal, or reports implementation. If runtime changes appear necessary for this alignment, stop and report the conflict.
 
 The approximate sequence remains: 003.6 Growth Engine specification alignment → 004 Reality Tasks → Calendar → Horn Practice → Settings / Console → Reality Data Foundation as needed → Character Entity → Memory / Knowledge → AI Provider / Context Builder → First real character interaction → Initiative / Independent Life. Task 004 is not started by Task 003.6; stop after opening the alignment PR.
 
