@@ -1,5 +1,13 @@
 # Technical Architecture v0.1
 
+## Player ownership and generative permissions
+
+Actor IDs must distinguish `player_character:hikari` (human-authored), `npc:<approved-id>` (AI-authored) and `narrator` (world-authorized). Message `role=assistant` is a transport protocol role, not proof of which fictional character spoke. AI outputs must not be recorded as Hikari turns. Existing Task005 legacy Hikari-as-AI conversations are not canonical history of a newly invented NPC.
+
+Approved Canon/worldbook entries may be retrieved only within each NPC's information boundary. AI-authored new abilities, events or people are proposals until validated and committed by rule engines; a fixed older magic skill tree is not universal code. See `src/domain/actorAgency.ts`, `src/domain/npcContext.ts`, and `src/domain/tuningProfile.ts` for **reusable domain foundations**—they are not yet connected to production SQLite/runtime chat.
+
+**Database migration hazard:** two unmerged Task005 branches supply distinct SQLx version 0005 migrations. Inspect the real save's checksum before choosing a migration lineage; use forward-only corrections. Never rewrite applied migration files or repurpose misattributed dialogue as verified NPC memory.
+
 ## Core rule
 
 **Database owns the world. Rule engines own mutations. AI models interpret and perform.**
