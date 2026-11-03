@@ -25,6 +25,10 @@ The two long-term purposes are GAL-first persistent life simulation and long-ter
 - Keep permissions distinct for raw records, derived observations, interpretations, competency hypotheses, reports, and character-facing summaries. Data existence or coach access never grants character access; summaries must not bypass source restrictions or leak private analysis.
 - Finance facts, assumptions, forecasts, and recommendations remain distinct. Decision reviews and actual outcomes must never rewrite decision-time knowledge or reasoning.
 
+## UX and AI tuning — latest user direction (2026-11-03)
+
+Calibrate and regression-test model output **before normal gameplay**; then use a frozen versioned profile by default. Keep Prompt Studio, Worldbook Studio, samplers, evaluators and debug context in **Developer → AI Lab / Advanced** only. **Do not add SillyTavern-like slider walls to player-facing UI**, and do not make gameplay contingent on continual manual tuning. Reopen tests only for proven regressions or approved model/canon changes, retain rollback snapshots, and never auto-retune canon or player identity. See `AI_TUNING_RELEASE_POLICY.md`.
+
 ## Scope Discipline
 
 For v0.1, do **not** add main plot, magic systems, open-world maps, combat, Live2D, CG, TTS, or a full mobile app unless a task explicitly requests them.
