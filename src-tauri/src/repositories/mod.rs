@@ -364,6 +364,9 @@ impl<'database> SqliteRepository<'database> {
 }
 
 #[cfg(test)]
+mod gal_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use tempfile::TempDir;
