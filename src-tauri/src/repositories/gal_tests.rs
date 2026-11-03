@@ -16,7 +16,7 @@ async fn insert_fixture_npc(database: &Database, npc_id: &str) {
         .unwrap()
         .world_id;
     sqlx::query(
-        "INSERT INTO approved_npcs(world_id, npc_id, display_name, canon_version, profile_json, approved_at) \
+        "INSERT INTO approved_npcs(world_id, npc_id, display_name, canon_version, profile_json, approved_at, discovered_by_player) \
          VALUES (?, ?, 'Test-only NPC', 'test', '{}', '2026-11-03', 1)",
     )
     .bind(&world_id)
