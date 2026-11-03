@@ -1,0 +1,27 @@
+name: SQLite Save Audit Tool
+
+on:
+  push:
+    branches:
+      - feat/local-save-audit-20261103
+  pull_request:
+    paths:
+      - "scripts/audit_local_saves.py"
+      - "tests/test_audit_local_saves.py"
+      - ".github/workflows/local-save-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-tool-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test metadata-only backup and read-only audit
+        run: python -m unittest discover -s tests -v
