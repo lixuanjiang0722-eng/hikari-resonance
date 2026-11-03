@@ -1,5 +1,11 @@
 # Hikari Resonance — Product Definition v0.1
 
+## Latest product direction (user confirmed 2026-11-03)
+
+The **human user plays as 白川光**, rather than talking to an AI-controlled Hikari. AI operates other independently living NPCs and bounded narration. The setting is a **large university-city with multiple differentiated institutions integrated into ordinary city life**, rather than one exclusive campus. Build Hikari's fictional personality with user-authorized creative inspiration first; AI may propose personalized powers afterward. Previous one-school and fixed 星纱 ability variants are historical references, **not automatically locked vNext canon**.
+
+Prelaunch AI tuning (prompts, worldbook, approved model-specific samplers, regression checks for unnatural maxim-style speech) is an **internal development tool**. Freeze a tested profile for normal play and keep the player UI free of SillyTavern-style parameter panels. Full hidden AI Lab remains developer-only. No unapproved NPC biography, power, relationship or past event is created simply to fill a test scene.
+
 ## One-line definition
 
 **Hikari Resonance** is a GAL-first, local-first AI persistent life simulation that links complete, independently living characters with the player’s real time, routines, tasks, practice, study, and long-term life context.
@@ -57,7 +63,7 @@ Growth information is sensitive and local-first. Raw records, derived observatio
 
 ## v0.1 scope
 
-The first playable prototype proves **one complete S-tier character can live consistently for 14 days**.
+The first playable prototype proves **one complete AI-controlled S-tier NPC can live consistently for 14 days**.
 
 Task 003.6 reserves future product and architecture concepts only; it adds no Growth Engine, Finance, Decision Journal, report runtime, or schema. The basic Reality Coach scope below does not imply all future analytical capabilities are included in v0.1.
 
@@ -69,7 +75,7 @@ Task 004.5 brings forward only a small Settings Foundation: local application pr
 - Windows desktop app
 - Local SQLite state
 - Real clock and calendar foundation
-- One S-tier character entity
+- One AI-controlled S-tier NPC entity distinct from player Hikari
 - Long-term memory and provenance
 - Character goals and daily planning
 - Independent schedule and availability
