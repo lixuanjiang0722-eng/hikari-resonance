@@ -69,6 +69,7 @@ pub struct SendInput {
 #[derive(Clone, Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum ChatEvent {
+    Waiting,
     Thinking,
     Delta { text: String },
 }
@@ -85,7 +86,7 @@ struct Provider {
 
 impl Provider {
     fn from_env() -> Option<Self> {
-        let key = env::var("DEEPSEEK_API_KEY").ok()?;
+        let key = configured_key(env::var("DEEPSEEK_API_KEY"), user_environment_key)?;
         if key.trim().is_empty() || !key.is_ascii() || key.bytes().any(|b| b.is_ascii_control()) {
             return None;
         }
@@ -102,7 +103,10 @@ impl Provider {
     ) -> Result<String, String> {
         let client = reqwest::Client::builder()
             .connect_timeout(Duration::from_secs(20))
-            .timeout(Duration::from_secs(180))
+            // DeepSeek can keep a request queued for up to ten minutes, sending
+            // SSE comments. A short total timeout aborts otherwise healthy queues.
+            .timeout(Duration::from_secs(660))
+            .read_timeout(Duration::from_secs(60))
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|_| "无法初始化 AI 连接。")?;
@@ -126,7 +130,7 @@ impl Provider {
         }
         while let Some(bytes) = response.chunk().await.map_err(|_| {
             #[cfg(test)]
-            eprintln!("Stream interrupted: bytes={}, done={}, stop={}, visible_chars={}",decoder.total,decoder.done,decoder.stopped,decoder.content.chars().count());
+            eprintln!("Stream interrupted: bytes={}, keepalives={}, thinking={}, done={}, stop={}, visible_chars={}",decoder.total,decoder.keepalives,decoder.thinking_started,decoder.done,decoder.stopped,decoder.content.chars().count());
             "回复流中断；未保存未完成回复。"
         })? {
             decoder.feed(&bytes, emit)?;
@@ -138,6 +142,24 @@ impl Provider {
     }
 }
 
+// Explorer can retain an old environment after the user configures the key.
+// Read only the current user's persisted variable; never spawn a shell or log it.
+fn configured_key(process: Result<String, env::VarError>, fallback: impl FnOnce()->Option<String>) -> Option<String> {
+    match process {
+        Ok(value) => Some(value), // An explicitly empty process value disables the provider.
+        Err(env::VarError::NotPresent) => fallback(),
+        Err(env::VarError::NotUnicode(_)) => None,
+    }
+}
+#[cfg(windows)]
+fn user_environment_key() -> Option<String> {
+    use winreg::{enums::{HKEY_CURRENT_USER, KEY_READ}, RegKey};
+    RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags("Environment", KEY_READ).ok()?
+        .get_value("DEEPSEEK_API_KEY").ok()
+}
+#[cfg(not(windows))]
+fn user_environment_key() -> Option<String> { None }
+
 // Byte buffering preserves UTF-8 across arbitrary network chunk boundaries.
 #[derive(Default)]
 struct StreamDecoder {
@@ -146,6 +168,8 @@ struct StreamDecoder {
     total: usize,
     stopped: bool,
     done: bool,
+    keepalives: usize,
+    thinking_started: bool,
 }
 impl StreamDecoder {
     fn feed(&mut self, bytes: &[u8], emit: &mut impl FnMut(ChatEvent)) -> Result<(), String> {
@@ -159,6 +183,10 @@ impl StreamDecoder {
             let text = std::str::from_utf8(&line)
                 .map_err(|_| "回复编码无效。")?
                 .trim();
+            if text.starts_with(':') {
+                self.keepalives += 1;
+                continue;
+            }
             let Some(data) = text.strip_prefix("data:").map(str::trim) else {
                 continue;
             };
@@ -183,6 +211,12 @@ impl StreamDecoder {
                 self.stopped = true;
             }
             // Reasoning is neither sent to the player nor stored/logged.
+            if !self.thinking_started && self.content.is_empty()
+                && value.pointer("/choices/0/delta/reasoning_content")
+                    .and_then(Value::as_str).is_some_and(|text|!text.is_empty()) {
+                self.thinking_started = true;
+                emit(ChatEvent::Thinking);
+            }
             if let Some(text) = value
                 .pointer("/choices/0/delta/content")
                 .and_then(Value::as_str)
@@ -199,6 +233,9 @@ impl StreamDecoder {
         Ok(())
     }
     fn finish(self) -> Result<String, String> {
+        if self.keepalives > 0 && !self.thinking_started && self.content.is_empty() {
+            return Err("AI 服务等待结束，尚未返回回复；你的消息已保留，请稍后重试。".into());
+        }
         if !self.done || !self.stopped || self.content.trim().is_empty() {
             #[cfg(test)]
             eprintln!("Stream completeness: bytes={}, done={}, stop={}, visible_chars={}, buffered_bytes={}",self.total,self.done,self.stopped,self.content.chars().count(),self.buffer.len());
@@ -368,7 +405,7 @@ impl ChatService {
                 .turns(&npc.id, &npc.profile_version)
                 .await
                 .map_err(|_| "对话读取失败。")?;
-            emit(ChatEvent::Thinking);
+            emit(ChatEvent::Waiting);
             (
                 provider
                     .complete(context(npc, &history, &clock), &mut emit)

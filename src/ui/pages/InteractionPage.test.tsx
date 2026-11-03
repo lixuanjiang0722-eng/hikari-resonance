@@ -47,6 +47,10 @@ it("shows live chunks; partial failure is labelled and retries the same saved me
   await waitFor(() => expect(textbox).toBeEnabled());
   await userEvent.type(textbox, "测试");
   await userEvent.click(screen.getByRole("button", { name: "发送 ↗" }));
+  expect(screen.getByText("正在等待 AI 服务…")).toBeInTheDocument();
+  expect(screen.queryByText("正在思考…")).not.toBeInTheDocument();
+  act(() => emit({ type: "thinking" }));
+  expect(screen.getByText("正在思考…")).toBeInTheDocument();
   act(() => emit({ type: "delta", text: "片段" }));
   expect(screen.getByText("片段")).toBeInTheDocument();
   await act(async () => fail("网络中断"));

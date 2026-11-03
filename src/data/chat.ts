@@ -12,7 +12,7 @@ export interface ChatClock {
   realTimestamp: string; worldTimestamp: string; timezone: string;
   clockStatus: string; dayPeriod: string;
 }
-export type ChatEvent = { type: "thinking" } | { type: "delta"; text: string };
+export type ChatEvent = { type: "waiting" | "thinking" } | { type: "delta"; text: string };
 export interface SendInput { id: string; npcId: string; content: string }
 export const chatRepository = {
   list: () => invoke<ChatView>("list_messages"),

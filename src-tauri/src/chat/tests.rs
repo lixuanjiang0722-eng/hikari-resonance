@@ -1,5 +1,13 @@
 use super::*;
 
+#[test]
+fn process_key_takes_priority_and_user_fallback_is_missing_only() {
+    assert_eq!(configured_key(Ok("process-test".into()),||panic!("must not read fallback")),Some("process-test".into()));
+    assert_eq!(configured_key(Ok(String::new()),||panic!("empty means disabled")),Some(String::new()));
+    assert_eq!(configured_key(Err(env::VarError::NotPresent),||Some("user-test".into())),Some("user-test".into()));
+    assert!(configured_key(Err(env::VarError::NotPresent),||None).is_none());
+}
+
 #[tokio::test]
 async fn pr11_upgrade_preserves_legacy_rows_and_conflicting_checksum_fails_closed() {
     use sqlx::{migrate::Migrator, sqlite::SqliteConnectOptions, SqlitePool};
@@ -77,6 +85,21 @@ fn frame(content: &str) -> String {
 }
 const END: &str =
     "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n";
+
+#[test]
+fn keepalive_is_waiting_not_thinking_or_an_answer() {
+    let mut decoder=StreamDecoder::default();let mut events=Vec::new();
+    decoder.feed(b": keep-alive\r\n\r\n: keep-alive\n\n",&mut |e|events.push(e)).unwrap();
+    assert_eq!(decoder.keepalives,2);assert!(events.is_empty());assert!(!decoder.thinking_started);
+    assert!(decoder.finish().unwrap_err().contains("AI 服务等待结束"));
+    let mut decoder=StreamDecoder::default();
+    let reasoning=b"data: {\"choices\":[{\"delta\":{\"reasoning_content\":\"private test\"}}]}\n\n";
+    decoder.feed(reasoning,&mut |e|events.push(e)).unwrap();
+    decoder.feed(reasoning,&mut |e|events.push(e)).unwrap();
+    assert_eq!(events.len(),1);assert!(matches!(events[0],ChatEvent::Thinking));
+    decoder.feed(format!("{}{END}",frame("hello")).as_bytes(),&mut |_|{}).unwrap();
+    assert_eq!(decoder.finish().unwrap(),"hello");
+}
 
 #[test]
 fn stream_handles_utf8_boundaries_and_discards_reasoning() {

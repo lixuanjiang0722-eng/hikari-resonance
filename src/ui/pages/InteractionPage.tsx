@@ -18,6 +18,7 @@ export function InteractionPage({ timeFormat }: { timeFormat: TimeFormat }) {
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<"waiting" | "thinking">("waiting");
   const [partial, setPartial] = useState("");
   const [retry, setRetry] = useState<SendInput | null>(null);
   const mounted = useRef(true);
@@ -43,10 +44,12 @@ export function InteractionPage({ timeFormat }: { timeFormat: TimeFormat }) {
   const retryInput = retry ?? (pending && view?.npc ? { id: pending.id, npcId: view.npc.id, content: pending.content } : null);
   async function send(input: SendInput) {
     if (sending.current) return;
-    sending.current = true; setBusy(true); setError(""); setPartial(""); setRetry(input);
+    sending.current = true; setBusy(true); setPhase("waiting"); setError(""); setPartial(""); setRetry(input);
     try {
       const next = await chatRepository.send(input, (event) => {
-        if (mounted.current && event.type === "delta") setPartial((old) => old + event.text);
+        if (!mounted.current) return;
+        if (event.type === "delta") setPartial((old) => old + event.text);
+        else setPhase(event.type);
       });
       if (mounted.current) { setView(next); setDraft(""); setRetry(null); setPartial(""); }
     } catch (cause) {
@@ -72,7 +75,7 @@ export function InteractionPage({ timeFormat }: { timeFormat: TimeFormat }) {
       {!view ? <p className="interaction-empty">{error ? "无法载入对话" : "正在读取本地对话…"}</p> : !view.npc ? <div className="interaction-empty"><span aria-hidden="true">◌</span><h3>等待下一次相遇</h3><p>尚未配置已批准的 NPC。</p><p>白川光是你的角色。旧版 AI 白川光记录保留在原存档中，不会成为其他角色的记忆。</p></div> : view.messages.length === 0 && !busy ? <div className="interaction-empty"><h3>{view.npc.displayName}</h3><p>还没有对话。第一句话，交给你。</p></div> : null}
       {view?.messages.map((turn) => <article key={turn.id} className={`interaction-message ${turn.actorKind}`}><header><strong>{turn.actorKind === "player" ? "白川光 · 你" : turn.actorKind === "narrator" ? "系统时间" : view.npc?.displayName}</strong><time title={`现实 ${turn.createdAt}`}>{clockText(turn.worldTimestamp, timeFormat)}</time></header><p>{turn.content}</p></article>)}
       {busy && !pending && retry && <article className="interaction-message player"><strong>白川光 · 你</strong><p>{retry.content}</p></article>}
-      {(busy || partial) && <article className="interaction-message npc"><strong>{view?.npc?.displayName}</strong><p>{partial || "正在思考…"}</p><small>{busy ? "回复生成中" : "未完成 · 未保存"}</small></article>}
+      {(busy || partial) && <article className="interaction-message npc"><strong>{view?.npc?.displayName}</strong><p>{partial || (phase === "thinking" ? "正在思考…" : "正在等待 AI 服务…")}</p><small>{busy ? (partial ? "回复生成中" : phase === "thinking" ? "思考模式" : "服务繁忙时可能需要几分钟，请勿重复发送。") : "未完成 · 未保存"}</small></article>}
       <div ref={bottom} />
     </div>
     <div className="interaction-compose">
