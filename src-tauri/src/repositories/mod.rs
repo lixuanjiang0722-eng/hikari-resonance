@@ -5,6 +5,7 @@ use sqlx::{Row, Sqlite, Transaction};
 
 mod settings;
 mod tasks;
+pub(crate) mod turns;
 pub use settings::{AppSettings, UpdateAppSettingsInput};
 pub use tasks::{CreateTaskInput, RealityTask};
 
@@ -440,7 +441,7 @@ mod tests {
             .await
             .expect("count worlds");
 
-        assert_eq!(migration_count, 4);
+        assert_eq!(migration_count, 6);
         assert_eq!(world_count, 1);
     }
 
