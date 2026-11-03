@@ -16,6 +16,7 @@ pub enum DatabaseError {
     InvalidVisibility(String),
     InvalidWorldState(String),
     InvalidTask(String),
+    InvalidGal(String),
 }
 
 impl fmt::Display for DatabaseError {
@@ -30,6 +31,7 @@ impl fmt::Display for DatabaseError {
             }
             Self::InvalidWorldState(message) => write!(formatter, "invalid world state: {message}"),
             Self::InvalidTask(message) => write!(formatter, "invalid task: {message}"),
+            Self::InvalidGal(message) => write!(formatter, "invalid GAL interaction: {message}"),
         }
     }
 }
