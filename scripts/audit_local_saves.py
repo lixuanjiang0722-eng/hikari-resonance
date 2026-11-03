@@ -15,12 +15,12 @@ Generated backups contain all private data; NEVER commit or upload them.
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import hashlib
 import json
 import sqlite3
 import sys
 import uuid
-from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -67,7 +67,7 @@ def audit_one(source_path: Path, backup_dir: Path,
     unique = uuid.uuid4().hex[:10]
     destination = backup_dir / f"{source_path.stem}.audit-{unique}.sqlite3"
     # Destination must be a new file, and cannot accidentally overwrite a save.
-    with readonly_connection(source_path) as src:
+    with closing(readonly_connection(source_path)) as src:
         dst = sqlite3.connect(str(destination))
         try:
             src.backup(dst, pages=128, sleep=0.05)
@@ -80,7 +80,7 @@ def audit_one(source_path: Path, backup_dir: Path,
             dst.close()
 
     try:
-        with readonly_connection(destination) as snap:
+        with closing(readonly_connection(destination)) as snap:
             integrity = [row[0] for row in snap.execute("PRAGMA integrity_check")]
             if integrity != ["ok"]:
                 raise RuntimeError("Backup failed SQLite integrity check")
