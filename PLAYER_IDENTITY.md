@@ -42,3 +42,6 @@ Main (as audited 2026-11-02) contains world/task/settings foundations and a mini
 - A 14-day NPC persistence test can run without swapping ownership of Hikari.
 
 **Priority**: current user-confirmed contract > specifically approved canon documents > recorded DB facts and migration history > existing general product docs > exploratory creative research. Preserve conflicting sources and mark unresolved details `UNCONFIRMED`.
+## Approved player appearance record
+
+The user-confirmed H-C02 waist/hip silhouette and H-C02-B/B2 lower-limb visual design are documented in [`docs/canon/player/hikari/H-C02-body.md`](docs/canon/player/hikari/H-C02-body.md). The visual descriptors are confirmed; numeric modeling ranges remain provisional. This document does not grant AI control over the player character.
