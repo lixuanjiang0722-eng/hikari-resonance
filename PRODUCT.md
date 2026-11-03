@@ -100,6 +100,12 @@ Task 004.5 brings forward only a small Settings Foundation: local application pr
 - Production-grade sync
 - Full adult interaction runtime
 
+## AI tuning: prelaunch, backstage by default (user direction 2026-11-03)
+
+Treat AI output tuning as **development and release qualification**, not a recurring player task. Before first regular play, calibrate versioned prompt/worldbook/style presets and provider-supported sampling options with a repeatable real-model regression suite and 14-day NPC-life evaluation. Preserve a reviewed configuration snapshot and rollback path. After launch keep settings **stable by default**; reopen calibration only for proven regressions, approved world/character changes, or provider/model/API changes. Do not silently self-retune prompts, abilities or canon.
+
+Prompt Studio, worldbook rules, parameter controls, quality diagnostics and evaluation tools belong in a collapsed **Developer → AI Lab / Advanced** area, not the four main player pages. Normal play should require **zero AI parameter adjustments**; do not reproduce SillyTavern's dense visible tuning panels. Optional response feedback/regeneration must be unobtrusive and must not retroactively rewrite committed events. See `AI_TUNING_RELEASE_POLICY.md`.
+
 ## Player vs developer views
 
 ### Player View
