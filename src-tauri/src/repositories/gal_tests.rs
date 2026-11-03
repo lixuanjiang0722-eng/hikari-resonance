@@ -47,7 +47,7 @@ async fn an_approved_but_undiscovered_npc_stays_invisible_and_uncontactable() {
     let world_id = SqliteRepository::new(&database)
         .world_identity().await.unwrap().world_id;
     sqlx::query(
-        "INSERT INTO approved_npcs(world_id,npc_id,display_name,canon_version,profile_json,approved_at) \\
+        "INSERT INTO approved_npcs(world_id,npc_id,display_name,canon_version,profile_json,approved_at) \
          VALUES (?,'npc_hidden','Hidden NPC','test','{}','now')",
     )
     .bind(&world_id)
@@ -58,7 +58,7 @@ async fn an_approved_but_undiscovered_npc_stays_invisible_and_uncontactable() {
     assert!(repo.approved_npcs().await.unwrap().is_empty());
     assert!(repo.create_npc_thread("npc_hidden").await.is_err());
     sqlx::query(
-        "UPDATE approved_npcs SET discovered_by_player = 1 \\
+        "UPDATE approved_npcs SET discovered_by_player = 1 \
          WHERE world_id = ? AND npc_id = 'npc_hidden'",
     )
     .bind(&world_id)
