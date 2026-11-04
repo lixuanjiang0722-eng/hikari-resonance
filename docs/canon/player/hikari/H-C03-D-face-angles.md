@@ -30,7 +30,7 @@
 - [H-C03-B 眼睛与眉毛](H-C03-B-eyes-brows.md)
 - [H-C03-C 鼻子与嘴唇](H-C03-C-nose-lips.md)
 - [H-C03-E 自然变化型呆毛](H-C03-E-hair-ahoge.md)
-- [原面部设计与历史提案](../../../design/HIKARI_FACE_DESIGN_B.md)
+- [原面部设计与历史提案](../../../../design/HIKARI_FACE_DESIGN_B.md)
 
 ## 范围与未决
 - `CONFIRMED` 只意味着**B 风格原则已被用户选择**，不意味着正/斜/侧实际图稿已制作及逐图验收。
