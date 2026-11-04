@@ -402,3 +402,14 @@
 - [H-H02 首次相遇机制](docs/canon/player/hikari/H-H02-first-meeting-mechanism.md)
 - [H-H 及后续的用户／助手创作决策权分工](docs/canon/player/hikari/H-H-AUTHORSHIP-DELEGATION.md)
 - **后续：H-H03 普通友情与共同活动**，无需再做冗余基础选项。仅更新 GitHub 审阅分支文档及恢复索引，不修改游戏运行时、NPC、SQLite 或主分支。
+
+
+## 四十五、H-H03～H-H05 友情／NPC 社交圈／信任修复机制（2026-11-04）
+
+根据用户 H-H02「**这个你自行决断吧，有些实际上不太需要我决定的**」的明确分工授权，助手**自行设计** H-H03～H-H05 的一般关系发展逻辑（`ASSISTANT-DESIGNED`，**不是用户逐项选择或批准具体人物关系**）。H-H03：从陌生到熟人、朋友、亲近朋友依实际互动和时间渐进，共同课程、排练和日常交集产生友情，也可保持普通关系或逐渐疏远；H-H04：NPC 有自己的朋友圈、课程、爱好、目标及与其他 NPC 的关系，独立生活，不围绕光单向旋转；角色知情仅限可观察和合理获知的世界内信息；H-H05：信任依可靠性与互相尊重积累，误会基于可回溯信息和冲突，修复可发生也可失败，拒绝与边界需被尊重。
+
+- [H-H03 友情与共同活动连续性](docs/canon/player/hikari/H-H03-friendship-continuity.md)
+- [H-H04 NPC 独立社交网络和知情边界](docs/canon/player/hikari/H-H04-npc-social-networks.md)
+- [H-H05 信任、误解和修复的因果机制](docs/canon/player/hikari/H-H05-trust-misunderstanding-repair.md)
+- **关键边界：** 未指定任何核心 NPC 为光的好友／恋人；上述不是已发生的剧情，AI 不得替光行动、表达内心或决定感情。只更新 GitHub 设计分支文档，不改运行时、NPC、SQLite、世界状态。
+- **下一项 H-H06 恋爱发展节奏**属于核心故事方向，应由用户决定主要边界；避免再次发散成大量普通细节选择题。
