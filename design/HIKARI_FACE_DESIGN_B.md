@@ -101,3 +101,8 @@ H-C03-B precise eyes/eyebrows; H-C03-C nose/lips; H-C03-D three-quarter and side
 **User-confirmed:** see [H-C03-B eyes/brows confirmed direction](../docs/canon/player/hikari/H-C03-B-eyes-brows.md). The latest approved art direction is medium-to-slightly-large soft almond eyes (A-main with subtle C), very slight outer-corner lift, gentle natural aegyo-sal, modest lashes, **soft violet-grey / violet irises**, and naturally soft mostly straight brows with a small arch. Everyday eyewear remains absent, special-look glasses optional.
 
 **Supersession:** The earlier paragraph labeled "Proposed eye concept H-C03-B (not approved yet)" and its tentative dark-brown/near-black iris default are preserved as *historical proposals*, **not current-approved choices**. Exact eyelid anatomy/proportions remain open. H-C03-C nose/lips and H-C03-D side-profile remain **UNCONFIRMED proposals**.
+
+
+## H-C03-C nose/lips approval update (2026-11-04)
+
+**User-confirmed:** [H-C03-C nose and lips](../docs/canon/player/hikari/H-C03-C-nose-lips.md). User accepted both **B natural soft nose** (a relatively straight, softly contoured bridge, natural rounded tip, moderate alae and continuous side profile) and **B natural, softly full lips** (moderate upper lip, gently fuller lower lip, relaxed corners, muted natural pink/rose shade and subtle sheen). Use resting mouth as everyday baseline; French-horn playing needs a separate embouchure expression. The older H-C03-C section above is now preserved as the **historical proposal leading to this confirmation**, not an open vote. Exact physical measurements and **H-C03-D multi-angle face continuity remain unapproved**.
