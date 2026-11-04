@@ -58,3 +58,8 @@ More directly retrievable user statements: on **2026-07-04**, school type was op
 ## 2026-11-03 confirmed H-C02 morphology
 
 The user explicitly selected X-shaped waist with a slight A-shaped lower-body emphasis, a narrow defined waist and faint relaxed-standing abdominal lines, fuller rounded hips, and H-C02-B / B2 medium-full thighs with relatively slim calves. These are now in [`docs/canon/player/hikari/H-C02-body.md`](docs/canon/player/hikari/H-C02-body.md) as confirmed visual directions. All numerical dimensions remain provisional modeling references. This addition has no implication for NPC identities, magical powers, player agency, or prior story branches.
+
+
+## G. Update 2026-11-05 — fifth team member name newly assigned
+
+The user has now explicitly decided to **use 氷上遥 (冰上遥) as the fifth team member's name**. This is a **NEW NAME ASSIGNMENT IN 2026-11**, **not historical proof** that the unrecovered July fifth member's name or attributes were 氷上遥. The original fifth member's personality, abilities, grade, role, and July 22 birthday interactions remain **LEGACY-DETAILS-UNRECOVERED**. The removed name 灯 remains excluded. The user prefers **spoiler-free assistant-authored** character development rather than reading all future NPC cards. See [the fifth-member naming decision](docs/canon/teams/HIKARI-FIFTH-MEMBER-NAMING.md). Review-only documentation; no runtime roster changed.
