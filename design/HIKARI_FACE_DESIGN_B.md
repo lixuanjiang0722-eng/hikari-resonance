@@ -106,3 +106,10 @@ H-C03-B precise eyes/eyebrows; H-C03-C nose/lips; H-C03-D three-quarter and side
 ## H-C03-C nose/lips approval update (2026-11-04)
 
 **User-confirmed:** [H-C03-C nose and lips](../docs/canon/player/hikari/H-C03-C-nose-lips.md). User accepted both **B natural soft nose** (a relatively straight, softly contoured bridge, natural rounded tip, moderate alae and continuous side profile) and **B natural, softly full lips** (moderate upper lip, gently fuller lower lip, relaxed corners, muted natural pink/rose shade and subtle sheen). Use resting mouth as everyday baseline; French-horn playing needs a separate embouchure expression. The older H-C03-C section above is now preserved as the **historical proposal leading to this confirmation**, not an open vote. Exact physical measurements and **H-C03-D multi-angle face continuity remain unapproved**.
+
+
+## H-C03-D angle approval and H-C03-F expression reference (2026-11-04)
+
+User selected **B natural-balanced three-view continuity** for Hikari's front / three-quarter / side faces. The confirmed art direction is [H-C03-D face angles](../docs/canon/player/hikari/H-C03-D-face-angles.md): retain some recognizable facial structure from the user's reference, moderately soften brow ridge/cheeks/jaw for a natural adult female GAL character, and preserve consistent geometry across angles. No approved finished 3-view illustration exists yet. Earlier text describing H-C03-D as pending is preserved as historical, **superseded by this update**.
+
+A subsequent photo-analysis correction is retained separately as [H-C03-F expression reference](../docs/canon/player/hikari/H-C03-F-expression-reference.md), **REFERENCE/CANDIDATE**: smile-related eye narrowing is a visual movement, not evidence of deliberate self-restraint or personality. It does not alter the approved H-C03-B baseline almond eye proportions or pre-approve all H-C03-F expressions.
