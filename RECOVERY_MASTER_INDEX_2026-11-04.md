@@ -154,3 +154,12 @@
 用户同时明确纠正产品边界：「**这个是没有生图功能的，所以没有立绘这一说，立绘只是给我看的，我看是否是我想要的**」。故《光》为**纯文字GAL**，没有游戏内生图、立绘、表情/动作动画或立绘显示需求。先前提到的三视图、立绘、动作差分，仅是**会话中用户审查外形的参考示意**或文字描写方向，不能当作待开发系统。此项为跨模块确认，详见 [视觉参考非游戏功能的正式约束](docs/canon/player/hikari/VISUAL_REFERENCE_NOT_GAME_FEATURE.md)。已同步纠正 [H-C03-H](docs/canon/player/hikari/H-C03-H-posture-camera.md) 和 [H-C03-F](docs/canon/player/hikari/H-C03-F-expression-reference.md) 的误导性表述。
 
 **准确下一步：** 继续审阅 H-C03-F 尚未确认的表情及自然语言描述（无自动动画/立绘需求），同时保留玩家完全操控光的行动、语言与心理。此次只改设计文档，未修改代码/SQLite/NPC或主分支。
+
+
+## 十六、H-C03-F 真实活人感与不完美表情方向确认（2026-11-04）
+
+用户确认白川光的表情设计要有**真实活人感**，不必永远精修上镜；允许夸张笑眼、调皮搞怪、奇怪抓拍、丑照、抽象照片、被朋友做成表情包等**可能发生的生活片段**。这是角色的文字气质及剧情可能性，并不表示照片已在世界正史中出现，也不代表游戏需要图像生成、相机、立绘或表情包制作功能。**已确认气质方向，未逐项锁定具体表情发生频率或授权 AI 替玩家决定情绪、动作与照片公开。**
+
+- [H-C03-F 表情气质、笑眼与不完美生活感（已确认方向）](docs/canon/player/hikari/H-C03-F-expression-reference.md)
+- 恪守 [纯文字GAL/视觉参考不进入游戏运行时](docs/canon/player/hikari/VISUAL_REFERENCE_NOT_GAME_FEATURE.md) 和 [H-C03-H7 玩家行动权](docs/canon/player/hikari/H-C03-H7-relationship-motion.md)。
+- 下一审阅建议：H-C03-F 细化常见表情的**自然语言表达**与偶发生活喜剧场景，不预设固定表情库或自动触发。
