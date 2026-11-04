@@ -172,3 +172,13 @@
 - [H-F01 已确认的晨间节奏 B 偏 C](docs/canon/player/hikari/H-F01-daily-routine.md)：仅大方向 `CONFIRMED`；具体睡眠时间、打扮、早餐频率等均待审。
 - [纯文字GAL/视觉参考非游戏功能](docs/canon/player/hikari/VISUAL_REFERENCE_NOT_GAME_FEATURE.md) 持续适用。
 - **准确继续位置：H-F02 宿舍空间、生活物品与收纳风格。** 本次仅更新 GitHub 创作文档，未修改代码、NPC、SQLite 或游戏存档。
+
+
+## 十八、H-F02 宿舍个人空间 B 偏 C（2026-11-04）
+
+用户明确认可 **H-F02：B 偏 C** —— 舒适生活型、稍偏随性慵懒，追求方便与生活感，不是始终精致整洁的样板间；可有临时杂物，但**不等于不卫生或长期脏乱**。具体物件、室友、床位、家具、清洁频率以及布置色调均未逐项确认，不凭视觉风格为角色自动购买物品。
+
+- [H-F02 已确认：个人空间 B 偏 C](docs/canon/player/hikari/H-F02-dorm-personal-space.md)
+- [H-F01 已确认：早起生活节奏 B 偏 C](docs/canon/player/hikari/H-F01-daily-routine.md)
+- 纯文字 GAL、玩家行为控制、视觉参考非产品功能的既有边界不变。
+- **准确下一项：H-F03 饮食偏好与食堂选择（待审）。** 本轮仅更新GitHub创作档案，不修改游戏运行时、SQLite、NPC、世界正史数据。
