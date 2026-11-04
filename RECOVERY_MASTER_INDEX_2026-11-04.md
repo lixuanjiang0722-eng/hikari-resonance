@@ -263,3 +263,11 @@
 - [H-F08-T 已确认熟人群聊 B＋C、偶尔 A](docs/canon/player/hikari/H-F08-T-close-friends-group-chat.md)
 - [H-F08-S 公开社交习惯已同步](docs/canon/player/hikari/H-F08-S-online-social-style.md)
 - **下一任务：H-F09 消费、购物偏好与预算。** 仅更新 GitHub 设计分支创作资料及索引，纯文字 GAL 不增加社交平台或生图功能，不修改运行时/SQLite/NPC/主分支。
+
+
+## 二十九、H-F09 消费与购物 B 偏 C（2026-11-04）
+
+用户对 H-F09「A 理性计划、B 理性与兴趣兼顾、C 兴趣驱动」选择「**B偏C**」。确认白川光在普通消费中有一定预算概念，遇到真正喜欢的音乐、数码、摄影、二次元、服装或演出相关事物时更愿意投入，偶尔可以心动消费；**不等于已购买、固定挥霍、超支或拥有某件商品**。角色经济条件、实际预算、财产和购买历史均尚未确认，不以现实玩家财务推断虚构人物。
+
+- [H-F09 已确认的消费 B 偏 C](docs/canon/player/hikari/H-F09-spending-shopping.md)
+- **下一审阅项：H-F10 休息、外出、散步与临时计划**。仍遵守纯文字 GAL 与玩家行动决定权；本次仅更新 GitHub 设计分支文档，不改变应用程序、SQLite、NPC、库存或世界事件。
