@@ -254,3 +254,12 @@
 
 - [H-F08-S 已确认线上活跃度 B＋偶尔 A](docs/canon/player/hikari/H-F08-S-online-social-style.md)，并同步 [H-F08 总档](docs/canon/player/hikari/H-F08-digital-online-habits.md)。
 - **下一审阅：熟人群聊的说话风格（尚未确认）**；然后 H-F09 购物与消费习惯。仅写入 GitHub 创作分支文档，游戏仍是纯文字且未改 APP/SQLite/NPC/主分支。
+
+
+## 二十八、H-F08-T 熟人群聊 B＋C 偶尔 A（2026-11-04）
+
+用户明确选择「**B＋C，偶尔 A**」作为白川光熟人群聊的表达方向：自然参与感兴趣的聊天（B）、在熟悉的人面前允许玩梗和抽象表达（C），有时只围观或简短回复（A）。**不等于她必须承担搞笑责任**，不能将照片、群聊、表情包或特定发言自动设定为发生过的事件，尤其不能侵犯光与 NPC 的隐私、越权代替玩家发送消息。与 H-F08-S「公开动态选择性活跃、偶尔潜水」独立兼容。
+
+- [H-F08-T 已确认熟人群聊 B＋C、偶尔 A](docs/canon/player/hikari/H-F08-T-close-friends-group-chat.md)
+- [H-F08-S 公开社交习惯已同步](docs/canon/player/hikari/H-F08-S-online-social-style.md)
+- **下一任务：H-F09 消费、购物偏好与预算。** 仅更新 GitHub 设计分支创作资料及索引，纯文字 GAL 不增加社交平台或生图功能，不修改运行时/SQLite/NPC/主分支。
