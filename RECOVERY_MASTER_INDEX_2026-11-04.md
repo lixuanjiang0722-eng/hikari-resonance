@@ -437,3 +437,12 @@
 
 - [H-H08 选择性继承旧角色的确认规则](docs/canon/player/hikari/H-H08-legacy-character-selection.md)
 - **下一项：H-H09 NPC 独立目标与关系冲突**，可由助手按授权设计一般性规则；重要旧人物名单在后续集中审核时由用户确认。仅修改 GitHub 创作分支资料，不改运行时、SQLite、NPC 数据、世界存档或主分支。
+
+
+## 四十九、H-H09～H-H10 长期人物关系机制（2026-11-04）
+
+依用户授权，助手自行设计 H-H09 人物的独立目标与合理冲突，以及 H-H10 长期关系与事件连续性。NPC 具有自己的课程、朋友、目标和人际联系，彼此的关系可以发展、停滞、产生分歧或修复。所有发展须有世界内因果和信息来源，不自动获得他人隐私。白川光的言语、选择、感受与主动行为始终由玩家控制。两份文件状态均为 ASSISTANT-DESIGNED，不代表用户确认特定 NPC 关系。
+
+- [H-H09 独立目标与冲突](docs/canon/player/hikari/H-H09-independent-goals-conflicts.md)
+- [H-H10 长期关系连续性](docs/canon/player/hikari/H-H10-long-term-relations.md)
+- H-H01～H-H10 的一般关系机制已覆盖。下一步集中审核新版关键 NPC 阵容和选择性继承的旧版角色；栞奈、琴音均尚未自动进入新版。
