@@ -94,3 +94,10 @@ Hikari's appearance may inherit visual reference from the player, but **Hikari i
 ## Next design checkpoints
 
 H-C03-B precise eyes/eyebrows; H-C03-C nose/lips; H-C03-D three-quarter and side face; H-C03-E hair/daily styles; review with user before marking final.
+
+
+## H-C03-B eye/brow approval update (2026-11-04)
+
+**User-confirmed:** see [H-C03-B eyes/brows confirmed direction](../docs/canon/player/hikari/H-C03-B-eyes-brows.md). The latest approved art direction is medium-to-slightly-large soft almond eyes (A-main with subtle C), very slight outer-corner lift, gentle natural aegyo-sal, modest lashes, **soft violet-grey / violet irises**, and naturally soft mostly straight brows with a small arch. Everyday eyewear remains absent, special-look glasses optional.
+
+**Supersession:** The earlier paragraph labeled "Proposed eye concept H-C03-B (not approved yet)" and its tentative dark-brown/near-black iris default are preserved as *historical proposals*, **not current-approved choices**. Exact eyelid anatomy/proportions remain open. H-C03-C nose/lips and H-C03-D side-profile remain **UNCONFIRMED proposals**.
