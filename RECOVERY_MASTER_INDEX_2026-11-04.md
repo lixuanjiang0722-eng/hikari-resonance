@@ -163,3 +163,12 @@
 - [H-C03-F 表情气质、笑眼与不完美生活感（已确认方向）](docs/canon/player/hikari/H-C03-F-expression-reference.md)
 - 恪守 [纯文字GAL/视觉参考不进入游戏运行时](docs/canon/player/hikari/VISUAL_REFERENCE_NOT_GAME_FEATURE.md) 和 [H-C03-H7 玩家行动权](docs/canon/player/hikari/H-C03-H7-relationship-motion.md)。
 - 下一审阅建议：H-C03-F 细化常见表情的**自然语言表达**与偶发生活喜剧场景，不预设固定表情库或自动触发。
+
+
+## 十七、H-F01 早晨与起居节奏 B 偏 C 选择（2026-11-04）
+
+用户在日常起床习惯 A/B/C 中选择「**B偏C**」：白川光**自然随性、稍偏慵懒**，没课时愿意多睡、偶尔赖床或临出门才收拾；课程/排练/演出时也可以按玩家决定及时起身。该设定不意味着她必定迟到、懒散或房间凌乱，不能由 AI 以生活习惯之名擅自替玩家安排动作、内心或日程。
+
+- [H-F01 已确认的晨间节奏 B 偏 C](docs/canon/player/hikari/H-F01-daily-routine.md)：仅大方向 `CONFIRMED`；具体睡眠时间、打扮、早餐频率等均待审。
+- [纯文字GAL/视觉参考非游戏功能](docs/canon/player/hikari/VISUAL_REFERENCE_NOT_GAME_FEATURE.md) 持续适用。
+- **准确继续位置：H-F02 宿舍空间、生活物品与收纳风格。** 本次仅更新 GitHub 创作文档，未修改代码、NPC、SQLite 或游戏存档。
