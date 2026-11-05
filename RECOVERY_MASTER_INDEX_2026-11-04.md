@@ -552,3 +552,8 @@
 ## 六十五、遥的身体与认知实验体系整合（2026-11-06）
 
 根据用户继续完善遥黑暗背景的要求，新增 [幕后实验体系与渐进揭露 V02](docs/canon/author-only/HARUKA-EXPERIMENT-SYSTEM-AND-REVEAL-V02.md)。用户确认的部分与助手设计的具体机制分开标明，人物秘密只存 AUTHOR-ONLY，光的能力留空；没有修改正式运行时、人物名册或主分支。
+
+
+## 六十六、反派体系与圣栀魔法世界框架（2026-11-06）
+
+用户授权助手以后续自主完善为主，只需大致说明且不剧透。已在审阅分支分别新增 [魔法世界与校园生活规则](docs/canon/world/SHENGZHI-MAGIC-WORLD-RULES-V01.md) 与 [反派组织三层结构（AUTHOR-ONLY）](docs/canon/author-only/ANTAGONIST-FACTIONS-STRUCTURE-V01.md)。前者提出魔法距离/代价/信息边界、城市生活持续性和人物自主性；后者以临时组织代号建立公开合作、研究和行动决策的分层设定。全部新增世界组织细节为 ASSISTANT-DESIGNED，不能冒充失落旧设或游戏当前事实。遥双阵营与原有人设不变；白川光能力完全未定，其言行、思想和关系决定仅属玩家。本次未导入主分支或运行时。
