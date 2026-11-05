@@ -522,3 +522,8 @@
 - [遥双阵营与信息位的补记](docs/canon/teams/HIKARI-FIFTH-MEMBER-NAMING.md)
 - [328项标签图鉴补上最新已确认岗位](docs/canon/teams/HIKARI-SQUAD-ROLE-ABILITY-TAG-ATLAS.md)
 - V01已标过时。本轮仅设计分支文档更新，未改变程序运行时、NPC roster、SQLite、故事状态及主分支。
+
+
+## 五十九、小队能力体系 V03：岗位机制、代价与连携（2026-11-05）
+
+用户希望结束生活话题、继续《光》创作。根据已锁定的岗位（绫乃全面近战队长、真昼前线强攻、紫苑医疗、遥队友兼敌对阵营且信息位、光旧星纱守护候选），助手新增**五人战斗能力机制草案 V03**，覆盖技能的来源/作用边界、进攻防御、治疗与情报代价以及战术连携。**全部具体招式为 ASSISTANT-DESIGNED、未被用户批准，不得冒充2026年7月旧版原始技能**。遥的阵营双属性与信息主位同时保留；没有假定她必然背叛、卧底或洗白。角色秘密继续按防剧透规则幕后处理。详见 [战斗能力草案 V03](docs/canon/teams/HIKARI-SQUAD-COMBAT-ABILITY-SYSTEM-DRAFT-03.md)。本轮仅提交设计分支档案，游戏 NPC roster、SQLite、世界状态与主分支未变。
