@@ -35,3 +35,8 @@
 
 - [J/K模块8组规则已获用户明确同意](player/hikari/H-J-K-EIGHT-RULE-GROUPS-PLAYER-CONFIRMED-20261112.md)：事实来源、现实隐私权限、NPC知识隔离、人格推论、外观连续性、2025时间追赶和GitHub版本记录；此为设定规则确认，**不是实机K04-K06测试通过**。
 - [家庭NPC＋2025开场日历的8组下一批提案](player/hikari/H-B-FAMILY-NPC-AND-CALENDAR-BATCH-PROPOSAL-20261112.md)：年龄、职业、弟妹性格、家庭基督教生活、光个人初始信仰、家庭联系、世界开场日期与加速安排；**全部仍为ASSISTANT-DESIGNED待用户选择**。
+
+## 2026-11-12｜家庭NPC确认与四项附录待定规则
+
+- [家庭NPC年龄/职业/性格/信仰/联络、2025开场日历8项用户确认](player/hikari/H-B-FAMILY-NPC-AND-CALENDAR-EIGHT-PLAYER-CONFIRMED-20261112.md)。此前8项候选提案已由用户“全A”正式确认；前述候选内具体2x/4x/8x倍率仍**只作示例**。
+- [扩展附录13.08、14.04、14.06、14.07四项遗留细则候选](player/hikari/H-APPENDIX-13-14-FOUR-GAPS-REVIEW-PROPOSAL-20261112.md)。此前13～20章64项已经有原选项，但这四处具体规则尚待用户审批；不得由原选项字母推定本次细则已确认。
