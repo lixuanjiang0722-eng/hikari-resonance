@@ -45,3 +45,8 @@
 
 - [第13/14章4项遗留细则确认](player/hikari/H-APPENDIX-13-14-FOUR-GAPS-PLAYER-CONFIRMED-20261112.md)：保留原附录13.08=A、14.04=D、14.06=D、14.07=D，新增玩家明确认可的细化A方案（暂停/撤回、权力差、魔法影响、资料更新），已存并核验。
 - [圣栀大学城7区12校等8项待审选择](world/SHENGZHI-CITY-EIGHT-DECISIONS-REVIEW-20261112.md)：**尚为候选**，不随文档生成自动视为玩家确认。
+
+## 2026-11-12｜大学城8项已确认，异常系统下一批待审
+
+- [圣栀市七区、十二高校、气候交通与生活/魔法节奏8项用户正式确认](world/SHENGZHI-CITY-EIGHT-DECISIONS-PLAYER-CONFIRMED-20261112.md) — 用户答复“全部A”，已经保存回读。此前 `SHENGZHI-CITY-EIGHT-DECISIONS-REVIEW-20261112.md` 的“尚为候选”仅适用于历史审批时点。
+- [异常/黯潮/隐秘势力8项下一批提案](world/SHENGZHI-ANOMALY-EIGHT-DECISIONS-REVIEW-20261112.md) — 当前**等待玩家审批**，不得自动当成USER-CONFIRMED。
