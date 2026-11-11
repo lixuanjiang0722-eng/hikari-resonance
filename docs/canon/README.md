@@ -40,3 +40,8 @@
 
 - [家庭NPC年龄/职业/性格/信仰/联络、2025开场日历8项用户确认](player/hikari/H-B-FAMILY-NPC-AND-CALENDAR-EIGHT-PLAYER-CONFIRMED-20261112.md)。此前8项候选提案已由用户“全A”正式确认；前述候选内具体2x/4x/8x倍率仍**只作示例**。
 - [扩展附录13.08、14.04、14.06、14.07四项遗留细则候选](player/hikari/H-APPENDIX-13-14-FOUR-GAPS-REVIEW-PROPOSAL-20261112.md)。此前13～20章64项已经有原选项，但这四处具体规则尚待用户审批；不得由原选项字母推定本次细则已确认。
+
+## 2026-11-12｜附录遗留规则确认与大学城下一批审核
+
+- [第13/14章4项遗留细则确认](player/hikari/H-APPENDIX-13-14-FOUR-GAPS-PLAYER-CONFIRMED-20261112.md)：保留原附录13.08=A、14.04=D、14.06=D、14.07=D，新增玩家明确认可的细化A方案（暂停/撤回、权力差、魔法影响、资料更新），已存并核验。
+- [圣栀大学城7区12校等8项待审选择](world/SHENGZHI-CITY-EIGHT-DECISIONS-REVIEW-20261112.md)：**尚为候选**，不随文档生成自动视为玩家确认。
