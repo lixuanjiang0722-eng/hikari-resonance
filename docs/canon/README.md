@@ -1,0 +1,26 @@
+# 《光》Hikari Resonance｜创作正史与开发进度导航
+
+**更新：2026-11-11｜GitHub审阅分支文档，不直接更改游戏运行时。**
+
+## 最新入口（按阅读顺序）
+
+1. [设定进度、收尾路线与运行时关口](PROJECT-FINALIZATION-STATUS-20261111.md) — 判断哪些已确认、哪些为设计稿、哪些仍阻塞开局。
+2. [白川光正式基础设定集（12章119项，Word/Markdown）](player/hikari/final/README.md) — **玩家提供正文优先**，不以历史草案覆盖。
+3. [白川光专业正式服＋礼服六套设计方向](player/hikari/final/HIKARI-WARDROBE-FORMAL-SIX-20261111.md) — 三套专业/舞台裤装、三套礼服，方向认可，具体当天穿着和所有权未预设。
+4. [通用标志性项圈](player/hikari/final/HIKARI-ACCESSORY-UNIVERSAL-CHOKER-20261111.md) — 只保留统一通用款，按角色自主选择使用。
+5. [首个可玩校园场景样例（尚未落地）](STORY-OPENING-SLICE-CANDIDATE-20261111.md) — 栞奈/琴音与持续校园日常，玩家扮演光。
+6. [圣栀魔法世界规则草案](world/SHENGZHI-MAGIC-WORLD-RULES-V01.md)及[异常系统草案](world/SHENGZHI-ANOMALY-SYSTEM-V01.md) — **助手提案，非全部正史**。
+7. [五人魔法少女小队重制设计](teams/HIKARI-SQUAD-REMAKE-V04.md) — 其他四人职责部分有用户明确决定；光的觉醒能力与服装留白。
+8. [玩家当前主线方向](story/HIKARI-MAINLINE-PLAYER-CORRECTION-20261109.md) — 仅方向，故事实际事件和角色行为交由玩家及世界因果。
+
+## 核心原则
+
+- 用户扮演白川光，AI扮演NPC与有限旁白；具体言行、想法、重大决定由玩家控制。见仓库根目录 `PLAYER_IDENTITY.md`。
+- 用户明确确认 > 最新119项原始正文 > 早期批准的局部资料 > 助手设计 > 历史候选。**不从设计图随机生成的比例/文案创造新个人事实。**
+- 魔法少女初次觉醒与能力未定、未来特殊形态图不属于开局外观正史。
+- 原始119项文档、旧草稿和PR历史均保留，必要时可回溯。
+- main目前没有把上述审核资料全部导入运行时；工程优先核对 PR #19 → PR #21，不能直接宣称正式可玩。
+
+## 本次不处理的范围
+
+不删除/搬运历史记录，不修改原始Word或现有Markdown正文，不修改main、SQLite、NPC数据库、world.json、应用代码、实际玩家存档。
