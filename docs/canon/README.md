@@ -62,3 +62,11 @@
 - [玩家可见、无NPC秘密剧透的最新设定整合入口](HIKARI-CANON-SNAPSHOT-PLAYER-PUBLIC-20261112.md) — 推荐从此页进入各项USER-CONFIRMED正史方向、来源与合法留白。
 - [世界六项核心机制USER-CONFIRMED](world/SHENGZHI-FINAL-CORE-MECHANICS-SIX-PLAYER-CONFIRMED-20261112.md) — 用户回复“全A”，锁定2025-09-05 09:00、阶段性加速、个人魔法代价、松散组织、剧情触发生成光的能力、未来四重融合另立规则；原6项提案中的“尚待审批”现为历史状态。
 - [119人物主档2026-11-12增量旁侧覆盖与差异核对](player/hikari/final/HIKARI-CANON-119-NOV12-DELTA-OVERLAY.md) — 保留用户原Word/Markdown，不自动改写或擦除较新个人文字；明确哪些是更晚确认、派生值、冲突和剧情留白。
+
+## 2026-11-12｜设定最后一轮整理（现在的优先入口）
+
+- **[创作设定整合验收门槛V1](HIKARI-SETTING-CONSOLIDATION-GATE-V1-20261112.md)**：说明哪些已由玩家确认、哪些是作者候选、哪些属于合理UNKNOWN/剧情留白、哪些只能在未来APP实测；**REVIEW-READY，尚未取得用户最终封版签收**。
+- [128任务中旧标A的9项工作稿统一收口](player/hikari/H-NINE-ASSISTANT-DRAFT-ITEMS-CONSOLIDATED-20261112.md)：原有H-H02～H-H10日常社交设计不再重复问用户；不升级为逐项USER-CONFIRMED。
+- [七区十二校的日常世界与时钟连续性作者稿](world/SHENGZHI-DAILY-WORLD-CONTINUITY-AUTHOR-WORKING-20261112.md)：保护2025-09-05 09:00开场、真实通勤、NPC独立日程和玩家光的自主操作权；**细化规则属ASSISTANT-DESIGNED而非用户审批**。
+- **NPC幕后社交档**已在 `docs/canon/people/` 单独标注 `AUTHOR-ONLY`；常规玩家入口不展示内部人物隐情与未揭示剧情，勿把候选人物自动当作正式已相遇NPC。
+- 上文2026-11-11的“先做可玩切片/工程PR”属于历史建议，已由用户“先完成全部创作设定”的明确指示覆盖；**本阶段没有改APP或测试K04–K06**。
