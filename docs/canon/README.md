@@ -56,3 +56,9 @@
 - [新版128项人物细化＋183项设定表进度/差异对账](HIKARI-SETTING-PROGRESS-REFRESH-20261112.md)：旧U28＋本轮批次新增UC51＝**79个ID已有玩家明确确认的主要事实或主题规则**；另P32、A9、剧情留白O2、可自愿后置D3、程序实测V3。确认主题不等于所有个人精确值或代码已完成。
 - [异常六大类及黯潮等8组USER-CONFIRMED](world/SHENGZHI-ANOMALY-EIGHT-DECISIONS-PLAYER-CONFIRMED-20261112.md)：此前待审提案已经获得用户“ A ”确认，不能仍称全部未定。
 - [最后6项高影响世界机制待审草案](world/SHENGZHI-FINAL-CORE-MECHANICS-SIX-REVIEW-20261112.md)：时间锚点/阶段加速/魔法代价/组织协调/觉醒定稿时机/未来四重融合关系。**仅候选，待玩家答复**。
+
+## 2026-11-12｜最终六项世界机制已获确认与119主档对账入口
+
+- [玩家可见、无NPC秘密剧透的最新设定整合入口](HIKARI-CANON-SNAPSHOT-PLAYER-PUBLIC-20261112.md) — 推荐从此页进入各项USER-CONFIRMED正史方向、来源与合法留白。
+- [世界六项核心机制USER-CONFIRMED](world/SHENGZHI-FINAL-CORE-MECHANICS-SIX-PLAYER-CONFIRMED-20261112.md) — 用户回复“全A”，锁定2025-09-05 09:00、阶段性加速、个人魔法代价、松散组织、剧情触发生成光的能力、未来四重融合另立规则；原6项提案中的“尚待审批”现为历史状态。
+- [119人物主档2026-11-12增量旁侧覆盖与差异核对](player/hikari/final/HIKARI-CANON-119-NOV12-DELTA-OVERLAY.md) — 保留用户原Word/Markdown，不自动改写或擦除较新个人文字；明确哪些是更晚确认、派生值、冲突和剧情留白。
