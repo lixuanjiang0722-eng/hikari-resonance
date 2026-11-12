@@ -50,3 +50,9 @@
 
 - [圣栀市七区、十二高校、气候交通与生活/魔法节奏8项用户正式确认](world/SHENGZHI-CITY-EIGHT-DECISIONS-PLAYER-CONFIRMED-20261112.md) — 用户答复“全部A”，已经保存回读。此前 `SHENGZHI-CITY-EIGHT-DECISIONS-REVIEW-20261112.md` 的“尚为候选”仅适用于历史审批时点。
 - [异常/黯潮/隐秘势力8项下一批提案](world/SHENGZHI-ANOMALY-EIGHT-DECISIONS-REVIEW-20261112.md) — 当前**等待玩家审批**，不得自动当成USER-CONFIRMED。
+
+## 2026-11-12｜最新设定List对账及最后一批核心机制
+
+- [新版128项人物细化＋183项设定表进度/差异对账](HIKARI-SETTING-PROGRESS-REFRESH-20261112.md)：旧U28＋本轮批次新增UC51＝**79个ID已有玩家明确确认的主要事实或主题规则**；另P32、A9、剧情留白O2、可自愿后置D3、程序实测V3。确认主题不等于所有个人精确值或代码已完成。
+- [异常六大类及黯潮等8组USER-CONFIRMED](world/SHENGZHI-ANOMALY-EIGHT-DECISIONS-PLAYER-CONFIRMED-20261112.md)：此前待审提案已经获得用户“ A ”确认，不能仍称全部未定。
+- [最后6项高影响世界机制待审草案](world/SHENGZHI-FINAL-CORE-MECHANICS-SIX-REVIEW-20261112.md)：时间锚点/阶段加速/魔法代价/组织协调/觉醒定稿时机/未来四重融合关系。**仅候选，待玩家答复**。
