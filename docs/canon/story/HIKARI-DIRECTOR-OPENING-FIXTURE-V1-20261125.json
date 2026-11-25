@@ -1,0 +1,217 @@
+{
+  "version": "1.0",
+  "date": "2026-11-25",
+  "status": "DESIGN_FIXTURE_NOT_RUNTIME",
+  "opening": {
+    "id": "opening_20250905_gate_v1",
+    "status": "AUTHOR_DESIGNED / NEW_SAVE_CANDIDATE",
+    "worldTime": "2025-09-05T09:00:00+08:00",
+    "calendarTimezone": "Asia/Shanghai",
+    "timezoneNote": "采用现存世界时区作为作者实施默认值，不代表架空国名已定",
+    "player": {
+      "id": "player_hikari",
+      "location": "campus_gate",
+      "age": 19,
+      "awakening": "not_awakened",
+      "ability": null,
+      "weapon": null,
+      "transformation": null,
+      "registration": "pending",
+      "dormAssignment": "campus_room207",
+      "dormCheckin": "pending",
+      "instrumentModel": "Alexander 103",
+      "carriedItems": "UNKNOWN",
+      "wallet": "UNKNOWN",
+      "currentClothing": "UNKNOWN"
+    },
+    "weather": {
+      "kind": "cloudy",
+      "note": "作者开场天气候选，初始化前可调整"
+    },
+    "initialEvents": [],
+    "initialPlayerActions": [],
+    "initialNpcPresence": [],
+    "knownRelationships": [
+      {
+        "npc": "npc_kanna",
+        "type": "assigned_roommate",
+        "met": "UNKNOWN"
+      },
+      {
+        "npc": "npc_kotone",
+        "type": "existing_friend",
+        "details": "UNKNOWN"
+      }
+    ],
+    "initialScene": {
+      "location": "campus_gate",
+      "visible": "音乐学院正门附近的新生报到指引牌，校园内可以看到前往报到大厅的路线。",
+      "prompt": "现在由玩家自由决定行动。",
+      "optionsAreOptional": true
+    },
+    "pendingConfiguration": [
+      "初始可支配生活费与货币",
+      "实际票价配置",
+      "开场携带物品与穿着",
+      "正式教学日历",
+      "世界追赶倍率策略"
+    ],
+    "constraints": [
+      "仅初始化新存档，不覆盖旧存档",
+      "初始位置是作者候选，不产生主角已经完成的行动",
+      "不可把候选事件或NPC档案写成玩家已知事实",
+      "开场不自动触发觉醒",
+      "未经授权不扣款或搬运物品"
+    ]
+  },
+  "templates": [
+    {
+      "id": "ev_registration_notice",
+      "kind": "calendar",
+      "location": "campus_gate",
+      "participants": [],
+      "trigger": "开场或玩家查阅报到通知；报到大厅开放",
+      "expires": "当天17:00，过期后查询补办安排",
+      "effect": "提供报到地点和开放时间，不自动报到",
+      "requiresPlayerDecision": false,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    },
+    {
+      "id": "ev_registration_service",
+      "kind": "player_action",
+      "location": "campus_registration",
+      "participants": [],
+      "trigger": "玩家到达且主动申请办理；准入和材料条件可核验",
+      "expires": "工作人员停止办理或离开",
+      "effect": "合法办理后更新报到状态，缺件时说明条件",
+      "requiresPlayerDecision": true,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    },
+    {
+      "id": "ev_dorm_assignment_service",
+      "kind": "player_action",
+      "location": "campus_dorm",
+      "participants": [],
+      "trigger": "玩家实际到达并申请入住；核实宿舍分配及钥匙条件",
+      "expires": "当次服务结束",
+      "effect": "办理成功才写入入住状态",
+      "requiresPlayerDecision": true,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    },
+    {
+      "id": "ev_roommate_conversation",
+      "kind": "social",
+      "location": "campus_room207",
+      "participants": [
+        "npc_kanna"
+      ],
+      "trigger": "双方实际在场、可进入房间、NPC有空且有自然交谈契机",
+      "expires": "任一角色离场或开始其他活动",
+      "effect": "NPC可发起普通生活交流，玩家可回应或不回应",
+      "requiresPlayerDecision": true,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    },
+    {
+      "id": "ev_friend_message",
+      "kind": "communication",
+      "location": null,
+      "participants": [
+        "npc_kotone"
+      ],
+      "trigger": "既有好友通信渠道可用，NPC自己的日程和动机支持发信",
+      "expires": "按消息实际发送及保存规则处理",
+      "effect": "仅新增NPC发出的消息，不自动已读或回复",
+      "requiresPlayerDecision": true,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    },
+    {
+      "id": "ev_practice_opportunity",
+      "kind": "academic",
+      "location": "campus_practice",
+      "participants": [],
+      "trigger": "玩家询问或收到有效琴房开放通知；时间、预约与准入可行",
+      "expires": "预约窗口结束",
+      "effect": "提供可预约机会，不自动练习",
+      "requiresPlayerDecision": true,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    },
+    {
+      "id": "ev_ensemble_notice",
+      "kind": "academic",
+      "location": "campus_ensemble",
+      "participants": [],
+      "trigger": "教学日历中存在有效合奏安排，角色在对应通知范围",
+      "expires": "通知截止或安排变更",
+      "effect": "产生课表/集合通知，不自动参加",
+      "requiresPlayerDecision": false,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    },
+    {
+      "id": "ev_public_event",
+      "kind": "city",
+      "location": "loc_culture_center",
+      "participants": [],
+      "trigger": "已存在的公开活动和公布渠道，地点准入可行",
+      "expires": "活动结束",
+      "effect": "可探索的城市活动，玩家是否参与另行决定",
+      "requiresPlayerDecision": true,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    },
+    {
+      "id": "ev_weather_adjustment",
+      "kind": "world",
+      "location": null,
+      "participants": [],
+      "trigger": "保存的天气事件实际改变户外活动或交通条件",
+      "expires": "天气或对应限制结束",
+      "effect": "更新外部状态及受影响日程，不替光改变计划",
+      "requiresPlayerDecision": false,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    },
+    {
+      "id": "ev_anomaly_clue",
+      "kind": "anomaly",
+      "location": null,
+      "participants": [],
+      "trigger": "存在已生成的异常实体或规则及可见证据，玩家可合理获知",
+      "expires": "根据异常自身状态与证据有效期",
+      "effect": "仅呈现可观察线索，不自动揭示真相、不自动觉醒",
+      "requiresPlayerDecision": true,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    },
+    {
+      "id": "ev_npc_schedule_change",
+      "kind": "npc_independent",
+      "location": null,
+      "participants": [],
+      "trigger": "NPC独立义务或世界事件产生实际冲突",
+      "expires": "取消或改期完成",
+      "effect": "更新NPC日程；有合理渠道才通知玩家",
+      "requiresPlayerDecision": false,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    },
+    {
+      "id": "ev_recovery_followup",
+      "kind": "continuity",
+      "location": null,
+      "participants": [],
+      "trigger": "此前真实事件留下持续状态并达到核验时点",
+      "expires": "状态解除或更新",
+      "effect": "依据实际来源更新客观后果；不擅自写玩家心理或行动",
+      "requiresPlayerDecision": false,
+      "status": "TEMPLATE_NOT_OCCURRED"
+    }
+  ],
+  "validation": {
+    "uniqueEventTemplateIds": 12,
+    "validLocationAndNpcReferences": true,
+    "initialPlayerActions": 0,
+    "initialEvents": 0,
+    "notTested": [
+      "runtime event eligibility",
+      "model dialogue",
+      "save migration",
+      "calendar and opening resource configuration"
+    ]
+  }
+}
