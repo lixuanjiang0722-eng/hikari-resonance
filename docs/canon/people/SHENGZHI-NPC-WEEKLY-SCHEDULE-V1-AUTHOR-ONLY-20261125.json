@@ -1,0 +1,673 @@
+{
+  "version": "1.0",
+  "date": "2026-11-25",
+  "visibility": "AUTHOR_ONLY",
+  "status": "AUTHOR-DESIGNED / STATIC-VALIDATED",
+  "scope": "2025秋季普通教学周模板；非入学周事件、已发生行为、准确个人课表或NPC住所。光不在自动日程内。周一=1，周日=7。空白时段不等于闲暇或随时可联系。预留通勤按每条边max+每条非步行边15分钟计算；临时拥堵/预约/跨天与起终点住处尚待运行时检验。公共校园节点不代表某个具体教室。共享活动按作者拟定关系与课程；非玩家已发生经历。",
+  "plan": {
+    "npc_kanna": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_music",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "16:00",
+        "end": "18:00",
+        "location": "campus_media_lab",
+        "activity": "剪辑与作业",
+        "priority": "flex"
+      },
+      {
+        "days": [
+          6
+        ],
+        "start": "14:00",
+        "end": "16:00",
+        "location": "campus_student_center",
+        "activity": "兴趣活动",
+        "priority": "flex"
+      }
+    ],
+    "npc_kotone": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_language",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          2,
+          4
+        ],
+        "start": "14:00",
+        "end": "16:00",
+        "location": "uni_language",
+        "activity": "阅读与作业",
+        "priority": "flex"
+      },
+      {
+        "days": [
+          3
+        ],
+        "start": "18:00",
+        "end": "19:00",
+        "location": "uni_language",
+        "activity": "校刊会议",
+        "priority": "fixed",
+        "group": "editorial"
+      }
+    ],
+    "npc_ayano": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_general",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          3,
+          5
+        ],
+        "start": "14:00",
+        "end": "16:00",
+        "location": "uni_general",
+        "activity": "研究项目",
+        "priority": "flex"
+      }
+    ],
+    "npc_mahiru": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_sports",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "14:00",
+        "end": "16:00",
+        "location": "uni_sports",
+        "activity": "训练",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          2,
+          4
+        ],
+        "start": "18:00",
+        "end": "19:00",
+        "location": "uni_sports",
+        "activity": "恢复活动",
+        "priority": "flex"
+      }
+    ],
+    "npc_shion": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_medical",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          3,
+          5
+        ],
+        "start": "14:00",
+        "end": "16:00",
+        "location": "uni_medical",
+        "activity": "实验或复习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          2
+        ],
+        "start": "14:00",
+        "end": "15:30",
+        "location": "uni_medical",
+        "activity": "小组复习",
+        "priority": "fixed",
+        "group": "medical_study"
+      }
+    ],
+    "npc_haruka": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_it",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          3,
+          5
+        ],
+        "start": "14:00",
+        "end": "16:00",
+        "location": "uni_it",
+        "activity": "独立项目",
+        "priority": "flex"
+      }
+    ],
+    "npc_shuichi": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "08:30",
+        "end": "12:00",
+        "location": "loc_shiomi_office",
+        "activity": "工程协调",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "13:00",
+        "end": "17:30",
+        "location": "loc_shiomi_office",
+        "activity": "工程事务",
+        "priority": "fixed"
+      }
+    ],
+    "npc_risa": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "loc_family_shop",
+        "activity": "经营",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "start": "13:00",
+        "end": "18:00",
+        "location": "loc_family_shop",
+        "activity": "经营与记账",
+        "priority": "fixed"
+      }
+    ],
+    "npc_yuzuha": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "08:00",
+        "end": "15:30",
+        "location": "loc_shiomi_highschool",
+        "activity": "高中课程",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          2,
+          4
+        ],
+        "start": "15:45",
+        "end": "17:00",
+        "location": "loc_shiomi_highschool",
+        "activity": "社团活动",
+        "priority": "flex"
+      }
+    ],
+    "npc_yuma": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "08:00",
+        "end": "15:00",
+        "location": "loc_shiomi_middleschool",
+        "activity": "初中课程",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          3,
+          5
+        ],
+        "start": "16:00",
+        "end": "17:00",
+        "location": "loc_shirakawa_home",
+        "activity": "作业与个人项目",
+        "priority": "flex"
+      }
+    ],
+    "npc_chiho": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_media",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          2,
+          4
+        ],
+        "start": "15:00",
+        "end": "17:00",
+        "location": "loc_media_studio",
+        "activity": "制作会议",
+        "priority": "fixed",
+        "group": "film_project"
+      },
+      {
+        "days": [
+          6
+        ],
+        "start": "13:00",
+        "end": "17:00",
+        "location": "loc_culture_center",
+        "activity": "场馆项目协助",
+        "priority": "flex"
+      }
+    ],
+    "npc_mio": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_music",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          3
+        ],
+        "start": "14:00",
+        "end": "15:00",
+        "location": "campus_practice",
+        "activity": "预约练习",
+        "priority": "flex"
+      },
+      {
+        "days": [
+          4
+        ],
+        "start": "16:00",
+        "end": "17:30",
+        "location": "campus_ensemble",
+        "activity": "合奏排练",
+        "priority": "fixed",
+        "group": "woodwind_rehearsal"
+      }
+    ],
+    "npc_lincheng": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_general",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          2,
+          4
+        ],
+        "start": "15:00",
+        "end": "17:00",
+        "location": "loc_riverside",
+        "activity": "街区观察",
+        "priority": "flex"
+      },
+      {
+        "days": [
+          6,
+          7
+        ],
+        "start": "11:00",
+        "end": "17:00",
+        "location": "loc_old_bookshop",
+        "activity": "兼职轮班",
+        "priority": "fixed"
+      }
+    ],
+    "npc_zhuyining": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_media",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          2,
+          4
+        ],
+        "start": "15:00",
+        "end": "17:00",
+        "location": "loc_media_studio",
+        "activity": "制作会议",
+        "priority": "fixed",
+        "group": "film_project"
+      }
+    ],
+    "npc_duyutong": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_music",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          3
+        ],
+        "start": "14:00",
+        "end": "15:00",
+        "location": "campus_practice",
+        "activity": "预约练习",
+        "priority": "flex"
+      },
+      {
+        "days": [
+          4
+        ],
+        "start": "16:00",
+        "end": "17:30",
+        "location": "campus_ensemble",
+        "activity": "合奏排练",
+        "priority": "fixed",
+        "group": "woodwind_rehearsal"
+      }
+    ],
+    "npc_teacher_horn": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "campus_horn_studio",
+        "activity": "主课与预约教学",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          3,
+          5
+        ],
+        "start": "14:00",
+        "end": "17:00",
+        "location": "campus_teaching",
+        "activity": "教研",
+        "priority": "flex"
+      }
+    ],
+    "npc_morikawa": [
+      {
+        "days": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "start": "10:00",
+        "end": "18:30",
+        "location": "loc_old_bookshop",
+        "activity": "店铺经营及轮班",
+        "priority": "fixed"
+      }
+    ],
+    "npc_zhouzhixia": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_language",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          3
+        ],
+        "start": "18:00",
+        "end": "19:00",
+        "location": "uni_language",
+        "activity": "校刊会议",
+        "priority": "fixed",
+        "group": "editorial"
+      }
+    ],
+    "npc_tanaka": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_sports",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "14:00",
+        "end": "16:00",
+        "location": "uni_sports",
+        "activity": "训练",
+        "priority": "fixed"
+      }
+    ],
+    "npc_chenxiaohe": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "start": "09:00",
+        "end": "12:00",
+        "location": "uni_medical",
+        "activity": "课程或专业学习",
+        "priority": "fixed"
+      },
+      {
+        "days": [
+          2
+        ],
+        "start": "14:00",
+        "end": "15:30",
+        "location": "uni_medical",
+        "activity": "小组复习",
+        "priority": "fixed",
+        "group": "medical_study"
+      }
+    ]
+  },
+  "validation": {
+    "npcCount": 20,
+    "weeklyBlockInstances": 170,
+    "sameDayTransitions": 64,
+    "sharedActivityInstances": 5,
+    "staticErrors": 0,
+    "conditionalHoursLocations": [
+      "loc_shiomi_highschool",
+      "loc_shiomi_middleschool",
+      "loc_shirakawa_home",
+      "loc_riverside"
+    ],
+    "notTested": [
+      "预约容量",
+      "实际学期课表",
+      "开学周临时日程",
+      "住宿地点与跨日通勤",
+      "实际交通延迟",
+      "应急任务",
+      "NPC秘密访问控制",
+      "运行时"
+    ]
+  }
+}
