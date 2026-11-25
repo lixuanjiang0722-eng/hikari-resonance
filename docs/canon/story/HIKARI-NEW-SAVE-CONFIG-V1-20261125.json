@@ -1,0 +1,252 @@
+{
+  "version": "1.0",
+  "date": "2026-11-25",
+  "status": "AUTHOR_DESIGNED_DEFAULTS / PENDING_FINAL_SIGNOFF / NOT_RUNTIME",
+  "source": "HIKARI-DIRECTOR-OPENING-FIXTURE-V1-20261125.json",
+  "scope": "仅新建存档可选默认配置；不修改旧档，不宣称用户逐项批准或玩家已执行行动。金额、天气、课程及初始配件为作者可修改的虚构设置，与现实用户财务、个人信息无关。",
+  "world": {
+    "openingId": "opening_20250905_gate_v1",
+    "worldTime": "2025-09-05T09:00:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "location": "campus_gate",
+    "weather": "cloudy",
+    "registration": "pending",
+    "dormCheckin": "pending",
+    "dormAssignment": "campus_room207",
+    "awakening": "not_awakened",
+    "ability": null,
+    "weapon": null,
+    "transformation": null
+  },
+  "economy": {
+    "currency": {
+      "code": "SGY",
+      "display": "元",
+      "minorUnits": 100,
+      "fictional": true
+    },
+    "initialWalletMinor": 240000,
+    "regularMonthlyAllowanceMinor": 180000,
+    "initialAllowanceNote": "2400元包含首月生活费1800及入学机动600；初始化金额不是此前发生的交易。9月不重复发放。10月起每月1日作为作者默认家庭生活费转账安排，实际到账需独立事件和幂等键。可由用户改动。学费及住宿费状态未知，不从生活费自动扣除。",
+    "firstRecurringAllowanceDate": "2025-10-01",
+    "farePerEdgeMinor": {
+      "none": 0,
+      "urban_rail": 400,
+      "urban_bus": 200,
+      "intercity_rail": 4500,
+      "local_bus": 200
+    },
+    "priceCatalogMinor": {
+      "canteen_breakfast": [
+        600,
+        1200
+      ],
+      "canteen_meal": [
+        1200,
+        2200
+      ],
+      "water": [
+        200,
+        400
+      ],
+      "laundry": [
+        300,
+        600
+      ],
+      "daily_goods": [
+        1000,
+        5000
+      ],
+      "ordinary_concert_ticket": [
+        3000,
+        12000
+      ]
+    },
+    "practiceRoom": "学生普通预约免费；专用设施另行报价，不默认支付。",
+    "taxi": "报价后由玩家确认，尚无固定金额或地图专用线路。",
+    "limits": "金额全部整数最小单位；不允许隐式债务、透支、自动消费；初始学杂费债务未知；交易需要价格与明确玩家决定，家庭补助等外部到账单独记账。"
+  },
+  "inventory": {
+    "status": "AUTHOR_DESIGNED_STARTER_PROPOSAL",
+    "items": [
+      {
+        "id": "item_hikari_horn",
+        "name": "Alexander 103",
+        "basis": "USER_CONFIRMED_MODEL",
+        "holder": "player_hikari",
+        "location": "campus_gate",
+        "quantity": 1
+      },
+      {
+        "id": "item_horn_case",
+        "name": "圆号琴盒（通用）",
+        "basis": "AUTHOR_DEFAULT",
+        "holder": "player_hikari",
+        "location": "campus_gate",
+        "quantity": 1
+      },
+      {
+        "id": "item_mouthpiece_main",
+        "name": "Schmidt 10.5号嘴",
+        "basis": "AUTHOR_DEFAULT_FROM_APPROVED_REFERENCE",
+        "holder": "player_hikari",
+        "location": "campus_gate",
+        "quantity": 1
+      },
+      {
+        "id": "item_phone",
+        "name": "智能手机（品牌未定）",
+        "basis": "AUTHOR_DEFAULT",
+        "holder": "player_hikari",
+        "location": "campus_gate",
+        "quantity": 1
+      },
+      {
+        "id": "item_bag",
+        "name": "随身背包",
+        "basis": "AUTHOR_DEFAULT",
+        "holder": "player_hikari",
+        "location": "campus_gate",
+        "quantity": 1
+      },
+      {
+        "id": "item_admission",
+        "name": "入学通知及基本报到材料",
+        "basis": "AUTHOR_DEFAULT",
+        "holder": "player_hikari",
+        "location": "campus_gate",
+        "quantity": 1
+      },
+      {
+        "id": "item_luggage",
+        "name": "行李箱（内部未逐件登记）",
+        "basis": "AUTHOR_DEFAULT",
+        "holder": "player_hikari",
+        "location": "campus_gate",
+        "quantity": 1
+      }
+    ],
+    "clothing": "普通浅色上衣、深色长裤、舒适鞋；作者开场候选，非此前购买或穿衣事件。",
+    "unresolved": "备用号嘴、弱音器、保养品、衣橱细目、个人数码设备及行李箱内容按批准参考配置和实际场景逐步登记，不能假定已拥有；钥匙在入住完成后取得。"
+  },
+  "calendar": {
+    "registration": "2025-09-05",
+    "orientation": {
+      "start": "2025-09-05",
+      "end": "2025-09-07"
+    },
+    "regularTeaching": {
+      "start": "2025-09-08",
+      "end": "2025-12-26"
+    },
+    "examPreparation": {
+      "start": "2025-12-29",
+      "end": "2026-01-04"
+    },
+    "examWindow": {
+      "start": "2026-01-05",
+      "end": "2026-01-16"
+    },
+    "winterBreakFrom": "2026-01-17",
+    "holidays": "架空城市具体节假日与停课另按学期通知设定，不直接套现实法定假日",
+    "courseTemplate": [
+      {
+        "day": 1,
+        "start": "09:00",
+        "end": "10:30",
+        "course": "基础乐理与和声",
+        "location": "campus_theory"
+      },
+      {
+        "day": 1,
+        "start": "14:00",
+        "end": "15:30",
+        "course": "音乐史导论",
+        "location": "campus_teaching"
+      },
+      {
+        "day": 2,
+        "start": "10:00",
+        "end": "11:00",
+        "course": "圆号主课（待正式分配）",
+        "location": "campus_horn_studio"
+      },
+      {
+        "day": 2,
+        "start": "14:00",
+        "end": "15:30",
+        "course": "视唱练耳",
+        "location": "campus_theory"
+      },
+      {
+        "day": 3,
+        "start": "09:00",
+        "end": "10:30",
+        "course": "公共基础课",
+        "location": "campus_teaching"
+      },
+      {
+        "day": 3,
+        "start": "14:00",
+        "end": "15:30",
+        "course": "室内乐基础",
+        "location": "campus_ensemble"
+      },
+      {
+        "day": 4,
+        "start": "09:00",
+        "end": "10:30",
+        "course": "基础乐理与和声",
+        "location": "campus_theory"
+      },
+      {
+        "day": 4,
+        "start": "16:00",
+        "end": "17:30",
+        "course": "合奏（以实际编制通知为准）",
+        "location": "campus_ensemble"
+      },
+      {
+        "day": 5,
+        "start": "10:00",
+        "end": "11:30",
+        "course": "视唱练耳",
+        "location": "campus_theory"
+      },
+      {
+        "day": 5,
+        "start": "14:00",
+        "end": "15:30",
+        "course": "专业听赏与学习讨论",
+        "location": "campus_teaching"
+      }
+    ],
+    "notes": "周一=1。课程为作者示范课表，入学报到、正式选课、主课教师和合奏编制核实后方能发布正式安排；课表不代表玩家已到课。普通教学周NPC模板同样自有效教学周起生效。"
+  },
+  "clock": {
+    "initialRate": 1,
+    "rateStrategy": "动态追赶，不以固定倍率作为用户事实。仅对无未决玩家事项且可安全压缩的间隔启用追赶；按下一可操作事件与现实目标限制推进。对齐现实后1:1；不倒拨已发生历史。",
+    "authorConfig": {
+      "maxCatchupRate": 4,
+      "initialOrientationNearRealtime": true,
+      "offlineMode": "结算可独立发生且有证据的NPC和外部事件；玩家重要选择保持待决，遇需玩家操作的边界暂停世界推进至该边界。不得以未回复补写行动。"
+    },
+    "notes": "4倍只是可调实现默认上限，不是已确认固定倍率或保证追赶日期；现实与世界偏差只在系统读到可信时钟时计算。"
+  },
+  "deferred": [
+    "具体个人补充资料尚未收到",
+    "光的未来觉醒、能力、武器及变身剧情决定",
+    "家人精确生日及个体未知医学参数",
+    "长期未来事件与秘密",
+    "旧存档迁移和真实程序验收"
+  ],
+  "validation": {
+    "fareCoverage": true,
+    "allLocationRefs": true,
+    "courseHours": true,
+    "courseNoOverlap": true,
+    "uniqueItems": true,
+    "initialNoPlayerActions": true,
+    "initialNoMagic": true
+  }
+}
