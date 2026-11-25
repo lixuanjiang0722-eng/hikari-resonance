@@ -1,0 +1,1426 @@
+{
+  "version": "design-v1",
+  "date": "2026-11-25",
+  "status": "AUTHOR-DESIGNED / NOT-RUNTIME",
+  "notes": "虚构地图，地点与时间均为作者规划值，不是现实地图、实际已发生行动或用户逐项审批。NPC anchors 仅为活动地点配对，非住所或固定课表。路线耗时不含换乘、等候、预约及出入权限核验。",
+  "districts": [
+    {
+      "id": "district_qinchuan",
+      "name": "琴川学艺带",
+      "area": "西部"
+    },
+    {
+      "id": "district_zhixin",
+      "name": "栀心中央区",
+      "area": "中心"
+    },
+    {
+      "id": "district_jingting",
+      "name": "镜庭创意区",
+      "area": "东部"
+    },
+    {
+      "id": "district_beilan",
+      "name": "北岚科教带",
+      "area": "北部"
+    },
+    {
+      "id": "district_tingyuan",
+      "name": "汀原医学生活区",
+      "area": "东南"
+    },
+    {
+      "id": "district_huasui",
+      "name": "花穗田园研究区",
+      "area": "东北近郊"
+    },
+    {
+      "id": "district_chengwan",
+      "name": "澄湾旧城与滨水区",
+      "area": "南部"
+    }
+  ],
+  "schools": [
+    {
+      "id": "uni_music",
+      "name": "圣栀音乐学院",
+      "district": "district_qinchuan",
+      "programs": "管弦、声乐、键盘、作曲、音乐学、音乐传播与舞台制作"
+    },
+    {
+      "id": "uni_art",
+      "name": "琴川美术与设计学院",
+      "district": "district_qinchuan",
+      "programs": "绘画、视觉传达、空间设计"
+    },
+    {
+      "id": "uni_media",
+      "name": "镜庭传媒大学",
+      "district": "district_jingting",
+      "programs": "影像、声音制作、传播、舞台技术"
+    },
+    {
+      "id": "uni_engineering",
+      "name": "北岚工程大学",
+      "district": "district_beilan",
+      "programs": "机械、土木、能源、自动化"
+    },
+    {
+      "id": "uni_it",
+      "name": "北岚信息科技大学",
+      "district": "district_beilan",
+      "programs": "计算机、信息系统、数字媒体"
+    },
+    {
+      "id": "uni_medical",
+      "name": "汀原医科大学",
+      "district": "district_tingyuan",
+      "programs": "医学、健康科学、护理、公共卫生"
+    },
+    {
+      "id": "uni_agri",
+      "name": "花穗农业与生命科学大学",
+      "district": "district_huasui",
+      "programs": "农业、生物、生态"
+    },
+    {
+      "id": "uni_general",
+      "name": "栀心综合大学",
+      "district": "district_zhixin",
+      "programs": "人文、社会科学、自然科学、公共管理"
+    },
+    {
+      "id": "uni_language",
+      "name": "澄湾外国语大学",
+      "district": "district_chengwan",
+      "programs": "语言文化、翻译、国际交流"
+    },
+    {
+      "id": "uni_business",
+      "name": "圣栀商业与经济学院",
+      "district": "district_zhixin",
+      "programs": "经济、会计、商业管理"
+    },
+    {
+      "id": "uni_sports",
+      "name": "城南体育学院",
+      "district": "district_chengwan",
+      "programs": "运动科学、体育教育、训练"
+    },
+    {
+      "id": "uni_education",
+      "name": "栀心师范与教育大学",
+      "district": "district_zhixin",
+      "programs": "教育、心理、教师培养"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "city_saint_garden_001",
+      "name": "圣栀市",
+      "kind": "city",
+      "parent": null,
+      "access": "public",
+      "hours": "all"
+    },
+    {
+      "id": "city_shiomi",
+      "name": "汐见市",
+      "kind": "city",
+      "parent": null,
+      "access": "public",
+      "hours": "all"
+    },
+    {
+      "id": "district_qinchuan",
+      "name": "琴川学艺带",
+      "kind": "district",
+      "parent": "city_saint_garden_001",
+      "access": "public",
+      "hours": "all"
+    },
+    {
+      "id": "hub_qinchuan",
+      "name": "琴川学艺带交通站",
+      "kind": "station",
+      "parent": "district_qinchuan",
+      "access": "public",
+      "hours": "06:00–23:00"
+    },
+    {
+      "id": "district_zhixin",
+      "name": "栀心中央区",
+      "kind": "district",
+      "parent": "city_saint_garden_001",
+      "access": "public",
+      "hours": "all"
+    },
+    {
+      "id": "hub_zhixin",
+      "name": "栀心中央区交通站",
+      "kind": "station",
+      "parent": "district_zhixin",
+      "access": "public",
+      "hours": "06:00–23:00"
+    },
+    {
+      "id": "district_jingting",
+      "name": "镜庭创意区",
+      "kind": "district",
+      "parent": "city_saint_garden_001",
+      "access": "public",
+      "hours": "all"
+    },
+    {
+      "id": "hub_jingting",
+      "name": "镜庭创意区交通站",
+      "kind": "station",
+      "parent": "district_jingting",
+      "access": "public",
+      "hours": "06:00–23:00"
+    },
+    {
+      "id": "district_beilan",
+      "name": "北岚科教带",
+      "kind": "district",
+      "parent": "city_saint_garden_001",
+      "access": "public",
+      "hours": "all"
+    },
+    {
+      "id": "hub_beilan",
+      "name": "北岚科教带交通站",
+      "kind": "station",
+      "parent": "district_beilan",
+      "access": "public",
+      "hours": "06:00–23:00"
+    },
+    {
+      "id": "district_tingyuan",
+      "name": "汀原医学生活区",
+      "kind": "district",
+      "parent": "city_saint_garden_001",
+      "access": "public",
+      "hours": "all"
+    },
+    {
+      "id": "hub_tingyuan",
+      "name": "汀原医学生活区交通站",
+      "kind": "station",
+      "parent": "district_tingyuan",
+      "access": "public",
+      "hours": "06:00–23:00"
+    },
+    {
+      "id": "district_huasui",
+      "name": "花穗田园研究区",
+      "kind": "district",
+      "parent": "city_saint_garden_001",
+      "access": "public",
+      "hours": "all"
+    },
+    {
+      "id": "hub_huasui",
+      "name": "花穗田园研究区交通站",
+      "kind": "station",
+      "parent": "district_huasui",
+      "access": "public",
+      "hours": "06:00–23:00"
+    },
+    {
+      "id": "district_chengwan",
+      "name": "澄湾旧城与滨水区",
+      "kind": "district",
+      "parent": "city_saint_garden_001",
+      "access": "public",
+      "hours": "all"
+    },
+    {
+      "id": "hub_chengwan",
+      "name": "澄湾旧城与滨水区交通站",
+      "kind": "station",
+      "parent": "district_chengwan",
+      "access": "public",
+      "hours": "06:00–23:00"
+    },
+    {
+      "id": "uni_music",
+      "name": "圣栀音乐学院",
+      "kind": "university",
+      "parent": "district_qinchuan",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "uni_art",
+      "name": "琴川美术与设计学院",
+      "kind": "university",
+      "parent": "district_qinchuan",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "uni_media",
+      "name": "镜庭传媒大学",
+      "kind": "university",
+      "parent": "district_jingting",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "uni_engineering",
+      "name": "北岚工程大学",
+      "kind": "university",
+      "parent": "district_beilan",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "uni_it",
+      "name": "北岚信息科技大学",
+      "kind": "university",
+      "parent": "district_beilan",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "uni_medical",
+      "name": "汀原医科大学",
+      "kind": "university",
+      "parent": "district_tingyuan",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "uni_agri",
+      "name": "花穗农业与生命科学大学",
+      "kind": "university",
+      "parent": "district_huasui",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "uni_general",
+      "name": "栀心综合大学",
+      "kind": "university",
+      "parent": "district_zhixin",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "uni_language",
+      "name": "澄湾外国语大学",
+      "kind": "university",
+      "parent": "district_chengwan",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "uni_business",
+      "name": "圣栀商业与经济学院",
+      "kind": "university",
+      "parent": "district_zhixin",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "uni_sports",
+      "name": "城南体育学院",
+      "kind": "university",
+      "parent": "district_chengwan",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "uni_education",
+      "name": "栀心师范与教育大学",
+      "kind": "university",
+      "parent": "district_zhixin",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "loc_arts_hall",
+      "name": "琴川艺术中心",
+      "kind": "venue",
+      "parent": "district_qinchuan",
+      "access": "ticket_or_event",
+      "hours": "09:00–22:00"
+    },
+    {
+      "id": "loc_instrument_shop",
+      "name": "琴川乐器行",
+      "kind": "shop",
+      "parent": "district_qinchuan",
+      "access": "public",
+      "hours": "10:00–19:00"
+    },
+    {
+      "id": "loc_qinchuan_food",
+      "name": "琴川生活街",
+      "kind": "commercial",
+      "parent": "district_qinchuan",
+      "access": "public",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "loc_central_library",
+      "name": "市立图书馆",
+      "kind": "library",
+      "parent": "district_zhixin",
+      "access": "public",
+      "hours": "09:00–20:00"
+    },
+    {
+      "id": "loc_central_plaza",
+      "name": "栀心广场",
+      "kind": "public_space",
+      "parent": "district_zhixin",
+      "access": "public",
+      "hours": "all"
+    },
+    {
+      "id": "loc_central_mall",
+      "name": "栀心商业中心",
+      "kind": "commercial",
+      "parent": "district_zhixin",
+      "access": "public",
+      "hours": "10:00–21:30"
+    },
+    {
+      "id": "loc_culture_center",
+      "name": "圣栀公共文化中心",
+      "kind": "venue",
+      "parent": "district_jingting",
+      "access": "event_or_staff",
+      "hours": "09:00–22:00"
+    },
+    {
+      "id": "loc_media_studio",
+      "name": "镜庭共享创作空间",
+      "kind": "studio",
+      "parent": "district_jingting",
+      "access": "reservation",
+      "hours": "09:00–22:00"
+    },
+    {
+      "id": "loc_beilan_park",
+      "name": "北岚科教公园",
+      "kind": "park",
+      "parent": "district_beilan",
+      "access": "public",
+      "hours": "06:00–22:00"
+    },
+    {
+      "id": "loc_beilan_services",
+      "name": "北岚生活服务街",
+      "kind": "commercial",
+      "parent": "district_beilan",
+      "access": "public",
+      "hours": "07:00–22:00"
+    },
+    {
+      "id": "loc_city_hospital",
+      "name": "圣栀市医院",
+      "kind": "hospital",
+      "parent": "district_tingyuan",
+      "access": "public",
+      "hours": "emergency_24h"
+    },
+    {
+      "id": "loc_tingyuan_pharmacy",
+      "name": "汀原社区药店",
+      "kind": "shop",
+      "parent": "district_tingyuan",
+      "access": "public",
+      "hours": "08:00–21:00"
+    },
+    {
+      "id": "loc_wetland_park",
+      "name": "花穗湿地公园",
+      "kind": "park",
+      "parent": "district_huasui",
+      "access": "public",
+      "hours": "07:00–18:00"
+    },
+    {
+      "id": "loc_huasui_market",
+      "name": "花穗社区集市",
+      "kind": "market",
+      "parent": "district_huasui",
+      "access": "public",
+      "hours": "07:00–18:00"
+    },
+    {
+      "id": "loc_old_bookshop",
+      "name": "澄湾旧书唱片店",
+      "kind": "shop",
+      "parent": "district_chengwan",
+      "access": "public",
+      "hours": "10:00–19:00"
+    },
+    {
+      "id": "loc_riverside",
+      "name": "澄湾滨水步道",
+      "kind": "public_space",
+      "parent": "district_chengwan",
+      "access": "public",
+      "hours": "all"
+    },
+    {
+      "id": "loc_city_church",
+      "name": "澄湾教堂",
+      "kind": "community",
+      "parent": "district_chengwan",
+      "access": "service_or_public_event",
+      "hours": "event_schedule"
+    },
+    {
+      "id": "loc_intercity_station",
+      "name": "圣栀城际站",
+      "kind": "station",
+      "parent": "district_zhixin",
+      "access": "ticket",
+      "hours": "06:00–23:00"
+    },
+    {
+      "id": "campus_gate",
+      "name": "音乐学院正门",
+      "kind": "entry",
+      "parent": "uni_music",
+      "access": "campus_access",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "campus_registration",
+      "name": "新生报到大厅",
+      "kind": "administration",
+      "parent": "uni_music",
+      "access": "student_or_staff",
+      "hours": "08:30–17:00"
+    },
+    {
+      "id": "campus_teaching",
+      "name": "主教学楼",
+      "kind": "classroom",
+      "parent": "uni_music",
+      "access": "student_or_staff",
+      "hours": "08:00–21:30"
+    },
+    {
+      "id": "campus_horn_studio",
+      "name": "圆号主课教室",
+      "kind": "studio",
+      "parent": "uni_music",
+      "access": "appointment",
+      "hours": "08:00–20:00"
+    },
+    {
+      "id": "campus_theory",
+      "name": "乐理与和声教室",
+      "kind": "classroom",
+      "parent": "uni_music",
+      "access": "scheduled",
+      "hours": "08:00–21:00"
+    },
+    {
+      "id": "campus_practice",
+      "name": "琴房楼",
+      "kind": "practice",
+      "parent": "uni_music",
+      "access": "reservation",
+      "hours": "07:30–22:00"
+    },
+    {
+      "id": "campus_ensemble",
+      "name": "合奏排练楼",
+      "kind": "rehearsal",
+      "parent": "uni_music",
+      "access": "scheduled",
+      "hours": "08:00–22:00"
+    },
+    {
+      "id": "campus_concert",
+      "name": "学院音乐厅",
+      "kind": "venue",
+      "parent": "uni_music",
+      "access": "ticket_or_event",
+      "hours": "event_schedule"
+    },
+    {
+      "id": "campus_media_lab",
+      "name": "音乐传播制作室",
+      "kind": "studio",
+      "parent": "uni_music",
+      "access": "student_or_reservation",
+      "hours": "08:00–21:30"
+    },
+    {
+      "id": "campus_library",
+      "name": "学院图书馆",
+      "kind": "library",
+      "parent": "uni_music",
+      "access": "student_or_staff",
+      "hours": "08:00–22:00"
+    },
+    {
+      "id": "campus_canteen",
+      "name": "学院食堂",
+      "kind": "food",
+      "parent": "uni_music",
+      "access": "campus_access",
+      "hours": "06:45–20:30"
+    },
+    {
+      "id": "campus_clinic",
+      "name": "校医务室",
+      "kind": "clinic",
+      "parent": "uni_music",
+      "access": "campus_access",
+      "hours": "08:30–17:30"
+    },
+    {
+      "id": "campus_dorm",
+      "name": "学生宿舍楼",
+      "kind": "dorm",
+      "parent": "uni_music",
+      "access": "residents_or_approved_guest",
+      "hours": "resident_access"
+    },
+    {
+      "id": "campus_dorm_floor2",
+      "name": "宿舍二层走廊",
+      "kind": "corridor",
+      "parent": "campus_dorm",
+      "access": "residents_or_approved_guest",
+      "hours": "resident_access"
+    },
+    {
+      "id": "campus_room207",
+      "name": "207宿舍",
+      "kind": "private_room",
+      "parent": "campus_dorm_floor2",
+      "access": "assigned_residents_or_invited_guest",
+      "hours": "resident_access"
+    },
+    {
+      "id": "campus_laundry",
+      "name": "宿舍公共洗衣房",
+      "kind": "utility",
+      "parent": "campus_dorm",
+      "access": "residents",
+      "hours": "07:00–22:00"
+    },
+    {
+      "id": "campus_parcel",
+      "name": "快递领取点",
+      "kind": "service",
+      "parent": "campus_dorm",
+      "access": "campus_access",
+      "hours": "09:00–20:00"
+    },
+    {
+      "id": "campus_student_center",
+      "name": "学生活动中心",
+      "kind": "community",
+      "parent": "uni_music",
+      "access": "campus_access",
+      "hours": "09:00–21:30"
+    },
+    {
+      "id": "loc_shiomi_station",
+      "name": "汐见城际站",
+      "kind": "station",
+      "parent": "city_shiomi",
+      "access": "ticket",
+      "hours": "06:00–23:00"
+    },
+    {
+      "id": "loc_shirakawa_home",
+      "name": "白川家",
+      "kind": "home",
+      "parent": "city_shiomi",
+      "access": "family_or_invited_guest",
+      "hours": "resident_access"
+    },
+    {
+      "id": "loc_family_shop",
+      "name": "理沙的书店兼文具店",
+      "kind": "shop",
+      "parent": "city_shiomi",
+      "access": "public",
+      "hours": "09:00–18:30"
+    },
+    {
+      "id": "loc_shiomi_office",
+      "name": "汐见市工程事务办公区",
+      "kind": "office",
+      "parent": "city_shiomi",
+      "access": "staff_or_appointment",
+      "hours": "08:30–17:30"
+    },
+    {
+      "id": "loc_shiomi_highschool",
+      "name": "汐见高中",
+      "kind": "school",
+      "parent": "city_shiomi",
+      "access": "school_access",
+      "hours": "school_schedule"
+    },
+    {
+      "id": "loc_shiomi_middleschool",
+      "name": "汐见初中",
+      "kind": "school",
+      "parent": "city_shiomi",
+      "access": "school_access",
+      "hours": "school_schedule"
+    },
+    {
+      "id": "loc_shiomi_church",
+      "name": "汐见社区教堂",
+      "kind": "community",
+      "parent": "city_shiomi",
+      "access": "service_or_public_event",
+      "hours": "event_schedule"
+    }
+  ],
+  "edges": [
+    {
+      "a": "hub_qinchuan",
+      "b": "uni_music",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_qinchuan",
+      "b": "uni_art",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_jingting",
+      "b": "uni_media",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_beilan",
+      "b": "uni_engineering",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_beilan",
+      "b": "uni_it",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_tingyuan",
+      "b": "uni_medical",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_huasui",
+      "b": "uni_agri",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_zhixin",
+      "b": "uni_general",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_chengwan",
+      "b": "uni_language",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_zhixin",
+      "b": "uni_business",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_chengwan",
+      "b": "uni_sports",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_zhixin",
+      "b": "uni_education",
+      "mode": "walk",
+      "min": 5,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_qinchuan",
+      "b": "loc_arts_hall",
+      "mode": "walk",
+      "min": 8,
+      "max": 13,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_qinchuan",
+      "b": "loc_instrument_shop",
+      "mode": "walk",
+      "min": 6,
+      "max": 11,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_qinchuan",
+      "b": "loc_qinchuan_food",
+      "mode": "walk",
+      "min": 5,
+      "max": 10,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_zhixin",
+      "b": "loc_central_library",
+      "mode": "walk",
+      "min": 6,
+      "max": 11,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_zhixin",
+      "b": "loc_central_plaza",
+      "mode": "walk",
+      "min": 4,
+      "max": 9,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_zhixin",
+      "b": "loc_central_mall",
+      "mode": "walk",
+      "min": 7,
+      "max": 12,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_jingting",
+      "b": "loc_culture_center",
+      "mode": "walk",
+      "min": 8,
+      "max": 13,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_jingting",
+      "b": "loc_media_studio",
+      "mode": "walk",
+      "min": 7,
+      "max": 12,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_beilan",
+      "b": "loc_beilan_park",
+      "mode": "walk",
+      "min": 5,
+      "max": 10,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_beilan",
+      "b": "loc_beilan_services",
+      "mode": "walk",
+      "min": 5,
+      "max": 10,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_tingyuan",
+      "b": "loc_city_hospital",
+      "mode": "walk",
+      "min": 7,
+      "max": 12,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_tingyuan",
+      "b": "loc_tingyuan_pharmacy",
+      "mode": "walk",
+      "min": 5,
+      "max": 10,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_huasui",
+      "b": "loc_wetland_park",
+      "mode": "walk",
+      "min": 10,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_huasui",
+      "b": "loc_huasui_market",
+      "mode": "walk",
+      "min": 6,
+      "max": 11,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_chengwan",
+      "b": "loc_old_bookshop",
+      "mode": "walk",
+      "min": 7,
+      "max": 12,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_chengwan",
+      "b": "loc_riverside",
+      "mode": "walk",
+      "min": 5,
+      "max": 10,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_chengwan",
+      "b": "loc_city_church",
+      "mode": "walk",
+      "min": 9,
+      "max": 14,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_zhixin",
+      "b": "loc_intercity_station",
+      "mode": "walk",
+      "min": 8,
+      "max": 13,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_gate",
+      "b": "campus_registration",
+      "mode": "walk",
+      "min": 5,
+      "max": 7,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_gate",
+      "b": "campus_teaching",
+      "mode": "walk",
+      "min": 7,
+      "max": 9,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_teaching",
+      "b": "campus_horn_studio",
+      "mode": "walk",
+      "min": 2,
+      "max": 4,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_teaching",
+      "b": "campus_theory",
+      "mode": "walk",
+      "min": 2,
+      "max": 4,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_gate",
+      "b": "campus_practice",
+      "mode": "walk",
+      "min": 8,
+      "max": 10,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_practice",
+      "b": "campus_ensemble",
+      "mode": "walk",
+      "min": 3,
+      "max": 5,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_ensemble",
+      "b": "campus_concert",
+      "mode": "walk",
+      "min": 4,
+      "max": 6,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_teaching",
+      "b": "campus_media_lab",
+      "mode": "walk",
+      "min": 3,
+      "max": 5,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_teaching",
+      "b": "campus_library",
+      "mode": "walk",
+      "min": 4,
+      "max": 6,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_gate",
+      "b": "campus_canteen",
+      "mode": "walk",
+      "min": 6,
+      "max": 8,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_canteen",
+      "b": "campus_clinic",
+      "mode": "walk",
+      "min": 3,
+      "max": 5,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_canteen",
+      "b": "campus_dorm",
+      "mode": "walk",
+      "min": 5,
+      "max": 7,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_dorm",
+      "b": "campus_dorm_floor2",
+      "mode": "walk",
+      "min": 2,
+      "max": 4,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_dorm_floor2",
+      "b": "campus_room207",
+      "mode": "walk",
+      "min": 1,
+      "max": 3,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_dorm",
+      "b": "campus_laundry",
+      "mode": "walk",
+      "min": 2,
+      "max": 4,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_dorm",
+      "b": "campus_parcel",
+      "mode": "walk",
+      "min": 3,
+      "max": 5,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_gate",
+      "b": "campus_student_center",
+      "mode": "walk",
+      "min": 8,
+      "max": 10,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "uni_music",
+      "b": "campus_gate",
+      "mode": "walk",
+      "min": 1,
+      "max": 2,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_qinchuan",
+      "b": "hub_zhixin",
+      "mode": "rail",
+      "min": 12,
+      "max": 17,
+      "fare": "urban_rail",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_zhixin",
+      "b": "hub_jingting",
+      "mode": "rail",
+      "min": 11,
+      "max": 16,
+      "fare": "urban_rail",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_zhixin",
+      "b": "hub_beilan",
+      "mode": "rail",
+      "min": 15,
+      "max": 20,
+      "fare": "urban_rail",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_zhixin",
+      "b": "hub_chengwan",
+      "mode": "rail",
+      "min": 13,
+      "max": 18,
+      "fare": "urban_rail",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_jingting",
+      "b": "hub_tingyuan",
+      "mode": "rail",
+      "min": 12,
+      "max": 17,
+      "fare": "urban_rail",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_beilan",
+      "b": "hub_huasui",
+      "mode": "rail",
+      "min": 17,
+      "max": 23,
+      "fare": "urban_rail",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_chengwan",
+      "b": "hub_tingyuan",
+      "mode": "rail",
+      "min": 14,
+      "max": 20,
+      "fare": "urban_rail",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_jingting",
+      "b": "hub_huasui",
+      "mode": "rail",
+      "min": 19,
+      "max": 25,
+      "fare": "urban_rail",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_qinchuan",
+      "b": "hub_chengwan",
+      "mode": "bus",
+      "min": 24,
+      "max": 35,
+      "fare": "urban_bus",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_qinchuan",
+      "b": "hub_beilan",
+      "mode": "bus",
+      "min": 25,
+      "max": 38,
+      "fare": "urban_bus",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_huasui",
+      "b": "hub_tingyuan",
+      "mode": "bus",
+      "min": 30,
+      "max": 45,
+      "fare": "urban_bus",
+      "bidirectional": true
+    },
+    {
+      "a": "hub_zhixin",
+      "b": "hub_tingyuan",
+      "mode": "bus",
+      "min": 22,
+      "max": 32,
+      "fare": "urban_bus",
+      "bidirectional": true
+    },
+    {
+      "a": "loc_intercity_station",
+      "b": "loc_shiomi_station",
+      "mode": "intercity_rail",
+      "min": 55,
+      "max": 75,
+      "fare": "intercity_rail",
+      "bidirectional": true
+    },
+    {
+      "a": "loc_shiomi_station",
+      "b": "loc_shirakawa_home",
+      "mode": "bus",
+      "min": 15,
+      "max": 25,
+      "fare": "local_bus",
+      "bidirectional": true
+    },
+    {
+      "a": "loc_shirakawa_home",
+      "b": "loc_family_shop",
+      "mode": "walk",
+      "min": 8,
+      "max": 13,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "loc_shirakawa_home",
+      "b": "loc_shiomi_office",
+      "mode": "bus",
+      "min": 20,
+      "max": 30,
+      "fare": "local_bus",
+      "bidirectional": true
+    },
+    {
+      "a": "loc_shirakawa_home",
+      "b": "loc_shiomi_highschool",
+      "mode": "walk",
+      "min": 12,
+      "max": 20,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "loc_shirakawa_home",
+      "b": "loc_shiomi_middleschool",
+      "mode": "walk",
+      "min": 8,
+      "max": 15,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "loc_shirakawa_home",
+      "b": "loc_shiomi_church",
+      "mode": "walk",
+      "min": 10,
+      "max": 18,
+      "fare": "none",
+      "bidirectional": true
+    }
+  ],
+  "npcAnchors": [
+    {
+      "npc": "npc_kanna",
+      "from": "campus_room207",
+      "to": "campus_media_lab",
+      "upperTravelMinutes": 36
+    },
+    {
+      "npc": "npc_kotone",
+      "from": "uni_language",
+      "to": "uni_language",
+      "upperTravelMinutes": 0
+    },
+    {
+      "npc": "npc_ayano",
+      "from": "uni_general",
+      "to": "uni_general",
+      "upperTravelMinutes": 0
+    },
+    {
+      "npc": "npc_mahiru",
+      "from": "uni_sports",
+      "to": "uni_sports",
+      "upperTravelMinutes": 0
+    },
+    {
+      "npc": "npc_shion",
+      "from": "uni_medical",
+      "to": "uni_medical",
+      "upperTravelMinutes": 0
+    },
+    {
+      "npc": "npc_haruka",
+      "from": "uni_it",
+      "to": "uni_it",
+      "upperTravelMinutes": 0
+    },
+    {
+      "npc": "npc_shuichi",
+      "from": "loc_shirakawa_home",
+      "to": "loc_shiomi_office",
+      "upperTravelMinutes": 30
+    },
+    {
+      "npc": "npc_risa",
+      "from": "loc_shirakawa_home",
+      "to": "loc_family_shop",
+      "upperTravelMinutes": 13
+    },
+    {
+      "npc": "npc_yuzuha",
+      "from": "loc_shirakawa_home",
+      "to": "loc_shiomi_highschool",
+      "upperTravelMinutes": 20
+    },
+    {
+      "npc": "npc_yuma",
+      "from": "loc_shirakawa_home",
+      "to": "loc_shiomi_middleschool",
+      "upperTravelMinutes": 15
+    },
+    {
+      "npc": "npc_chiho",
+      "from": "uni_media",
+      "to": "loc_culture_center",
+      "upperTravelMinutes": 28
+    },
+    {
+      "npc": "npc_mio",
+      "from": "uni_music",
+      "to": "campus_ensemble",
+      "upperTravelMinutes": 17
+    },
+    {
+      "npc": "npc_lincheng",
+      "from": "uni_general",
+      "to": "loc_old_bookshop",
+      "upperTravelMinutes": 45
+    },
+    {
+      "npc": "npc_zhuyining",
+      "from": "uni_media",
+      "to": "loc_media_studio",
+      "upperTravelMinutes": 27
+    },
+    {
+      "npc": "npc_duyutong",
+      "from": "uni_music",
+      "to": "campus_ensemble",
+      "upperTravelMinutes": 17
+    },
+    {
+      "npc": "npc_teacher_horn",
+      "from": "uni_music",
+      "to": "campus_horn_studio",
+      "upperTravelMinutes": 15
+    },
+    {
+      "npc": "npc_morikawa",
+      "from": "loc_old_bookshop",
+      "to": "loc_old_bookshop",
+      "upperTravelMinutes": 0
+    },
+    {
+      "npc": "npc_zhouzhixia",
+      "from": "uni_language",
+      "to": "uni_language",
+      "upperTravelMinutes": 0
+    },
+    {
+      "npc": "npc_tanaka",
+      "from": "uni_sports",
+      "to": "uni_sports",
+      "upperTravelMinutes": 0
+    },
+    {
+      "npc": "npc_chenxiaohe",
+      "from": "uni_medical",
+      "to": "uni_medical",
+      "upperTravelMinutes": 0
+    }
+  ],
+  "validation": {
+    "nodeCount": 71,
+    "uniqueNodes": 71,
+    "edges": 67,
+    "schools": 12,
+    "districts": 7,
+    "validParents": true,
+    "validEdges": true,
+    "allTravelNodesConnected": true,
+    "npcAnchorCount": 20,
+    "allNpcAnchorPairsReachable": true
+  }
+}
