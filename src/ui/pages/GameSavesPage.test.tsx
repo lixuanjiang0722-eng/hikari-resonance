@@ -1,0 +1,55 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, it, vi } from "vitest";
+import { gameSaves, type SaveOverview } from "../../data/gameSaves";
+import { GameSavesPage } from "./GameSavesPage";
+
+vi.mock("../../data/gameSaves", () => ({
+  gameSaves: { list: vi.fn(), create: vi.fn(), load: vi.fn(), save: vi.fn(), delete: vi.fn() },
+}));
+
+it("creates a slot, shows its opening, and requires confirmation for destructive actions", async () => {
+  const opening = "2025-09-05T09:00:00+08:00";
+  const systemTime = "2026-11-29T12:00:00Z";
+  const empty: SaveOverview = { slots: [], active: null };
+  const slot: SaveOverview["slots"][number] = {
+    id: "slot-1", name: "我的开局", version: 1, compatible: true,
+    createdAt: systemTime, savedAt: systemTime, worldTime: opening, timezone: "Asia/Shanghai",
+  };
+  const created: SaveOverview = {
+    slots: [slot],
+    active: {
+      id: slot.id, characterName: "白川光", birthDate: "2007-07-22", age: 18, systemTime,
+      state: { worldTime: opening, timezone: slot.timezone, locationName: "学院正门",
+        weather: "cloudy", dormId: "campus_room207", awakening: "not_awakened", walletMinor: 240000, currency: "SGY" },
+      items: [], todos: ["新生报到", "宿舍入住"],
+    },
+  };
+  vi.mocked(gameSaves.list).mockResolvedValueOnce(empty).mockResolvedValue(created);
+  const user = userEvent.setup();
+  render(<GameSavesPage />);
+  await screen.findByText("还没有新游戏存档。");
+  await user.type(screen.getByLabelText("存档名称"), "我的开局");
+  await user.click(screen.getByRole("button", { name: "新游戏" }));
+  expect(await screen.findByText("学院正门")).toBeInTheDocument();
+  expect(gameSaves.create).toHaveBeenCalledWith(expect.stringMatching(/^[a-f0-9-]{36}$/), "我的开局", undefined);
+  expect(screen.getByText("白川光 · 18 岁（2007-07-22）")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "保存游戏" }));
+  expect(await screen.findByText("已保存")).toBeInTheDocument();
+  expect(gameSaves.save).toHaveBeenCalledWith(slot.id);
+  await user.click(screen.getByRole("button", { name: "重新开始" }));
+  const dialog = within(screen.getByRole("dialog"));
+  expect(gameSaves.create).toHaveBeenCalledTimes(1);
+  await user.click(dialog.getByRole("button", { name: "确认重新开始" }));
+  await screen.findByText("已重新开始，原存档已保留");
+  expect(gameSaves.create).toHaveBeenLastCalledWith(expect.any(String), "我的开局 · 重开", slot.id);
+  await user.click(screen.getByRole("button", { name: /^删除$/ }));
+  expect(gameSaves.delete).not.toHaveBeenCalled();
+  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "取消" }));
+  expect(gameSaves.delete).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: /^删除$/ }));
+  vi.mocked(gameSaves.list).mockResolvedValueOnce(empty);
+  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "确认删除" }));
+  await screen.findByText("已删除存档");
+  expect(gameSaves.delete).toHaveBeenCalledWith(slot.id);
+});

@@ -1,1 +1,2 @@
 src-tauri/migrations/*.sql text eol=lf
+src-tauri/game-save-migrations/*.sql text eol=lf

@@ -1,6 +1,7 @@
 mod canon;
 mod commands;
 mod database;
+mod game_saves;
 mod repositories;
 mod world;
 
@@ -13,15 +14,26 @@ use world::WorldEngine;
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
-            let database_path = app.path().app_data_dir()?.join("hikari-resonance.sqlite3");
+            let data_dir = app.path().app_data_dir()?;
+            let database_path = data_dir.join("hikari-resonance.sqlite3");
             let database = tauri::async_runtime::block_on(Database::open(database_path))?;
             let world_engine = WorldEngine::load_default();
             tauri::async_runtime::block_on(world_engine.initialize(&database, Utc::now()))?;
+            let saves = tauri::async_runtime::block_on(game_saves::GameSaves::open(
+                &data_dir.join("hikari-game-saves.sqlite3"),
+            ))
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+            app.manage(saves);
             app.manage(database);
             app.manage(world_engine);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            game_saves::commands::list_game_saves,
+            game_saves::commands::create_game_save,
+            game_saves::commands::load_game_save,
+            game_saves::commands::checkpoint_game_save,
+            game_saves::commands::delete_game_save,
             commands::get_app_settings,
             commands::update_app_settings,
             commands::get_world_snapshot,
