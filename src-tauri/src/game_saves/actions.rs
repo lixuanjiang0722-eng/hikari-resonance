@@ -1,0 +1,390 @@
+use super::{GameSaves, Profile, Result, PROFILE, VERSION};
+use chrono::{DateTime, Duration, NaiveTime, Utc};
+use chrono_tz::Tz;
+use serde::{Deserialize, Serialize};
+use sqlx::{FromRow, SqliteConnection};
+use std::sync::LazyLock;
+
+static MAP: LazyLock<Map> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../canon/opening-map-v1.json"))
+        .expect("invalid bundled opening map")
+});
+
+#[derive(Deserialize)]
+struct Map {
+    nodes: Vec<Location>,
+    edges: Vec<Edge>,
+}
+#[derive(Deserialize)]
+struct Location {
+    id: String,
+    name: String,
+    hours: String,
+}
+#[derive(Deserialize)]
+struct Edge {
+    a: String,
+    b: String,
+    min: i64,
+    max: i64,
+    fare: String,
+    bidirectional: bool,
+}
+
+#[derive(Serialize, Deserialize, PartialEq, Eq, Clone, Debug)]
+#[serde(tag = "kind", content = "target", rename_all = "snake_case")]
+pub(crate) enum Action {
+    Move(String),
+    Wait,
+    Look,
+    Register,
+    CheckIn,
+    Rest,
+    Meal,
+    Practice,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Offer {
+    id: String,
+    action: Action,
+    label: String,
+    minutes: i64,
+    cost_minor: i64,
+    #[serde(skip)]
+    seconds: i64,
+    blocked: Option<String>,
+}
+
+#[derive(Serialize, FromRow)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Event {
+    id: String,
+    label: String,
+    world_time: String,
+    cost_minor: i64,
+}
+
+#[derive(Serialize, FromRow)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PendingEvent {
+    id: String,
+    label: String,
+    due_at_epoch: i64,
+}
+
+#[derive(FromRow)]
+struct State {
+    revision: i64,
+    location_id: String,
+    world_time: String,
+    timezone: String,
+    wallet_minor: i64,
+    registered: bool,
+    housed: bool,
+    has_horn: bool,
+}
+
+struct Evaluation {
+    state: State,
+    now: DateTime<Tz>,
+    next: Option<PendingEvent>,
+}
+
+async fn state(db: &mut SqliteConnection, id: &str) -> Result<State> {
+    Ok(sqlx::query_as(
+        "SELECT g.revision, g.location_id, g.world_time, g.timezone, g.wallet_minor,
+         EXISTS (SELECT 1 FROM game_plans WHERE save_id = g.save_id AND id = 'registration' AND completed_at IS NOT NULL) AS registered,
+         EXISTS (SELECT 1 FROM game_plans WHERE save_id = g.save_id AND id = 'dorm_checkin' AND completed_at IS NOT NULL) AS housed,
+         EXISTS (SELECT 1 FROM game_items WHERE save_id = g.save_id AND id = 'item_hikari_horn') AS has_horn
+         FROM game_state g WHERE g.save_id = ?",
+    ).bind(id).fetch_one(db).await?)
+}
+
+impl Evaluation {
+    async fn read(db: &mut SqliteConnection, id: &str) -> Result<Self> {
+        let state = state(db, id).await?;
+        let now = DateTime::parse_from_rfc3339(&state.world_time)?
+            .with_timezone(&state.timezone.parse::<Tz>()?);
+        let next = sqlx::query_as(
+            "SELECT id, label, due_at_epoch FROM game_pending_events
+             WHERE save_id = ? AND resolved_at IS NULL ORDER BY due_at_epoch, id LIMIT 1",
+        )
+        .bind(id)
+        .fetch_optional(db)
+        .await?;
+        Ok(Self { state, now, next })
+    }
+
+    fn offers(&self) -> Vec<Offer> {
+        let mut actions = vec![Action::Look, Action::Wait];
+        match self.state.location_id.as_str() {
+            "campus_registration" => actions.push(Action::Register),
+            "campus_dorm" => actions.push(Action::CheckIn),
+            "campus_room207" => actions.push(Action::Rest),
+            "campus_canteen" => actions.push(Action::Meal),
+            "campus_practice" => actions.push(Action::Practice),
+            _ => {}
+        }
+        for edge in &MAP.edges {
+            if edge.a == self.state.location_id {
+                actions.push(Action::Move(edge.b.clone()));
+            } else if edge.bidirectional && edge.b == self.state.location_id {
+                actions.push(Action::Move(edge.a.clone()));
+            }
+        }
+        actions
+            .into_iter()
+            .map(|action| self.quote(action))
+            .collect()
+    }
+
+    fn wait_seconds(&self) -> i64 {
+        self.next.as_ref().map_or(1800, |event| {
+            event
+                .due_at_epoch
+                .saturating_sub(self.now.timestamp())
+                .clamp(0, 1800)
+        })
+    }
+
+    fn quote(&self, action: Action) -> Offer {
+        let place = self.state.location_id.as_str();
+        let mut blocked = None;
+        let (id, label, minutes, cost_minor) = match &action {
+            Action::Look => ("look".into(), "查看环境".into(), 0, 0),
+            Action::Wait => {
+                let minutes = (self.wait_seconds() + 59) / 60;
+                if minutes == 0 {
+                    blocked = Some("有待处理的玩家决定".into());
+                }
+                ("wait".into(), "等待".into(), minutes, 0)
+            }
+            Action::Register => {
+                if place != "campus_registration" || self.state.registered {
+                    blocked = Some("需在报到大厅办理，且每档只可报到一次".into());
+                }
+                ("register".into(), "新生报到".into(), 15, 0)
+            }
+            Action::CheckIn => {
+                if place != "campus_dorm" || !self.state.registered || self.state.housed {
+                    blocked = Some("需完成报到，再到宿舍楼办理首次入住".into());
+                }
+                ("check_in".into(), "办理宿舍入住".into(), 10, 0)
+            }
+            Action::Rest => {
+                if place != "campus_room207" || !self.state.housed {
+                    blocked = Some("需在已入住的 207 宿舍休息".into());
+                }
+                ("rest".into(), "休息".into(), 480, 0)
+            }
+            Action::Meal => {
+                if place != "campus_canteen" {
+                    blocked = Some("需在学院食堂用餐".into());
+                }
+                ("meal".into(), "食堂用餐".into(), 25, 1500)
+            }
+            Action::Practice => {
+                if place != "campus_practice" || !self.state.registered || !self.state.has_horn {
+                    blocked = Some("需完成报到、携带圆号，并在琴房楼办理本次练习".into());
+                }
+                ("practice".into(), "登记并练琴".into(), 45, 0)
+            }
+            Action::Move(target) => {
+                let edge = MAP.edges.iter().find(|edge| {
+                    (edge.a == place && edge.b == *target)
+                        || (edge.bidirectional && edge.b == place && edge.a == *target)
+                });
+                let destination = location(target);
+                let minutes = match (edge, destination) {
+                    (Some(edge), Some(destination)) if edge.fare == "none" => {
+                        let minutes = edge.min + (edge.max - edge.min) / 2;
+                        if matches!(target.as_str(), "campus_dorm_floor2" | "campus_room207")
+                            && !self.state.housed
+                        {
+                            blocked = Some("完成入住后才可进入宿舍居住区".into());
+                        } else if !is_open(destination, self.now + Duration::minutes(minutes)) {
+                            blocked = Some("抵达时目的地未开放".into());
+                        }
+                        minutes
+                    }
+                    _ => {
+                        blocked = Some("此处无直达路线".into());
+                        0
+                    }
+                };
+                let label =
+                    destination.map_or("移动".into(), |node| format!("前往{}", node.name));
+                (format!("move:{target}"), label, minutes, 0)
+            }
+        };
+        if blocked.is_none()
+            && matches!(action, Action::Register | Action::Meal | Action::Practice)
+            && location(place).is_some_and(|node| {
+                !is_open(node, self.now) || !is_open(node, self.now + Duration::minutes(minutes))
+            })
+        {
+            blocked = Some("当前开放时段不足以完成此行动".into());
+        }
+        if blocked.is_none() && cost_minor > self.state.wallet_minor {
+            blocked = Some("余额不足".into());
+        }
+        let seconds = if action == Action::Wait {
+            self.wait_seconds()
+        } else {
+            minutes * 60
+        };
+        if seconds > 0
+            && self
+                .next
+                .as_ref()
+                .is_some_and(|event| self.now.timestamp() + seconds > event.due_at_epoch)
+        {
+            blocked = Some("行动会越过待处理的玩家决定".into());
+        }
+        Offer {
+            id,
+            action,
+            label,
+            minutes,
+            cost_minor,
+            seconds,
+            blocked,
+        }
+    }
+}
+
+fn location(id: &str) -> Option<&'static Location> {
+    MAP.nodes.iter().find(|node| node.id == id)
+}
+
+fn is_open(node: &Location, time: DateTime<Tz>) -> bool {
+    let parse = |s| NaiveTime::parse_from_str(s, "%H:%M").ok();
+    if node.hours == "resident_access" {
+        return true;
+    }
+    node.hours
+        .split_once('–')
+        .and_then(|(a, b)| Some((parse(a)?, parse(b)?)))
+        .is_some_and(|(start, end)| (start..=end).contains(&time.time()))
+}
+
+pub(super) async fn view(
+    db: &mut SqliteConnection,
+    id: &str,
+) -> Result<(i64, Vec<Offer>, Option<PendingEvent>, Vec<Event>)> {
+    let evaluation = Evaluation::read(db, id).await?;
+    let events = sqlx::query_as(
+        "SELECT id, label, world_time, cost_minor FROM game_events
+         WHERE save_id = ? AND request_json IS NOT NULL ORDER BY rowid DESC LIMIT 40",
+    )
+    .bind(id)
+    .fetch_all(db)
+    .await?;
+    Ok((
+        evaluation.state.revision,
+        evaluation.offers(),
+        evaluation.next,
+        events,
+    ))
+}
+
+impl GameSaves {
+    pub(crate) async fn perform(
+        &self,
+        id: &str,
+        request: &str,
+        revision: i64,
+        action: Action,
+    ) -> Result<()> {
+        if request.is_empty()
+            || request.len() > 64
+            || !request
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        {
+            return Err("行动请求编号无效".into());
+        }
+        let body = serde_json::to_string(&(revision, &action))?;
+        let profile: Profile = serde_json::from_str(PROFILE)?;
+        let mut tx = self.0.begin_with("BEGIN IMMEDIATE").await?;
+        let valid: bool = sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM game_saves s JOIN active_game a ON a.save_id = s.id
+             WHERE s.id = ? AND s.deleted_at IS NULL AND s.version = ? AND s.profile_version = ? AND s.character_id = ?)",
+        ).bind(id).bind(VERSION).bind(profile.version).bind(profile.identity.id).fetch_one(&mut *tx).await?;
+        if !valid {
+            return Err("请先载入此存档".into());
+        }
+        let previous: Option<Option<String>> =
+            sqlx::query_scalar("SELECT request_json FROM game_events WHERE save_id = ? AND id = ?")
+                .bind(id)
+                .bind(request)
+                .fetch_optional(&mut *tx)
+                .await?;
+        if let Some(previous) = previous {
+            if previous.as_deref() != Some(&body) {
+                return Err("行动编号已经用于其他请求".into());
+            }
+            tx.commit().await?;
+            return Ok(());
+        }
+        let game = Evaluation::read(&mut tx, id).await?;
+        if game.state.revision != revision {
+            return Err("存档状态已变化，请刷新后重新选择".into());
+        }
+        let quote = game.quote(action.clone());
+        if let Some(reason) = quote.blocked {
+            return Err(reason.into());
+        }
+        let end = game.now + Duration::seconds(quote.seconds);
+        let timestamp = end.to_rfc3339();
+        let destination = match &action {
+            Action::Move(target) => {
+                let node = location(target).ok_or("目的地不存在")?;
+                Some((node.id.as_str(), node.name.as_str()))
+            }
+            _ => None,
+        };
+        sqlx::query("UPDATE game_state SET world_time = ?, wallet_minor = wallet_minor - ?,
+                     location_id = coalesce(?, location_id), location_name = coalesce(?, location_name),
+                     revision = revision + 1 WHERE save_id = ?")
+            .bind(&timestamp).bind(quote.cost_minor).bind(destination.map(|d| d.0)).bind(destination.map(|d| d.1)).bind(id)
+            .execute(&mut *tx).await?;
+        let todo = match action {
+            Action::Register => Some("registration"),
+            Action::CheckIn => Some("dorm_checkin"),
+            _ => None,
+        };
+        if let Some(todo) = todo {
+            let updated = sqlx::query("UPDATE game_plans SET completed_at = ? WHERE save_id = ? AND id = ? AND completed_at IS NULL")
+                .bind(&timestamp).bind(id).bind(todo).execute(&mut *tx).await?;
+            if updated.rows_affected() != 1 {
+                return Err("待办不存在或已完成".into());
+            }
+            if todo == "dorm_checkin" {
+                sqlx::query("INSERT INTO game_items (save_id, id, name, quantity) VALUES (?, 'item_room207_key', '207宿舍钥匙', 1)")
+                    .bind(id).execute(&mut *tx).await?;
+            }
+        }
+        let label = if action == Action::Look {
+            format!(
+                "查看环境 · {}",
+                location(&game.state.location_id).map_or("当前位置", |node| node.name.as_str())
+            )
+        } else {
+            quote.label
+        };
+        sqlx::query("INSERT INTO game_events (save_id, id, world_time, kind, request_json, label, start_time, cost_minor)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+            .bind(id).bind(request).bind(timestamp).bind(quote.id).bind(body).bind(label).bind(game.now.to_rfc3339())
+            .bind(quote.cost_minor).execute(&mut *tx).await?;
+        sqlx::query("UPDATE game_saves SET saved_at = max(saved_at, ?) WHERE id = ?")
+            .bind(Utc::now().to_rfc3339())
+            .bind(id)
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+}

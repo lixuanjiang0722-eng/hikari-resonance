@@ -1,0 +1,262 @@
+use super::{actions::Action, GameSaves};
+use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
+
+const SLOT: &str = "77777777-7777-4777-8777-777777777777";
+const OTHER: &str = "77777777-7777-4777-8777-777777777778";
+
+fn walk(target: &str) -> Action {
+    Action::Move(target.into())
+}
+
+#[tokio::test]
+async fn campus_playthrough_persists_and_retries_do_not_reapply() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("saves.sqlite3");
+    let store = GameSaves::open(&path).await.unwrap();
+    store.create(SLOT, "开局", None).await.unwrap();
+    assert!(store
+        .perform(SLOT, "teleport", 0, walk("campus_room207"))
+        .await
+        .is_err());
+    assert!(store
+        .perform(SLOT, "wrong-place", 0, Action::Register)
+        .await
+        .is_err());
+
+    for (i, action) in [
+        walk("campus_practice"),
+        walk("campus_gate"),
+        walk("campus_registration"),
+        Action::Register,
+        walk("campus_gate"),
+        walk("campus_canteen"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        store
+            .perform(SLOT, &format!("event-{i}"), i as i64, action)
+            .await
+            .unwrap();
+    }
+    let (first, repeat) = tokio::join!(
+        store.perform(SLOT, "meal", 6, Action::Meal),
+        store.perform(SLOT, "meal", 6, Action::Meal),
+    );
+    first.unwrap();
+    repeat.unwrap();
+    assert!(store.perform(SLOT, "meal", 6, Action::Look).await.is_err());
+    assert!(store.perform(SLOT, "stale", 6, Action::Meal).await.is_err());
+    store
+        .perform(SLOT, "dorm", 7, walk("campus_dorm"))
+        .await
+        .unwrap();
+    let before = store.overview().await.unwrap().active.unwrap();
+    assert_eq!(before.revision, 8);
+    assert_eq!(before.state.world_time, "2025-09-05T10:23:00+08:00");
+    assert_eq!(before.state.wallet_minor, 238_500);
+    assert_eq!(before.todos, ["宿舍入住"]);
+    assert_eq!(before.items.len(), 7);
+    assert!(store
+        .perform(SLOT, "blocked", 8, walk("campus_dorm_floor2"))
+        .await
+        .is_err());
+    let (first, repeat) = tokio::join!(
+        store.perform(SLOT, "check-in", 8, Action::CheckIn),
+        store.perform(SLOT, "check-in", 8, Action::CheckIn),
+    );
+    first.unwrap();
+    repeat.unwrap();
+    store
+        .perform(SLOT, "stairs", 9, walk("campus_dorm_floor2"))
+        .await
+        .unwrap();
+    store
+        .perform(SLOT, "room", 10, walk("campus_room207"))
+        .await
+        .unwrap();
+    store.perform(SLOT, "rest", 11, Action::Rest).await.unwrap();
+    store.create(OTHER, "第二档", None).await.unwrap();
+    let other = store.overview().await.unwrap().active.unwrap();
+    assert_eq!(other.state.world_time, "2025-09-05T09:00:00+08:00");
+    assert!(other.events.is_empty());
+    assert_eq!(other.items.len(), 7);
+    assert!(store
+        .perform(SLOT, "inactive", 12, Action::Look)
+        .await
+        .is_err());
+    store.load(SLOT).await.unwrap();
+    store.0.close().await;
+
+    let store = GameSaves::open(&path).await.unwrap();
+    let resumed = store.overview().await.unwrap().active.unwrap();
+    assert_eq!(resumed.id, SLOT);
+    assert_eq!(resumed.state.location_id, "campus_room207");
+    assert_eq!(resumed.state.world_time, "2025-09-05T18:38:00+08:00");
+    assert_eq!(resumed.events.len(), 12);
+    assert!(resumed.todos.is_empty());
+    assert_eq!(
+        resumed
+            .items
+            .iter()
+            .filter(|item| item.id == "item_room207_key")
+            .count(),
+        1
+    );
+    store
+        .perform(SLOT, "after-reopen", resumed.revision, Action::Look)
+        .await
+        .unwrap();
+    for (i, action) in [
+        walk("campus_dorm_floor2"),
+        walk("campus_dorm"),
+        walk("campus_canteen"),
+        walk("campus_gate"),
+        walk("campus_practice"),
+        Action::Practice,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        store
+            .perform(SLOT, &format!("practice-route-{i}"), 13 + i as i64, action)
+            .await
+            .unwrap();
+    }
+    let practiced = store.overview().await.unwrap().active.unwrap();
+    assert_eq!(practiced.state.world_time, "2025-09-05T19:50:00+08:00");
+    assert_eq!(practiced.state.wallet_minor, 238_500);
+}
+
+#[tokio::test]
+async fn local_calendar_and_pending_decision_boundaries() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = GameSaves::open(&dir.path().join("saves.sqlite3"))
+        .await
+        .unwrap();
+    store.create(SLOT, "日期", None).await.unwrap();
+    for (i, (start, end, age)) in [
+        ("2026-07-21T23:50:00+08:00", "2026-07-22T00:20:00+08:00", 19),
+        ("2026-07-31T23:50:00+08:00", "2026-08-01T00:20:00+08:00", 19),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        sqlx::query("UPDATE game_state SET world_time = ? WHERE save_id = ?")
+            .bind(start)
+            .bind(SLOT)
+            .execute(&store.0)
+            .await
+            .unwrap();
+        store
+            .perform(SLOT, &format!("date-{i}"), i as i64, Action::Wait)
+            .await
+            .unwrap();
+        let game = store.overview().await.unwrap().active.unwrap();
+        assert_eq!(game.state.world_time, end);
+        assert_eq!(game.age, age);
+    }
+    assert!(store
+        .perform(SLOT, "closed", 2, walk("campus_registration"))
+        .await
+        .is_err());
+    let due = chrono::DateTime::parse_from_rfc3339("2026-08-01T00:20:45+08:00")
+        .unwrap()
+        .timestamp();
+    sqlx::query("INSERT INTO game_pending_events (save_id,id,due_at_epoch,label) VALUES (?, 'fixture', ?, '等待玩家决定')")
+        .bind(SLOT).bind(due).execute(&store.0).await.unwrap();
+    store
+        .perform(SLOT, "approach", 2, Action::Wait)
+        .await
+        .unwrap();
+    assert!(store
+        .perform(SLOT, "bypass", 3, Action::Wait)
+        .await
+        .is_err());
+    store
+        .perform(SLOT, "observe", 3, Action::Look)
+        .await
+        .unwrap();
+    let game = store.overview().await.unwrap().active.unwrap();
+    assert_eq!(game.state.world_time, "2026-08-01T00:20:45+08:00");
+    assert!(game.pending.is_some());
+    assert_eq!(game.events.len(), 4);
+}
+
+#[tokio::test]
+async fn event_insert_failure_rolls_back_every_action_write() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = GameSaves::open(&dir.path().join("saves.sqlite3"))
+        .await
+        .unwrap();
+    store.create(SLOT, "回滚", None).await.unwrap();
+    store
+        .perform(SLOT, "move", 0, walk("campus_canteen"))
+        .await
+        .unwrap();
+    sqlx::query(
+        "CREATE TRIGGER reject_event BEFORE INSERT ON game_events WHEN NEW.id = 'fails'
+        BEGIN SELECT RAISE(ABORT, 'fixture failure'); END",
+    )
+    .execute(&store.0)
+    .await
+    .unwrap();
+    assert!(store.perform(SLOT, "fails", 1, Action::Meal).await.is_err());
+    let after = store.overview().await.unwrap().active.unwrap();
+    assert_eq!(after.state.wallet_minor, 240_000);
+    assert_eq!(after.state.world_time, "2025-09-05T09:07:00+08:00");
+    assert_eq!(after.revision, 1);
+    assert_eq!(after.events.len(), 1);
+}
+
+#[tokio::test]
+async fn existing_v1_migration_checksum_and_slot_state_are_preserved() {
+    let dir = tempfile::tempdir().unwrap();
+    let migrations = tempfile::tempdir().unwrap();
+    let path = dir.path().join("legacy-v1.sqlite3");
+    std::fs::write(
+        migrations.path().join("0001_game_saves.sql"),
+        include_bytes!("../../game-save-migrations/0001_game_saves.sql"),
+    )
+    .unwrap();
+    let pool = SqlitePoolOptions::new()
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true),
+        )
+        .await
+        .unwrap();
+    sqlx::migrate::Migrator::new(migrations.path())
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO game_saves (id,name,version,profile_version,opening_id,character_id,created_at,saved_at)
+        VALUES (?, '旧档', 1, '2.0.0', 'opening_20250905_gate_v1', 'player_hikari', 'a', 'b')")
+        .bind(SLOT).execute(&pool).await.unwrap();
+    sqlx::query(
+        "INSERT INTO game_state VALUES (?, '2025-09-06T13:00:00+08:00', 'Asia/Shanghai',
+        'campus_gate', '学院正门', 'cloudy', 'campus_room207', 'not_awakened', 137, 'SGY')",
+    )
+    .bind(SLOT)
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query("UPDATE active_game SET save_id = ?")
+        .bind(SLOT)
+        .execute(&pool)
+        .await
+        .unwrap();
+    pool.close().await;
+    let store = GameSaves::open(&path).await.unwrap();
+    let game = store.overview().await.unwrap().active.unwrap();
+    assert_eq!(game.state.world_time, "2025-09-06T13:00:00+08:00");
+    assert_eq!(game.state.wallet_minor, 137);
+    assert_eq!(game.revision, 0);
+    store
+        .perform(SLOT, "first-after-upgrade", 0, Action::Wait)
+        .await
+        .unwrap();
+}

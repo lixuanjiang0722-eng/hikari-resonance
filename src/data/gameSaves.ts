@@ -11,7 +11,23 @@ export interface SaveSlot {
   timezone: string;
 }
 
+export type WorldAction = { kind: "move"; target: string }
+  | { kind: "wait" | "look" | "register" | "check_in" | "rest" | "meal" | "practice" };
+
+export interface ActionOffer {
+  id: string;
+  action: WorldAction;
+  label: string;
+  minutes: number;
+  costMinor: number;
+  blocked: string | null;
+}
+
 export interface CurrentGame {
+  revision: number;
+  offers: ActionOffer[];
+  pending: { id: string; label: string; dueAtEpoch: number } | null;
+  events: { id: string; label: string; worldTime: string; costMinor: number }[];
   id: string;
   characterName: string;
   birthDate: string;
@@ -37,6 +53,8 @@ export interface SaveOverview {
 }
 
 export const gameSaves = {
+  perform: (id: string, request: string, revision: number, action: WorldAction) =>
+    invoke<void>("perform_game_action", { id, request, revision, action }),
   list: () => invoke<SaveOverview>("list_game_saves"),
   create: (id: string, name: string, restartFrom?: string) =>
     invoke<void>("create_game_save", { id, name, restartFrom }),

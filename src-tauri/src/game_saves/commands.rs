@@ -43,3 +43,17 @@ pub(crate) async fn delete_game_save(
     }
     store.delete(&id).await.map_err(|error| error.to_string())
 }
+
+#[tauri::command]
+pub(crate) async fn perform_game_action(
+    store: State<'_, GameSaves>,
+    id: String,
+    request: String,
+    revision: i64,
+    action: super::actions::Action,
+) -> Result<(), String> {
+    store
+        .perform(&id, &request, revision, action)
+        .await
+        .map_err(|error| error.to_string())
+}

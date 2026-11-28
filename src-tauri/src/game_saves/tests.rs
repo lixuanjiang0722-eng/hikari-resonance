@@ -130,13 +130,13 @@ async fn preserves_existing_database_and_rejects_future_slot_versions() {
         .await
         .unwrap();
     store.create(FIRST, "未来版本", None).await.unwrap();
-    sqlx::query("UPDATE game_saves SET version = 2 WHERE id = ?")
+    sqlx::query("UPDATE game_saves SET version = 3 WHERE id = ?")
         .bind(FIRST)
         .execute(&store.0)
         .await
         .unwrap();
     let overview = store.overview().await.unwrap();
-    assert_eq!(overview.slots[0].version, 2);
+    assert_eq!(overview.slots[0].version, 3);
     assert!(overview.active.is_none());
     assert!(store.load(FIRST).await.is_err());
     assert!(store.delete(FIRST).await.is_err());
