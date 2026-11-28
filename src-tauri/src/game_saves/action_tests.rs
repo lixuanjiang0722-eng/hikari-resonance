@@ -156,6 +156,10 @@ async fn local_calendar_and_pending_decision_boundaries() {
         assert_eq!(game.state.world_time, end);
         assert_eq!(game.age, age);
     }
+    assert!(store
+        .perform(SLOT, "closed", 2, walk("campus_registration"))
+        .await
+        .is_err());
     let due = chrono::DateTime::parse_from_rfc3339("2026-08-01T00:20:45+08:00")
         .unwrap()
         .timestamp();
