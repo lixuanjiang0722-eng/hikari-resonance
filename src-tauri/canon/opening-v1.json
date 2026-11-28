@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "openingId": "opening_20250905_gate_v1",
+  "worldTime": "2025-09-05T09:00:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "locationId": "campus_gate",
+  "locationName": "学院正门",
+  "weather": "cloudy",
+  "dormId": "campus_room207",
+  "awakening": "not_awakened",
+  "walletMinor": 240000,
+  "currency": "SGY",
+  "items": [
+    {
+      "id": "item_hikari_horn",
+      "name": "Alexander 103",
+      "quantity": 1
+    },
+    {
+      "id": "item_horn_case",
+      "name": "圆号琴盒（通用）",
+      "quantity": 1
+    },
+    {
+      "id": "item_mouthpiece_main",
+      "name": "Schmidt 10.5号嘴",
+      "quantity": 1
+    },
+    {
+      "id": "item_phone",
+      "name": "智能手机（品牌未定）",
+      "quantity": 1
+    },
+    {
+      "id": "item_bag",
+      "name": "随身背包",
+      "quantity": 1
+    },
+    {
+      "id": "item_admission",
+      "name": "入学通知及基本报到材料",
+      "quantity": 1
+    },
+    {
+      "id": "item_luggage",
+      "name": "行李箱（内部未逐件登记）",
+      "quantity": 1
+    }
+  ],
+  "monthlyAllowanceMinor": 180000,
+  "firstAllowanceDate": "2025-10-01",
+  "courses": [
+    {
+      "day": 1,
+      "start": "09:00",
+      "end": "10:30",
+      "course": "基础乐理与和声",
+      "location": "campus_theory"
+    },
+    {
+      "day": 1,
+      "start": "14:00",
+      "end": "15:30",
+      "course": "音乐史导论",
+      "location": "campus_teaching"
+    },
+    {
+      "day": 2,
+      "start": "10:00",
+      "end": "11:00",
+      "course": "圆号主课（待正式分配）",
+      "location": "campus_horn_studio"
+    },
+    {
+      "day": 2,
+      "start": "14:00",
+      "end": "15:30",
+      "course": "视唱练耳",
+      "location": "campus_theory"
+    },
+    {
+      "day": 3,
+      "start": "09:00",
+      "end": "10:30",
+      "course": "公共基础课",
+      "location": "campus_teaching"
+    },
+    {
+      "day": 3,
+      "start": "14:00",
+      "end": "15:30",
+      "course": "室内乐基础",
+      "location": "campus_ensemble"
+    },
+    {
+      "day": 4,
+      "start": "09:00",
+      "end": "10:30",
+      "course": "基础乐理与和声",
+      "location": "campus_theory"
+    },
+    {
+      "day": 4,
+      "start": "16:00",
+      "end": "17:30",
+      "course": "合奏（以实际编制通知为准）",
+      "location": "campus_ensemble"
+    },
+    {
+      "day": 5,
+      "start": "10:00",
+      "end": "11:30",
+      "course": "视唱练耳",
+      "location": "campus_theory"
+    },
+    {
+      "day": 5,
+      "start": "14:00",
+      "end": "15:30",
+      "course": "专业听赏与学习讨论",
+      "location": "campus_teaching"
+    }
+  ]
+}
