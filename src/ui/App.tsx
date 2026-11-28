@@ -4,6 +4,7 @@ import { worldGateway } from "../data/gateway";
 import { ErrorState, PageHeader, Panel, StatusBadge, Toast } from "./components";
 import { TasksPage } from "./pages/TasksPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { CharacterPage } from "./pages/CharacterPage";
 import { useAppSettings } from "./useAppSettings";
 import type { TimeFormat } from "../domain/settings";
 import { formatTimestamp, formatOffset } from "./formatters/dateTime";
@@ -289,6 +290,7 @@ export function App() {
           />}
           {page === "home" && <WorldStatusView status={world} error={worldError} timeFormat={preferences.preferences.timeFormat} />}
           {page === "tasks" && <TasksPage timeFormat={preferences.preferences.timeFormat} />}
+          {page === "character" && <CharacterPage world={world} />}
           {page === "settings" && <SettingsPage
             settings={preferences.settings}
             loading={preferences.loading}

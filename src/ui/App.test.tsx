@@ -72,6 +72,21 @@ describe("app navigation with Reality Tasks", () => {
     expect(screen.getByText("Clock RUNNING")).toBeInTheDocument();
   });
 
+  it("shows a read-only Hikari opening preview without initializing or writing a save", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("Database Ready");
+    await user.click(screen.getByRole("button", { name: /角色/ }));
+    expect(screen.getByRole("heading", { name: "白川光" })).toBeInTheDocument();
+    expect(screen.getByText("2007-07-22")).toBeInTheDocument();
+    expect(screen.getByText("18 岁")).toBeInTheDocument();
+    expect(screen.getByText("人物资料预览 · 未写入存档")).toBeInTheDocument();
+    expect(screen.getByText("207（已分配，未入住）")).toBeInTheDocument();
+    expect(screen.getByText("2400 元（SGY）")).toBeInTheDocument();
+    expect(vi.mocked(invoke).mock.calls.every(([command]) =>
+      command === "get_app_settings" || command === "get_world_status")).toBe(true);
+  });
+
   it("loads saved startup preferences on mount and after a full remount", async () => {
     storedSettings = { ...storedSettings, startupPage: "tasks", timeFormat: "12h", reduceMotion: true };
     const first = render(<App />);
