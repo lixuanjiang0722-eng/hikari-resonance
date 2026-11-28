@@ -1,6 +1,7 @@
 import type { WorldStatus } from "../../domain/models";
 import { ageAtWorldTime, hikariPublicProfile as profile } from "../../domain/hikariProfile";
 import { Panel, StatusBadge } from "../components";
+import { formatTimestamp } from "../formatters/dateTime";
 
 export function CharacterPage({ world }: { world: WorldStatus | null }) {
   const identity = profile.identity;
@@ -43,7 +44,7 @@ export function CharacterPage({ world }: { world: WorldStatus | null }) {
           <h2>开局配置预览</h2>
           <p>以下是候选新档配置，不代表当前存档或已发生事件。</p>
           <dl>
-            <div><dt>开局时刻</dt><dd>2025-09-05 09:00（圣栀当地）</dd></div>
+            <div><dt>开局时刻</dt><dd>{formatTimestamp(opening.time, opening.timezone, "24h", "compact")}（圣栀当地）</dd></div>
             <div><dt>候选地点</dt><dd>{opening.location}</dd></div>
             <div><dt>报到</dt><dd>{opening.registration}</dd></div>
             <div><dt>宿舍</dt><dd>{opening.dorm}</dd></div>
