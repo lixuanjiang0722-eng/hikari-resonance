@@ -1,0 +1,178 @@
+{
+  "version": "2.0.0",
+  "sourceCommit": "cfd0dd6716e48eeee09088b3dcb5b75d009bae97",
+  "sourceUrl": "https://github.com/lixuanjiang0722-eng/hikari-resonance/blob/cfd0dd6716e48eeee09088b3dcb5b75d009bae97/docs/canon/player/hikari/final/HIKARI-CANON-MASTER-V2-20261128.md",
+  "status": "PUBLIC_PROFILE_PREVIEW_NOT_LIVE_SAVE",
+  "identity": {
+    "id": "player_hikari",
+    "name": "白川光",
+    "romanizedName": "Shirakawa Hikari",
+    "birthDate": "2007-07-22",
+    "hometown": "汐见市",
+    "studyCity": "圣栀市",
+    "school": "圣栀音乐学院",
+    "major": "管弦系法国圆号专业",
+    "entryYear": 2025,
+    "playerControlled": true,
+    "personality": [
+      "熟悉后活泼",
+      "有主见",
+      "对音乐认真",
+      "兴趣驱动",
+      "富有创造力"
+    ],
+    "instrument": "Alexander 103",
+    "appearance": "深紫近黑长发，紫灰至紫罗兰杏眼；自然纤细、轻盈且微肉感，腰线清晰，下腹柔软自然。",
+    "heightCm": 163,
+    "weightKg": 51
+  },
+  "authorDefaults": {
+    "bodyFatPercent": 22,
+    "bodyFatPercentRange": [
+      21,
+      23
+    ],
+    "status": "AUTHOR_DEFAULT"
+  },
+  "opening": {
+    "status": "AUTHOR_DEFAULT_PREVIEW",
+    "time": "2025-09-05T09:00:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "location": "学院正门",
+    "registration": "待报到",
+    "dorm": "207（已分配，未入住）",
+    "awakening": "尚未觉醒",
+    "inventory": [
+      {
+        "id": "item_hikari_horn",
+        "name": "Alexander 103",
+        "quantity": 1
+      },
+      {
+        "id": "item_horn_case",
+        "name": "圆号琴盒（通用）",
+        "quantity": 1
+      },
+      {
+        "id": "item_mouthpiece_main",
+        "name": "Schmidt 10.5号嘴",
+        "quantity": 1
+      },
+      {
+        "id": "item_phone",
+        "name": "智能手机（品牌未定）",
+        "quantity": 1
+      },
+      {
+        "id": "item_bag",
+        "name": "随身背包",
+        "quantity": 1
+      },
+      {
+        "id": "item_admission",
+        "name": "入学通知及基本报到材料",
+        "quantity": 1
+      },
+      {
+        "id": "item_luggage",
+        "name": "行李箱（内部未逐件登记）",
+        "quantity": 1
+      }
+    ],
+    "walletMinor": 240000,
+    "monthlyAllowanceMinor": 180000,
+    "firstRecurringAllowanceDate": "2025-10-01",
+    "currency": "SGY",
+    "calendar": [
+      {
+        "day": 1,
+        "start": "09:00",
+        "end": "10:30",
+        "course": "基础乐理与和声",
+        "location": "campus_theory"
+      },
+      {
+        "day": 1,
+        "start": "14:00",
+        "end": "15:30",
+        "course": "音乐史导论",
+        "location": "campus_teaching"
+      },
+      {
+        "day": 2,
+        "start": "10:00",
+        "end": "11:00",
+        "course": "圆号主课（待正式分配）",
+        "location": "campus_horn_studio"
+      },
+      {
+        "day": 2,
+        "start": "14:00",
+        "end": "15:30",
+        "course": "视唱练耳",
+        "location": "campus_theory"
+      },
+      {
+        "day": 3,
+        "start": "09:00",
+        "end": "10:30",
+        "course": "公共基础课",
+        "location": "campus_teaching"
+      },
+      {
+        "day": 3,
+        "start": "14:00",
+        "end": "15:30",
+        "course": "室内乐基础",
+        "location": "campus_ensemble"
+      },
+      {
+        "day": 4,
+        "start": "09:00",
+        "end": "10:30",
+        "course": "基础乐理与和声",
+        "location": "campus_theory"
+      },
+      {
+        "day": 4,
+        "start": "16:00",
+        "end": "17:30",
+        "course": "合奏（以实际编制通知为准）",
+        "location": "campus_ensemble"
+      },
+      {
+        "day": 5,
+        "start": "10:00",
+        "end": "11:30",
+        "course": "视唱练耳",
+        "location": "campus_theory"
+      },
+      {
+        "day": 5,
+        "start": "14:00",
+        "end": "15:30",
+        "course": "专业听赏与学习讨论",
+        "location": "campus_teaching"
+      }
+    ],
+    "sourceCommit": "f3c4e61f7c42ee1637e3e5f0e1a5d1c7ddb27b82",
+    "sourceBlob": "ddc33fae9664c0d932da54d80a6b959d827008f1"
+  },
+  "relationships": [
+    {
+      "name": "月岛栞奈",
+      "description": "207分配室友，喜欢ACG；不预设已经见面或成为好友。"
+    },
+    {
+      "name": "琴音",
+      "description": "既有好友；未来关系由实际互动决定。"
+    }
+  ],
+  "deferred": [
+    "国家正式名称",
+    "具体觉醒能力与武器",
+    "开局正式报到与实际入住",
+    "新档创建与旧档迁移"
+  ],
+  "boundary": "仅展示经筛选的公开人物与候选新档数据；不读取历史问卷、幕后秘密或未来事件，不写入存档，不代替玩家作出选择。"
+}
