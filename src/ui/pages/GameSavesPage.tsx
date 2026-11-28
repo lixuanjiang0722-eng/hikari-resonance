@@ -16,9 +16,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
   const { state } = game;
   const facts = [
     ["角色", `${game.characterName} · ${game.age} 岁（${game.birthDate}）`],
-    ["游戏时间", `${localTime(state.worldTime, state.timezone)} · ${state.timezone}`],
     ["现实时间（读取时）", localTime(game.systemTime)],
-    ["当前位置", state.locationName],
     ["天气", state.weather === "cloudy" ? "多云" : state.weather],
     ["宿舍", state.dormId === "campus_room207" ? "207 · 已分配" : state.dormId],
     ["状态", state.awakening === "not_awakened" ? "未觉醒" : state.awakening],
@@ -28,9 +26,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
   return (
     <Panel className="game-world-panel">
       <h2>{slot.name}</h2>
-      <dl className="game-save-facts">
-        {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-      </dl>
+      <p><strong>{state.locationName}</strong> · {localTime(state.worldTime, state.timezone)} · {state.timezone}</p>
       <h3>可选行动</h3>
       {game.pending && <p>待决定：{game.pending.label} · {localTime(
         new Date(game.pending.dueAtEpoch * 1000).toISOString(), state.timezone,
@@ -44,6 +40,9 @@ function CurrentSave({ game, slot, busy, onAction }: {
           {offer.blocked && <small>{offer.blocked}</small>}
         </div>)}
       </div>
+      <dl className="game-save-facts">
+        {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
       <h3>待办</h3>
       {game.todos.length === 0 && <p>开局待办已完成。</p>}
       <ul>{game.todos.map(todo => <li key={todo}>{todo} · 未完成</li>)}</ul>
