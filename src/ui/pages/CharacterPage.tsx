@@ -1,15 +1,11 @@
-import type { WorldStatus } from "../../domain/models";
 import { ageAtWorldTime, hikariPublicProfile as profile } from "../../domain/hikariProfile";
 import { Panel, StatusBadge } from "../components";
 import { formatTimestamp } from "../formatters/dateTime";
 
-export function CharacterPage({ world }: { world: WorldStatus | null }) {
+export function CharacterPage() {
   const identity = profile.identity;
   const opening = profile.opening;
   const openingAge = ageAtWorldTime(identity.birthDate, opening.time, opening.timezone);
-  const worldAge = world?.canon.loaded && world.timezone
-    ? ageAtWorldTime(identity.birthDate, world.worldTimestamp, world.timezone)
-    : null;
   return (
     <div className="world-status">
       <div className="status-badges">
@@ -24,7 +20,6 @@ export function CharacterPage({ world }: { world: WorldStatus | null }) {
           <dl>
             <div><dt>生日</dt><dd>{identity.birthDate}</dd></div>
             <div><dt>开局年龄</dt><dd>{openingAge ?? "—"} 岁</dd></div>
-            <div><dt>按当前世界时钟计算的年龄（参考）</dt><dd>{worldAge === null ? "未知" : worldAge + " 岁"}</dd></div>
             <div><dt>家乡</dt><dd>{identity.hometown}</dd></div>
             <div><dt>学院</dt><dd>{identity.school}</dd></div>
             <div><dt>专业</dt><dd>{identity.major}</dd></div>

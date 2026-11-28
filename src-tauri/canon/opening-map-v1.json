@@ -1,0 +1,128 @@
+{
+  "nodes": [
+    {
+      "id": "campus_gate",
+      "name": "音乐学院正门",
+      "hours": "07:00–22:30"
+    },
+    {
+      "id": "campus_registration",
+      "name": "新生报到大厅",
+      "hours": "08:30–17:00"
+    },
+    {
+      "id": "campus_teaching",
+      "name": "主教学楼",
+      "hours": "08:00–21:30"
+    },
+    {
+      "id": "campus_practice",
+      "name": "琴房楼",
+      "hours": "07:30–22:00"
+    },
+    {
+      "id": "campus_library",
+      "name": "学院图书馆",
+      "hours": "08:00–22:00"
+    },
+    {
+      "id": "campus_canteen",
+      "name": "学院食堂",
+      "hours": "06:45–20:30"
+    },
+    {
+      "id": "campus_dorm",
+      "name": "学生宿舍楼",
+      "hours": "resident_access"
+    },
+    {
+      "id": "campus_dorm_floor2",
+      "name": "宿舍二层走廊",
+      "hours": "resident_access"
+    },
+    {
+      "id": "campus_room207",
+      "name": "207宿舍",
+      "hours": "resident_access"
+    },
+    {
+      "id": "campus_student_center",
+      "name": "学生活动中心",
+      "hours": "09:00–21:30"
+    }
+  ],
+  "edges": [
+    {
+      "a": "campus_gate",
+      "b": "campus_registration",
+      "min": 5,
+      "max": 7,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_gate",
+      "b": "campus_teaching",
+      "min": 7,
+      "max": 9,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_gate",
+      "b": "campus_practice",
+      "min": 8,
+      "max": 10,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_teaching",
+      "b": "campus_library",
+      "min": 4,
+      "max": 6,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_gate",
+      "b": "campus_canteen",
+      "min": 6,
+      "max": 8,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_canteen",
+      "b": "campus_dorm",
+      "min": 5,
+      "max": 7,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_dorm",
+      "b": "campus_dorm_floor2",
+      "min": 2,
+      "max": 4,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_dorm_floor2",
+      "b": "campus_room207",
+      "min": 1,
+      "max": 3,
+      "fare": "none",
+      "bidirectional": true
+    },
+    {
+      "a": "campus_gate",
+      "b": "campus_student_center",
+      "min": 8,
+      "max": 10,
+      "fare": "none",
+      "bidirectional": true
+    }
+  ]
+}

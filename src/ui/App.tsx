@@ -294,7 +294,7 @@ export function App() {
           {page === "home" && <WorldStatusView status={world} error={worldError} timeFormat={preferences.preferences.timeFormat} />}
           {page === "tasks" && <TasksPage timeFormat={preferences.preferences.timeFormat} />}
           {page === "saves" && <GameSavesPage />}
-          {page === "character" && <CharacterPage world={world} />}
+          {page === "character" && <CharacterPage />}
           {page === "settings" && <SettingsPage
             settings={preferences.settings}
             loading={preferences.loading}

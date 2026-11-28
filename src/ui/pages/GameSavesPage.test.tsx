@@ -5,7 +5,7 @@ import { gameSaves, type SaveOverview } from "../../data/gameSaves";
 import { GameSavesPage } from "./GameSavesPage";
 
 vi.mock("../../data/gameSaves", () => ({
-  gameSaves: { list: vi.fn(), create: vi.fn(), load: vi.fn(), save: vi.fn(), delete: vi.fn() },
+  gameSaves: { perform: vi.fn(), list: vi.fn(), create: vi.fn(), load: vi.fn(), save: vi.fn(), delete: vi.fn() },
 }));
 
 it("creates a slot, shows its opening, and requires confirmation for destructive actions", async () => {
@@ -19,7 +19,9 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
   const created: SaveOverview = {
     slots: [slot],
     active: {
-      id: slot.id, characterName: "白川光", birthDate: "2007-07-22", age: 18, systemTime,
+      revision: 0, pending: null, events: [], offers: [
+        { id: "move:campus_registration", action: { kind: "move", target: "campus_registration" }, label: "前往报到大厅", minutes: 6, costMinor: 0, blocked: null },
+      ], id: slot.id, characterName: "白川光", birthDate: "2007-07-22", age: 18, systemTime,
       state: { worldTime: opening, timezone: slot.timezone, locationName: "学院正门",
         weather: "cloudy", dormId: "campus_room207", awakening: "not_awakened", walletMinor: 240000, currency: "SGY" },
       items: [], todos: ["新生报到", "宿舍入住"],
@@ -34,6 +36,10 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
   expect(await screen.findByText("学院正门")).toBeInTheDocument();
   expect(gameSaves.create).toHaveBeenCalledWith(expect.stringMatching(/^[a-f0-9-]{36}$/), "我的开局", undefined);
   expect(screen.getByText("白川光 · 18 岁（2007-07-22）")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /前往报到大厅/ }));
+  await screen.findByText("已完成：前往报到大厅");
+  expect(gameSaves.perform).toHaveBeenCalledWith(slot.id, expect.any(String), 0,
+    { kind: "move", target: "campus_registration" });
   await user.click(screen.getByRole("button", { name: "保存游戏" }));
   expect(await screen.findByText("已保存")).toBeInTheDocument();
   expect(gameSaves.save).toHaveBeenCalledWith(slot.id);

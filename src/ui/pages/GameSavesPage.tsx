@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { gameSaves, type CurrentGame, type SaveOverview, type SaveSlot } from "../../data/gameSaves";
+import { gameSaves, type ActionOffer, type CurrentGame, type SaveOverview, type SaveSlot } from "../../data/gameSaves";
 import { Button, ConfirmDialog, ErrorState, Input, Panel } from "../components";
 import { formatTimestamp } from "../formatters/dateTime";
 import "./GameSavesPage.css";
@@ -7,7 +7,12 @@ import "./GameSavesPage.css";
 const localTime = (value: string, timezone?: string) =>
   formatTimestamp(value, timezone, "24h", "compact");
 
-function CurrentSave({ game, slot }: { game: CurrentGame; slot: SaveSlot }) {
+function CurrentSave({ game, slot, busy, onAction }: {
+  game: CurrentGame;
+  slot: SaveSlot;
+  busy: boolean;
+  onAction(offer: ActionOffer): void;
+}) {
   const { state } = game;
   const facts = [
     ["角色", `${game.characterName} · ${game.age} 岁（${game.birthDate}）`],
@@ -21,16 +26,36 @@ function CurrentSave({ game, slot }: { game: CurrentGame; slot: SaveSlot }) {
     ["存档版本", `V${slot.version}`],
   ];
   return (
-    <Panel>
+    <Panel className="game-world-panel">
       <h2>{slot.name}</h2>
       <dl className="game-save-facts">
         {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
+      <h3>可选行动</h3>
+      {game.pending && <p>待决定：{game.pending.label} · {localTime(
+        new Date(game.pending.dueAtEpoch * 1000).toISOString(), state.timezone,
+      )}</p>}
+      <div className="game-save-actions" aria-label="可选行动">
+        {game.offers.map(offer => <div className="game-action-option" key={offer.id}>
+          <Button disabled={busy || Boolean(offer.blocked)} onClick={() => onAction(offer)}>
+            {offer.label} · {offer.minutes} 分钟
+            {offer.costMinor > 0 && ` · ${(offer.costMinor / 100).toFixed(2)} ${state.currency}`}
+          </Button>
+          {offer.blocked && <small>{offer.blocked}</small>}
+        </div>)}
+      </div>
       <h3>待办</h3>
+      {game.todos.length === 0 && <p>开局待办已完成。</p>}
       <ul>{game.todos.map(todo => <li key={todo}>{todo} · 未完成</li>)}</ul>
       <h3>随身物品</h3>
       <ul>{game.items.map(item => <li key={item.id}>{item.name} × {item.quantity}</li>)}</ul>
-      <p>游戏停在当前决策点，等待你的行动。</p>
+      <h3>最近事件</h3>
+      {game.events.length === 0 ? <p>还没有发生事件。</p> : <ul>
+        {game.events.map(event => <li key={event.id}>
+          {localTime(event.worldTime, state.timezone)} · {event.label}
+          {event.costMinor > 0 && ` · 支出 ${(event.costMinor / 100).toFixed(2)} ${state.currency}`}
+        </li>)}
+      </ul>}
     </Panel>
   );
 }
@@ -44,6 +69,7 @@ export function GameSavesPage() {
   const [confirm, setConfirm] = useState<{ kind: "restart" | "delete"; slot: SaveSlot }>();
   const request = useRef<{ id: string; name: string; source?: string } | null>(null);
   const locked = useRef(true);
+  const actionAttempt = useRef<{ signature: string; id: string } | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -93,13 +119,23 @@ export function GameSavesPage() {
     });
   }
 
+  function perform(game: CurrentGame, offer: ActionOffer) {
+    if (locked.current || offer.blocked) return;
+    const signature = JSON.stringify([game.id, game.revision, offer.action]);
+    const previous = actionAttempt.current;
+    const id = previous?.signature === signature ? previous.id : crypto.randomUUID();
+    actionAttempt.current = { signature, id };
+    void act(() => gameSaves.perform(game.id, id, game.revision, offer.action),
+      `已完成：${offer.label}`, () => { actionAttempt.current = null; });
+  }
+
   const current = data?.slots.find(slot => slot.id === data.active?.id);
   const continued = current ?? data?.slots.find(slot => slot.compatible);
   return (
     <div className="game-saves">
       {error && <ErrorState title="存档操作失败" description={error} />}
       {notice && <p role="status">{notice}</p>}
-      <Panel>
+      <Panel className="game-world-panel">
         <form className="game-save-actions" onSubmit={event => {
           event.preventDefault();
           if (name.trim()) start(name.trim());
@@ -118,8 +154,9 @@ export function GameSavesPage() {
           </>}
         </div>
       </Panel>
-      {data?.active && current && <CurrentSave game={data.active} slot={current} />}
-      <Panel>
+      {data?.active && current && <CurrentSave game={data.active} slot={current} busy={busy}
+        onAction={offer => { if (data.active) perform(data.active, offer); }} />}
+      <Panel className="game-world-panel">
         <h2>存档列表</h2>
         {busy && !data && <p role="status">正在读取存档…</p>}
         {data?.slots.length === 0 && <p>还没有新游戏存档。</p>}

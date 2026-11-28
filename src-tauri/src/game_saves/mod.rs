@@ -1,5 +1,8 @@
+mod actions;
 pub(crate) mod commands;
 
+#[cfg(test)]
+mod action_tests;
 #[cfg(test)]
 mod tests;
 
@@ -13,7 +16,8 @@ use sqlx::{
 };
 use std::path::Path;
 
-const VERSION: i64 = 1;
+const VERSION: i64 = 2;
+const OPENING_VERSION: i64 = 1;
 const OPENING: &str = include_str!("../../canon/opening-v1.json");
 const PROFILE: &str = include_str!("../../../src/data/hikariPublicProfile.json");
 
@@ -99,6 +103,10 @@ pub(crate) struct CurrentGame {
     state: GameState,
     items: Vec<Item>,
     todos: Vec<String>,
+    revision: i64,
+    offers: Vec<actions::Offer>,
+    pending: Option<actions::PendingEvent>,
+    events: Vec<actions::Event>,
 }
 
 #[derive(Serialize)]
@@ -173,12 +181,13 @@ impl GameSaves {
                 .fetch_all(&mut *tx)
                 .await?;
                 let rows: Vec<String> = sqlx::query_scalar(
-                    "SELECT details_json FROM game_plans WHERE save_id = ? AND kind = 'todo' ORDER BY rowid",
+                    "SELECT details_json FROM game_plans WHERE save_id = ? AND kind = 'todo' AND completed_at IS NULL ORDER BY rowid",
                 ).bind(&id).fetch_all(&mut *tx).await?;
                 let todos = rows
                     .iter()
                     .map(|row| serde_json::from_str(row))
                     .collect::<std::result::Result<_, _>>()?;
+                let (revision, offers, pending, events) = actions::view(&mut tx, &id).await?;
                 Some(CurrentGame {
                     id,
                     character_name: profile.identity.name,
@@ -188,6 +197,10 @@ impl GameSaves {
                     state,
                     items,
                     todos,
+                    revision,
+                    offers,
+                    pending,
+                    events,
                 })
             }
             _ => None,
@@ -218,7 +231,7 @@ impl GameSaves {
         let instant = DateTime::parse_from_rfc3339(&opening.world_time)?;
         let zone = opening.timezone.parse::<Tz>()?;
         if !profile.identity.player_controlled
-            || opening.version != VERSION
+            || opening.version != OPENING_VERSION
             || instant.with_timezone(&zone).naive_local() != instant.naive_local()
         {
             return Err("开局配置版本、玩家归属或时区无效".into());
@@ -252,7 +265,7 @@ impl GameSaves {
                      VALUES (?,?,?,?,?,?,?,?,?)")
             .bind(id).bind(name).bind(VERSION).bind(profile.version).bind(opening.opening_id)
             .bind(profile.identity.id).bind(&now).bind(&now).bind(restart).execute(&mut *tx).await?;
-        sqlx::query("INSERT INTO game_state VALUES (?,?,?,?,?,?,?,?,?,?)")
+        sqlx::query("INSERT INTO game_state (save_id,world_time,timezone,location_id,location_name,weather,dorm_id,awakening,wallet_minor,currency) VALUES (?,?,?,?,?,?,?,?,?,?)")
             .bind(id)
             .bind(opening.world_time)
             .bind(opening.timezone)
@@ -296,7 +309,7 @@ impl GameSaves {
                 .map(|(index, course)| (format!("course_{}", index + 1), "course", course)),
         );
         for (plan, kind, details) in plans {
-            sqlx::query("INSERT INTO game_plans VALUES (?,?,?,?)")
+            sqlx::query("INSERT INTO game_plans (save_id,id,kind,details_json) VALUES (?,?,?,?)")
                 .bind(id)
                 .bind(plan)
                 .bind(kind)

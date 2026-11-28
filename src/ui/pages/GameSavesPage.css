@@ -5,3 +5,5 @@
 .game-save-slot p { margin: .35rem 0; }
 .game-save-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
 .game-save-facts dd { margin: .25rem 0 0; }
+.game-world-panel { padding: 1rem; }
+.game-action-option { display: grid; align-self: start; gap: .25rem; }
