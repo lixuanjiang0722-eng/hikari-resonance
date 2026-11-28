@@ -1,0 +1,7 @@
+.game-saves { display: grid; gap: 1rem; max-width: 54rem; }
+.game-save-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-block: .55rem; }
+.game-save-actions input { flex: 1; min-width: 10rem; }
+.game-save-slot { padding: .9rem 0; border-bottom: 1px solid var(--color-border, #373044); margin-bottom: .85rem; }
+.game-save-slot p { margin: .35rem 0; }
+.game-save-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
+.game-save-facts dd { margin: .25rem 0 0; }

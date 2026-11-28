@@ -1,5 +1,5 @@
 export type Visibility = "PLAYER" | "DISCOVERED" | "SEALED" | "DEVELOPER_SECRET";
-export type PageId = "home" | "chat" | "tasks" | "calendar" | "practice" | "character" | "console" | "settings";
+export type PageId = "home" | "chat" | "tasks" | "calendar" | "practice" | "character" | "console" | "settings" | "saves";
 
 export interface WorldSnapshot { worldId:string; canonVersion:string; logicalTime:string; pendingEvents:number; }
 export interface CanonLoadStatus { loaded:boolean; message:string; entityCount:number; }

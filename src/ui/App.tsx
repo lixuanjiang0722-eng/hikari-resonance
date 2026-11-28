@@ -4,6 +4,7 @@ import { worldGateway } from "../data/gateway";
 import { ErrorState, PageHeader, Panel, StatusBadge, Toast } from "./components";
 import { TasksPage } from "./pages/TasksPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { GameSavesPage } from "./pages/GameSavesPage";
 import { CharacterPage } from "./pages/CharacterPage";
 import { useAppSettings } from "./useAppSettings";
 import type { TimeFormat } from "../domain/settings";
@@ -11,6 +12,7 @@ import { formatTimestamp, formatOffset } from "./formatters/dateTime";
 
 const nav: Array<{ id: PageId; label: string; mark: string }> = [
   { id: "home", label: "今日", mark: "✦" },
+  { id: "saves", label: "游戏存档", mark: "▣" },
   { id: "chat", label: "对话", mark: "◌" },
   { id: "tasks", label: "任务", mark: "✓" },
   { id: "calendar", label: "日历", mark: "□" },
@@ -21,6 +23,7 @@ const nav: Array<{ id: PageId; label: string; mark: string }> = [
 ];
 
 const copy: Record<PageId, { eyebrow: string; title: string; body: string }> = {
+  saves: { eyebrow: "HIKARI RESONANCE", title: "游戏存档", body: "开始新游戏或继续已保存的进度。" },
   home: {
     eyebrow: "WORLD STATUS",
     title: "世界正在继续",
@@ -290,6 +293,7 @@ export function App() {
           />}
           {page === "home" && <WorldStatusView status={world} error={worldError} timeFormat={preferences.preferences.timeFormat} />}
           {page === "tasks" && <TasksPage timeFormat={preferences.preferences.timeFormat} />}
+          {page === "saves" && <GameSavesPage />}
           {page === "character" && <CharacterPage world={world} />}
           {page === "settings" && <SettingsPage
             settings={preferences.settings}
