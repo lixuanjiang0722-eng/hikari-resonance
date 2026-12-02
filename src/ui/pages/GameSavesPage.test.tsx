@@ -20,7 +20,8 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
     slots: [slot],
     active: {
       revision: 0, pending: null, events: [], offers: [
-        { id: "move:campus_registration", action: { kind: "move", target: "campus_registration" }, label: "前往报到大厅", minutes: 6, costMinor: 0, blocked: null },
+        { id: "move:campus_registration", action: { kind: "move", target: "campus_registration" }, label: "前往报到大厅", seconds: 360, costMinor: 0, blocked: null },
+        { id: "wait:one-day", action: { kind: "wait_one_day" }, label: "等待", seconds: 86400, costMinor: 0, blocked: null },
       ], id: slot.id, characterName: "白川光", birthDate: "2007-07-22", age: 18, systemTime,
       state: { worldTime: opening, timezone: slot.timezone, locationName: "学院正门",
         weather: "cloudy", dormId: "campus_room207", awakening: "not_awakened", walletMinor: 240000, currency: "SGY" },
@@ -50,6 +51,10 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
   expect(screen.getByText(/家庭生活费到账 · 入账 1800.00 SGY/)).toBeInTheDocument();
   expect(gameSaves.perform).toHaveBeenCalledWith(slot.id, expect.any(String), 0,
     { kind: "move", target: "campus_registration" });
+  await user.click(screen.getByRole("button", { name: "等待 · 24 小时" }));
+  await screen.findByText("已完成：等待");
+  expect(gameSaves.perform).toHaveBeenLastCalledWith(slot.id, expect.any(String), 0,
+    { kind: "wait_one_day" });
   await user.click(screen.getByRole("button", { name: "保存游戏" }));
   expect(await screen.findByText("已保存")).toBeInTheDocument();
   expect(gameSaves.save).toHaveBeenCalledWith(slot.id);

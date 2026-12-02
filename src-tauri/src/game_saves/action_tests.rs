@@ -352,3 +352,65 @@ async fn recurring_allowance_is_atomic_once_per_game_month_and_isolated() {
         ]
     );
 }
+
+#[tokio::test]
+async fn long_wait_honors_player_decision_and_settles_allowance_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("saves.sqlite3");
+    let store = GameSaves::open(&path).await.unwrap();
+    store.create(SLOT, "等待档", None).await.unwrap();
+
+    let opening = store.overview().await.unwrap().active.unwrap();
+    let offered = serde_json::to_value(&opening.offers).unwrap();
+    assert_eq!(offered[1]["seconds"], 1800);
+    assert_eq!(offered[2]["seconds"], 7200);
+    assert_eq!(offered[3]["seconds"], 86400);
+    store
+        .perform(SLOT, "wait-two-hours", 0, Action::WaitTwoHours)
+        .await
+        .unwrap();
+    assert_eq!(
+        store
+            .overview()
+            .await
+            .unwrap()
+            .active
+            .unwrap()
+            .state
+            .world_time,
+        "2025-09-05T11:00:00+08:00"
+    );
+
+    sqlx::query("UPDATE game_state SET world_time = '2025-09-30T23:50:00+08:00' WHERE save_id = ?")
+        .bind(SLOT)
+        .execute(&store.0)
+        .await
+        .unwrap();
+    let due = chrono::DateTime::parse_from_rfc3339("2025-10-01T04:30:45+08:00")
+        .unwrap()
+        .timestamp();
+    sqlx::query("INSERT INTO game_pending_events (save_id,id,due_at_epoch,label) VALUES (?, 'fixture', ?, '待决定')")
+        .bind(SLOT).bind(due).execute(&store.0).await.unwrap();
+    let game = store.overview().await.unwrap().active.unwrap();
+    let offered = serde_json::to_value(&game.offers).unwrap();
+    assert_eq!(offered[3]["seconds"], 4 * 3600 + 40 * 60 + 45);
+
+    store
+        .perform(SLOT, "long-wait", 1, Action::WaitOneDay)
+        .await
+        .unwrap();
+    store
+        .perform(SLOT, "long-wait", 1, Action::WaitOneDay)
+        .await
+        .unwrap();
+    assert!(store
+        .perform(SLOT, "cannot-skip", 2, Action::WaitOneDay)
+        .await
+        .is_err());
+    let game = store.overview().await.unwrap().active.unwrap();
+    assert_eq!(game.state.world_time, "2025-10-01T04:30:45+08:00");
+    assert_eq!(game.state.wallet_minor, 420_000);
+    assert_eq!(game.revision, 2);
+    assert_eq!(game.events.len(), 3);
+    assert!(game.pending.is_some());
+}

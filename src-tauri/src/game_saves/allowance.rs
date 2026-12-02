@@ -1,5 +1,5 @@
 use super::Result;
-use chrono::{DateTime, Datelike, NaiveDate, TimeZone};
+use chrono::{DateTime, Datelike, Months, NaiveDate, TimeZone};
 use chrono_tz::Tz;
 use serde::Deserialize;
 use sqlx::SqliteConnection;
@@ -19,9 +19,13 @@ pub(super) async fn settle_crossed_month(
     start: DateTime<Tz>,
     end: DateTime<Tz>,
 ) -> Result<()> {
-    // All current actions are at most eight hours. They can cross at most one month boundary.
-    let date = end.date_naive();
-    if date.day() != 1 || start.date_naive() >= date {
+    // All current actions are at most 24 hours. They can cross at most one month boundary.
+    let date = start
+        .date_naive()
+        .with_day(1)
+        .and_then(|month| month.checked_add_months(Months::new(1)))
+        .ok_or("无法计算下个月的生活费日期")?;
+    if date > end.date_naive() {
         return Ok(());
     }
 

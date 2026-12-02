@@ -36,6 +36,8 @@ struct Edge {
 pub(crate) enum Action {
     Move(String),
     Wait,
+    WaitTwoHours,
+    WaitOneDay,
     Look,
     Register,
     CheckIn,
@@ -50,10 +52,8 @@ pub(crate) struct Offer {
     id: String,
     action: Action,
     label: String,
-    minutes: i64,
-    cost_minor: i64,
-    #[serde(skip)]
     seconds: i64,
+    cost_minor: i64,
     blocked: Option<String>,
 }
 
@@ -120,6 +120,17 @@ impl Evaluation {
 
     fn offers(&self) -> Vec<Offer> {
         let mut actions = vec![Action::Look, Action::Wait];
+        let mut previous = self.wait_seconds(30 * 60);
+        for (requested, action) in [
+            (2 * 3600, Action::WaitTwoHours),
+            (24 * 3600, Action::WaitOneDay),
+        ] {
+            let effective = self.wait_seconds(requested);
+            if effective > previous {
+                actions.push(action);
+                previous = effective;
+            }
+        }
         match self.state.location_id.as_str() {
             "campus_registration" => actions.push(Action::Register),
             "campus_dorm" => actions.push(Action::CheckIn),
@@ -141,12 +152,12 @@ impl Evaluation {
             .collect()
     }
 
-    fn wait_seconds(&self) -> i64 {
-        self.next.as_ref().map_or(1800, |event| {
+    fn wait_seconds(&self, requested: i64) -> i64 {
+        self.next.as_ref().map_or(requested, |event| {
             event
                 .due_at_epoch
                 .saturating_sub(self.now.timestamp())
-                .clamp(0, 1800)
+                .clamp(0, requested)
         })
     }
 
@@ -155,13 +166,9 @@ impl Evaluation {
         let mut blocked = None;
         let (id, label, minutes, cost_minor) = match &action {
             Action::Look => ("look".into(), "查看环境".into(), 0, 0),
-            Action::Wait => {
-                let minutes = (self.wait_seconds() + 59) / 60;
-                if minutes == 0 {
-                    blocked = Some("有待处理的玩家决定".into());
-                }
-                ("wait".into(), "等待".into(), minutes, 0)
-            }
+            Action::Wait => ("wait".into(), "等待".into(), 30, 0),
+            Action::WaitTwoHours => ("wait:two-hours".into(), "等待".into(), 120, 0),
+            Action::WaitOneDay => ("wait:one-day".into(), "等待".into(), 1440, 0),
             Action::Register => {
                 if place != "campus_registration" || self.state.registered {
                     blocked = Some("需在报到大厅办理，且每档只可报到一次".into());
@@ -231,8 +238,15 @@ impl Evaluation {
         if blocked.is_none() && cost_minor > self.state.wallet_minor {
             blocked = Some("余额不足".into());
         }
-        let seconds = if action == Action::Wait {
-            self.wait_seconds()
+        let seconds = if matches!(
+            action,
+            Action::Wait | Action::WaitTwoHours | Action::WaitOneDay
+        ) {
+            let duration = self.wait_seconds(minutes * 60);
+            if duration == 0 {
+                blocked = Some("有待处理的玩家决定".into());
+            }
+            duration
         } else {
             minutes * 60
         };
@@ -248,9 +262,8 @@ impl Evaluation {
             id,
             action,
             label,
-            minutes,
-            cost_minor,
             seconds,
+            cost_minor,
             blocked,
         }
     }
