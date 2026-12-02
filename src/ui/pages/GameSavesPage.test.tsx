@@ -36,8 +36,18 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
   expect(await screen.findByText("学院正门")).toBeInTheDocument();
   expect(gameSaves.create).toHaveBeenCalledWith(expect.stringMatching(/^[a-f0-9-]{36}$/), "我的开局", undefined);
   expect(screen.getByText("白川光 · 18 岁（2007-07-22）")).toBeInTheDocument();
+  const active = created.active!;
+  vi.mocked(gameSaves.list).mockResolvedValueOnce({
+    ...created,
+    active: {
+      ...active,
+      events: [{ id: "allowance:2025-10", label: "家庭生活费到账",
+        worldTime: "2025-10-01T00:00:00+08:00", costMinor: 0, creditMinor: 180000 }],
+    },
+  });
   await user.click(screen.getByRole("button", { name: /前往报到大厅/ }));
   await screen.findByText("已完成：前往报到大厅");
+  expect(screen.getByText(/家庭生活费到账 · 入账 1800.00 SGY/)).toBeInTheDocument();
   expect(gameSaves.perform).toHaveBeenCalledWith(slot.id, expect.any(String), 0,
     { kind: "move", target: "campus_registration" });
   await user.click(screen.getByRole("button", { name: "保存游戏" }));

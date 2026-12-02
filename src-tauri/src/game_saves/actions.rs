@@ -1,4 +1,4 @@
-use super::{GameSaves, Profile, Result, PROFILE, VERSION};
+use super::{allowance, GameSaves, Profile, Result, PROFILE, VERSION};
 use chrono::{DateTime, Duration, NaiveTime, Utc};
 use chrono_tz::Tz;
 use serde::{Deserialize, Serialize};
@@ -64,6 +64,7 @@ pub(crate) struct Event {
     label: String,
     world_time: String,
     cost_minor: i64,
+    credit_minor: i64,
 }
 
 #[derive(Serialize, FromRow)]
@@ -276,8 +277,8 @@ pub(super) async fn view(
 ) -> Result<(i64, Vec<Offer>, Option<PendingEvent>, Vec<Event>)> {
     let evaluation = Evaluation::read(db, id).await?;
     let events = sqlx::query_as(
-        "SELECT id, label, world_time, cost_minor FROM game_events
-         WHERE save_id = ? AND request_json IS NOT NULL ORDER BY rowid DESC LIMIT 40",
+        "SELECT id, label, world_time, cost_minor, credit_minor FROM game_events
+         WHERE save_id = ? AND label IS NOT NULL ORDER BY rowid DESC LIMIT 40",
     )
     .bind(id)
     .fetch_all(db)
@@ -351,6 +352,7 @@ impl GameSaves {
                      revision = revision + 1 WHERE save_id = ?")
             .bind(&timestamp).bind(quote.cost_minor).bind(destination.map(|d| d.0)).bind(destination.map(|d| d.1)).bind(id)
             .execute(&mut *tx).await?;
+        allowance::settle_crossed_month(&mut tx, id, game.now, end).await?;
         let todo = match action {
             Action::Register => Some("registration"),
             Action::CheckIn => Some("dorm_checkin"),
