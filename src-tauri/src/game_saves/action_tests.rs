@@ -180,7 +180,7 @@ async fn local_calendar_and_pending_decision_boundaries() {
     let game = store.overview().await.unwrap().active.unwrap();
     assert_eq!(game.state.world_time, "2026-08-01T00:20:45+08:00");
     assert!(game.pending.is_some());
-    assert_eq!(game.events.len(), 4);
+    assert_eq!(game.events.len(), 5);
 }
 
 #[tokio::test]
@@ -259,4 +259,96 @@ async fn existing_v1_migration_checksum_and_slot_state_are_preserved() {
         .perform(SLOT, "first-after-upgrade", 0, Action::Wait)
         .await
         .unwrap();
+}
+
+#[tokio::test]
+async fn recurring_allowance_is_atomic_once_per_game_month_and_isolated() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("saves.sqlite3");
+    let store = GameSaves::open(&path).await.unwrap();
+    store.create(SLOT, "生活费档", None).await.unwrap();
+    for (index, (time, balance)) in [
+        ("2025-08-31T23:50:00+08:00", 240_000),
+        ("2025-09-30T23:50:00+08:00", 420_000),
+        ("2025-10-31T23:50:00+08:00", 600_000),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        sqlx::query("UPDATE game_state SET world_time = ? WHERE save_id = ?")
+            .bind(time)
+            .bind(SLOT)
+            .execute(&store.0)
+            .await
+            .unwrap();
+        let request = format!("cross-{index}");
+        store
+            .perform(SLOT, &request, index as i64, Action::Wait)
+            .await
+            .unwrap();
+        store
+            .perform(SLOT, &request, index as i64, Action::Wait)
+            .await
+            .unwrap();
+        let game = store.overview().await.unwrap().active.unwrap();
+        assert_eq!(game.state.wallet_minor, balance);
+    }
+    sqlx::query("UPDATE game_state SET world_time = '2025-11-30T23:50:00+08:00' WHERE save_id = ?")
+        .bind(SLOT)
+        .execute(&store.0)
+        .await
+        .unwrap();
+    sqlx::query(
+        "CREATE TRIGGER reject_late_action BEFORE INSERT ON game_events WHEN NEW.id = 'fail'
+        BEGIN SELECT RAISE(ABORT, 'fixture failure'); END",
+    )
+    .execute(&store.0)
+    .await
+    .unwrap();
+    assert!(store.perform(SLOT, "fail", 3, Action::Wait).await.is_err());
+    let game = store.overview().await.unwrap().active.unwrap();
+    assert_eq!(game.state.wallet_minor, 600_000);
+    assert_eq!(game.state.world_time, "2025-11-30T23:50:00+08:00");
+    assert_eq!(game.events.len(), 5);
+    store.create(OTHER, "独立存档", None).await.unwrap();
+    assert_eq!(
+        store
+            .overview()
+            .await
+            .unwrap()
+            .active
+            .unwrap()
+            .state
+            .wallet_minor,
+        240_000
+    );
+    store.load(SLOT).await.unwrap();
+    store.0.close().await;
+
+    let reopened = GameSaves::open(&path).await.unwrap();
+    let game = reopened.overview().await.unwrap().active.unwrap();
+    assert_eq!(game.state.wallet_minor, 600_000);
+    let entries: Vec<(String, String, i64)> = sqlx::query_as(
+        "SELECT id, world_time, credit_minor FROM game_events WHERE save_id = ?
+         AND kind = 'monthly_allowance' ORDER BY id",
+    )
+    .bind(SLOT)
+    .fetch_all(&reopened.0)
+    .await
+    .unwrap();
+    assert_eq!(
+        entries,
+        [
+            (
+                "allowance:2025-10".into(),
+                "2025-10-01T00:00:00+08:00".into(),
+                180_000
+            ),
+            (
+                "allowance:2025-11".into(),
+                "2025-11-01T00:00:00+08:00".into(),
+                180_000
+            ),
+        ]
+    );
 }

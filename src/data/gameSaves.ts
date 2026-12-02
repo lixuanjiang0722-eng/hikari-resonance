@@ -27,7 +27,7 @@ export interface CurrentGame {
   revision: number;
   offers: ActionOffer[];
   pending: { id: string; label: string; dueAtEpoch: number } | null;
-  events: { id: string; label: string; worldTime: string; costMinor: number }[];
+  events: { id: string; label: string; worldTime: string; costMinor: number; creditMinor: number }[];
   id: string;
   characterName: string;
   birthDate: string;

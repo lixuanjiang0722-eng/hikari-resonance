@@ -52,6 +52,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
       {game.events.length === 0 ? <p>还没有发生事件。</p> : <ul>
         {game.events.map(event => <li key={event.id}>
           {localTime(event.worldTime, state.timezone)} · {event.label}
+          {event.creditMinor > 0 && ` · 入账 ${(event.creditMinor / 100).toFixed(2)} ${state.currency}`}
           {event.costMinor > 0 && ` · 支出 ${(event.costMinor / 100).toFixed(2)} ${state.currency}`}
         </li>)}
       </ul>}
