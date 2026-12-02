@@ -7,6 +7,17 @@ import "./GameSavesPage.css";
 const localTime = (value: string, timezone?: string) =>
   formatTimestamp(value, timezone, "24h", "compact");
 
+function formatDuration(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  const remainder = seconds % 60;
+  return [
+    hours > 0 ? `${hours} 小时` : "",
+    minutes > 0 ? `${minutes} 分钟` : "",
+    remainder > 0 ? `${remainder} 秒` : "",
+  ].filter(Boolean).join(" ");
+}
+
 function CurrentSave({ game, slot, busy, onAction }: {
   game: CurrentGame;
   slot: SaveSlot;
@@ -34,7 +45,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
       <div className="game-save-actions" aria-label="可选行动">
         {game.offers.map(offer => <div className="game-action-option" key={offer.id}>
           <Button disabled={busy || Boolean(offer.blocked)} onClick={() => onAction(offer)}>
-            {offer.label} · {offer.minutes} 分钟
+            {offer.label}{offer.seconds > 0 && ` · ${formatDuration(offer.seconds)}`}
             {offer.costMinor > 0 && ` · ${(offer.costMinor / 100).toFixed(2)} ${state.currency}`}
           </Button>
           {offer.blocked && <small>{offer.blocked}</small>}

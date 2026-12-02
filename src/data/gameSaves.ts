@@ -12,13 +12,13 @@ export interface SaveSlot {
 }
 
 export type WorldAction = { kind: "move"; target: string }
-  | { kind: "wait" | "look" | "register" | "check_in" | "rest" | "meal" | "practice" };
+  | { kind: "wait" | "wait_two_hours" | "wait_one_day" | "look" | "register" | "check_in" | "rest" | "meal" | "practice" };
 
 export interface ActionOffer {
   id: string;
   action: WorldAction;
   label: string;
-  minutes: number;
+  seconds: number;
   costMinor: number;
   blocked: string | null;
 }
