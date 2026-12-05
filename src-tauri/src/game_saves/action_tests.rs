@@ -550,3 +550,70 @@ async fn academic_plan_uses_saved_courses_and_local_teaching_dates_without_write
     assert_eq!(plan["courses"].as_array().unwrap().len(), 9);
     assert!(game.events.is_empty());
 }
+
+#[tokio::test]
+async fn first_dorm_meeting_requires_access_and_saves_the_players_choice_once() {
+    use super::actions::KannaChoice;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("dorm.sqlite3");
+    let store = GameSaves::open(&path).await.unwrap();
+    store.create(SLOT, "宿舍档", None).await.unwrap();
+    let greeting = Action::MeetKanna(KannaChoice::AskAboutCharm);
+    assert!(store
+        .perform(SLOT, "wrong-location", 0, greeting.clone())
+        .await
+        .is_err());
+    for (index, action) in [
+        walk("campus_registration"),
+        Action::Register,
+        walk("campus_gate"),
+        walk("campus_canteen"),
+        walk("campus_dorm"),
+        Action::CheckIn,
+        walk("campus_dorm_floor2"),
+        walk("campus_room207"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        store
+            .perform(SLOT, &format!("dorm-step-{index}"), index as i64, action)
+            .await
+            .unwrap();
+    }
+
+    let before = store.overview().await.unwrap().active.unwrap();
+    assert!(before.kanna_meeting.is_none());
+    assert_eq!(before.state.world_time, "2025-09-05T09:55:00+08:00");
+    store
+        .perform(SLOT, "first-meeting", 8, greeting.clone())
+        .await
+        .unwrap();
+    store
+        .perform(SLOT, "first-meeting", 8, greeting.clone())
+        .await
+        .unwrap();
+    assert!(store
+        .perform(SLOT, "second-meeting", 9, greeting)
+        .await
+        .is_err());
+
+    store.create(OTHER, "另一档", None).await.unwrap();
+    assert!(store
+        .overview()
+        .await
+        .unwrap()
+        .active
+        .unwrap()
+        .kanna_meeting
+        .is_none());
+    store.load(SLOT).await.unwrap();
+    store.0.close().await;
+
+    let reopened = GameSaves::open(&path).await.unwrap();
+    let saved = reopened.overview().await.unwrap().active.unwrap();
+    let meeting = serde_json::to_value(saved.kanna_meeting).unwrap();
+    assert_eq!(meeting["choice"], "ask_about_charm");
+    assert_eq!(meeting["worldTime"], "2025-09-05T09:56:00+08:00");
+    assert_eq!(saved.events.len(), 9);
+}

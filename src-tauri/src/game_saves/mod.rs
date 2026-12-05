@@ -114,6 +114,7 @@ pub(crate) struct CurrentGame {
     routes: Vec<actions::CampusRoute>,
     pending: Option<actions::PendingEvent>,
     events: Vec<actions::Event>,
+    kanna_meeting: Option<actions::KannaMeeting>,
 }
 
 #[derive(Serialize)]
@@ -213,6 +214,7 @@ impl GameSaves {
                     routes: action_view.routes,
                     pending: action_view.pending,
                     events: action_view.events,
+                    kanna_meeting: action_view.kanna_meeting,
                 })
             }
             _ => None,

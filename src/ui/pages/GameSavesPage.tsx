@@ -3,6 +3,7 @@ import { gameSaves, type ActionOffer, type CurrentGame, type SaveOverview, type 
 import { Button, ConfirmDialog, ErrorState, Input, Panel, Select } from "../components";
 import { formatTimestamp } from "../formatters/dateTime";
 import { formatDuration } from "../formatters/duration";
+import { DormAdventure, isDormLocation } from "./DormAdventure";
 import { GameAcademicPlan } from "./GameAcademicPlan";
 import "./GameSavesPage.css";
 
@@ -49,6 +50,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
   onAction(offer: ActionOffer): void;
 }) {
   const { state } = game;
+  const dormLocation = isDormLocation(state.locationId) ? state.locationId : null;
   const facts = [
     ["角色", `${game.characterName} · ${game.age} 岁（${game.birthDate}）`],
     ["现实时间（读取时）", localTime(game.systemTime)],
@@ -62,12 +64,15 @@ function CurrentSave({ game, slot, busy, onAction }: {
     <Panel className="game-world-panel">
       <h2>{slot.name}</h2>
       <p><strong>{state.locationName}</strong> · {localTime(state.worldTime, state.timezone)} · {state.timezone}</p>
+      {dormLocation && <DormAdventure key={`${game.id}:${dormLocation}`} location={dormLocation}
+        game={game} busy={busy} onAction={onAction} />}
       <h3>可选行动</h3>
       {game.pending && <p>待决定：{game.pending.label} · {localTime(
         new Date(game.pending.dueAtEpoch * 1000).toISOString(), state.timezone,
       )}</p>}
       <div className="game-save-actions" aria-label="可选行动">
-        {game.offers.map(offer => <div className="game-action-option" key={offer.id}>
+        {game.offers.filter(offer => offer.action.kind !== "meet_kanna"
+          && (!dormLocation || offer.action.kind !== "move")).map(offer => <div className="game-action-option" key={offer.id}>
           <Button disabled={busy || Boolean(offer.blocked)} onClick={() => onAction(offer)}>
             {offer.label}{offer.seconds > 0 && ` · ${formatDuration(offer.seconds)}`}
             {offer.costMinor > 0 && ` · ${(offer.costMinor / 100).toFixed(2)} ${state.currency}`}
@@ -75,7 +80,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
           {offer.blocked && <small>{offer.blocked}</small>}
         </div>)}
       </div>
-      <CampusRouteGuide key={game.id} game={game} busy={busy} onAction={onAction} />
+      {!dormLocation && <CampusRouteGuide key={game.id} game={game} busy={busy} onAction={onAction} />}
       <dl className="game-save-facts">
         {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
