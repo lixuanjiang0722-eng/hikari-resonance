@@ -20,6 +20,13 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
     slots: [slot],
     active: {
       revision: 0, pending: null, events: [],
+      academicPlan: {
+        termStart: "2025-09-08", termEnd: "2025-12-26", today: "2025-09-05",
+        courses: [{ id: "course_1", day: 1, start: "09:00", end: "10:30",
+          title: "基础乐理与和声", locationName: "乐理与和声教室" }],
+        next: { date: "2025-09-08", courseId: "course_1" },
+        unreadableCount: 0,
+      },
       routes: [{
         destinationId: "campus_library", destinationName: "学院图书馆", seconds: 780,
         stops: ["主教学楼", "学院图书馆"], firstOfferId: "move:campus_teaching",
@@ -43,6 +50,11 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
   expect(await screen.findByText("学院正门")).toBeInTheDocument();
   expect(gameSaves.create).toHaveBeenCalledWith(expect.stringMatching(/^[a-f0-9-]{36}$/), "我的开局", undefined);
   expect(screen.getByText("白川光 · 18 岁（2007-07-22）")).toBeInTheDocument();
+  const study = within(screen.getByRole("region", { name: "学业计划" }));
+  expect(study.getByText("下一节拟定课程").parentElement).toHaveTextContent(
+    "2025-09-08 09:00–10:30 · 基础乐理与和声 · 乐理与和声教室",
+  );
+  expect(vi.mocked(gameSaves.perform)).not.toHaveBeenCalled();
   const active = created.active!;
   vi.mocked(gameSaves.list).mockResolvedValueOnce({
     ...created,

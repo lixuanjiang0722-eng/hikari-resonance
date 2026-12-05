@@ -496,3 +496,57 @@ async fn campus_routes_respect_access_time_and_player_decisions() {
         .iter()
         .any(|route| route.destination_id == "campus_practice"));
 }
+
+#[tokio::test]
+async fn academic_plan_uses_saved_courses_and_local_teaching_dates_without_writes() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = GameSaves::open(&dir.path().join("academic.sqlite3"))
+        .await
+        .unwrap();
+    store.create(SLOT, "拟定课表", None).await.unwrap();
+
+    let opening = store.overview().await.unwrap().active.unwrap();
+    let plan = serde_json::to_value(opening.academic_plan).unwrap();
+    assert_eq!(plan["today"], "2025-09-05");
+    assert_eq!(plan["courses"].as_array().unwrap().len(), 10);
+    assert_eq!(plan["next"]["date"], "2025-09-08");
+    assert_eq!(plan["next"]["courseId"], "course_1");
+    assert_eq!(plan["courses"][0]["locationName"], "乐理与和声教室");
+
+    for (time, date, course) in [
+        ("2025-09-08T01:00:00Z", "2025-09-08", "course_1"),
+        ("2025-09-08T01:01:00Z", "2025-09-08", "course_2"),
+        ("2025-09-12T08:00:00Z", "2025-09-15", "course_1"),
+        ("2025-12-26T06:00:00Z", "2025-12-26", "course_10"),
+    ] {
+        sqlx::query("UPDATE game_state SET world_time = ? WHERE save_id = ?")
+            .bind(time)
+            .bind(SLOT)
+            .execute(&store.0)
+            .await
+            .unwrap();
+        let game = store.overview().await.unwrap().active.unwrap();
+        let plan = serde_json::to_value(game.academic_plan).unwrap();
+        assert_eq!(plan["next"]["date"], date);
+        assert_eq!(plan["next"]["courseId"], course);
+        assert!(game.events.is_empty());
+        assert_eq!(game.revision, 0);
+    }
+
+    sqlx::query("UPDATE game_plans SET details_json = '{}' WHERE save_id = ? AND id = 'course_1'")
+        .bind(SLOT)
+        .execute(&store.0)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE game_state SET world_time = '2025-12-27T09:00:00+08:00' WHERE save_id = ?")
+        .bind(SLOT)
+        .execute(&store.0)
+        .await
+        .unwrap();
+    let game = store.overview().await.unwrap().active.unwrap();
+    let plan = serde_json::to_value(game.academic_plan).unwrap();
+    assert!(plan["next"].is_null());
+    assert_eq!(plan["unreadableCount"], 1);
+    assert_eq!(plan["courses"].as_array().unwrap().len(), 9);
+    assert!(game.events.is_empty());
+}
