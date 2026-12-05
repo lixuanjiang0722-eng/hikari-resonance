@@ -37,6 +37,7 @@ describe("app navigation with Reality Tasks", () => {
         return storedSettings;
       }
       if (command === "list_reality_tasks") return [];
+      if (command === "get_game_practice_log") return null;
       if (command === "get_world_status") return {
         systemTimestamp: "2026-09-06T01:00:00.000Z", worldTimestamp: "2026-09-06T01:00:00.000Z",
         timezone: "Asia/Shanghai", utcOffsetMinutes: 480, worldId: "world-local",

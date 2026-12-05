@@ -1,4 +1,4 @@
-use super::{GameSaves, SaveOverview};
+use super::{practice::PracticeLog, GameSaves, SaveOverview};
 use tauri::State;
 
 #[tauri::command]
@@ -54,6 +54,16 @@ pub(crate) async fn perform_game_action(
 ) -> Result<(), String> {
     store
         .perform(&id, &request, revision, action)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub(crate) async fn get_game_practice_log(
+    store: State<'_, GameSaves>,
+) -> Result<Option<PracticeLog>, String> {
+    store
+        .practice_log()
         .await
         .map_err(|error| error.to_string())
 }

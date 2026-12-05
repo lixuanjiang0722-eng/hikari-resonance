@@ -1,5 +1,6 @@
 mod actions;
 mod allowance;
+mod practice;
 pub(crate) mod commands;
 
 #[cfg(test)]

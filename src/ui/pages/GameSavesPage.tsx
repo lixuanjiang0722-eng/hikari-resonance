@@ -2,21 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { gameSaves, type ActionOffer, type CurrentGame, type SaveOverview, type SaveSlot } from "../../data/gameSaves";
 import { Button, ConfirmDialog, ErrorState, Input, Panel } from "../components";
 import { formatTimestamp } from "../formatters/dateTime";
+import { formatDuration } from "../formatters/duration";
 import "./GameSavesPage.css";
 
 const localTime = (value: string, timezone?: string) =>
   formatTimestamp(value, timezone, "24h", "compact");
-
-function formatDuration(seconds: number): string {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor(seconds / 60) % 60;
-  const remainder = seconds % 60;
-  return [
-    hours > 0 ? `${hours} 小时` : "",
-    minutes > 0 ? `${minutes} 分钟` : "",
-    remainder > 0 ? `${remainder} 秒` : "",
-  ].filter(Boolean).join(" ");
-}
 
 function CurrentSave({ game, slot, busy, onAction }: {
   game: CurrentGame;

@@ -30,6 +30,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             game_saves::commands::list_game_saves,
+            game_saves::commands::get_game_practice_log,
             game_saves::commands::perform_game_action,
             game_saves::commands::create_game_save,
             game_saves::commands::load_game_save,
