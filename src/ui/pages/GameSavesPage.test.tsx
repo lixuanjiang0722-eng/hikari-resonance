@@ -116,3 +116,43 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
   await screen.findByText("已删除存档");
   expect(gameSaves.delete).toHaveBeenCalledWith(slot.id);
 });
+
+it("keeps other world actions off the screen during the 207 conversation", async () => {
+  const opening = "2025-09-05T09:55:00+08:00";
+  const loaded: SaveOverview = {
+    slots: [{ id: "room-slot", name: "207", version: 1, compatible: true,
+      createdAt: opening, savedAt: opening, worldTime: opening, timezone: "Asia/Shanghai" }],
+    active: {
+      id: "room-slot", revision: 8, kannaMeeting: null, pending: null,
+      characterName: "白川光", birthDate: "2007-07-22", age: 18, systemTime: opening,
+      academicPlan: null, routes: [], events: [], items: [], todos: [], openingGoal: null,
+      openingProgress: { registered: true, housed: true },
+      state: {
+        locationId: "campus_room207", locationName: "207 宿舍", worldTime: opening,
+        timezone: "Asia/Shanghai", dormId: "campus_room207", weather: "cloudy",
+        awakening: "not_awakened", walletMinor: 240000, currency: "SGY",
+      },
+      offers: [
+        { id: "wait", action: { kind: "wait" }, label: "等待", seconds: 1800, costMinor: 0, blocked: null },
+        { id: "meet_kanna", action: { kind: "meet_kanna", target: "introduce" }, label: "自我介绍",
+          seconds: 60, costMinor: 0, blocked: null },
+      ],
+    },
+  };
+  vi.mocked(gameSaves.list).mockResolvedValue(loaded);
+  const user = userEvent.setup();
+  render(<GameSavesPage />);
+  const menu = await screen.findByText("行动菜单与路线");
+  await user.click(menu);
+  expect(screen.getByRole("button", { name: "等待 · 30 分钟" })).toBeVisible();
+
+  await user.click(screen.getByLabelText(/^207 宿舍地图/));
+  await user.keyboard("{ArrowUp}{ArrowRight>4/}f");
+  expect(screen.getByRole("region", { name: "栞奈的对话" })).toHaveFocus();
+  expect(screen.queryByText("行动菜单与路线")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "等待 · 30 分钟" })).not.toBeInTheDocument();
+
+  await user.keyboard("{Escape}");
+  expect(screen.getByText("行动菜单与路线")).toBeVisible();
+  expect(screen.getByLabelText(/^207 宿舍地图/)).toHaveFocus();
+});

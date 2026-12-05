@@ -57,6 +57,8 @@ function CurrentSave({ game, slot, busy, onAction }: {
   const scene = campusScenes[state.locationId];
   const [guideEnabled, setGuideEnabled] = useState(true);
   const [desk, setDesk] = useState<CampusDeskKind>();
+  const [dialogueLocation, setDialogueLocation] = useState<string>();
+  const dormDialogueOpen = dialogueLocation !== undefined && dialogueLocation === dormLocation;
   const lastLocation = useRef<string | undefined>(undefined);
   const from = lastLocation.current;
   useEffect(() => {
@@ -79,11 +81,12 @@ function CurrentSave({ game, slot, busy, onAction }: {
         new Date(game.pending.dueAtEpoch * 1000).toISOString(), state.timezone,
       )}</p>}
       {dormLocation && <DormAdventure key={`${game.id}:${dormLocation}`} location={dormLocation}
-        game={game} busy={busy} onAction={onAction} />}
+        game={game} busy={busy} onAction={onAction}
+        onConversationChange={open => setDialogueLocation(open ? dormLocation : undefined)} />}
       {scene && <CampusAdventure key={state.locationId} game={game} scene={scene}
         from={from} busy={busy} onAction={onAction} guideEnabled={guideEnabled} onGuideChange={setGuideEnabled}
         desk={desk} onDeskChange={setDesk} />}
-      {!desk && <details className="game-play-menu" open={!scene && !dormLocation ? true : undefined}>
+      {!desk && !dormDialogueOpen && <details className="game-play-menu" open={!scene && !dormLocation ? true : undefined}>
         <summary>行动菜单与路线</summary>
         <div className="game-save-actions" aria-label="可选行动">
           {game.offers.filter(offer => offer.action.kind !== "meet_kanna"

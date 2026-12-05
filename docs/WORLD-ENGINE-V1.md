@@ -89,3 +89,16 @@ Create an original transparent RGBA PNG game props atlas for Hikari Resonance, a
 Create one SQUARE color illustration atlas arranged as EXACT TWO stacked panoramic panels, upper half precisely rows 0%–50%, lower half 50%–100%. No frames, no borders, no gutters, no characters, no text, no legible lettering. Original 2D JRPG / visual novel environment art for Hikari Resonance, muted dusk-lavender shadows, slate teal highlights, aged warm ivory, subtle crisp pixel-painted texture like detailed original indie pixel scene art, soft September morning window light. TOP HALF: facing the welcoming freshman registration counter of a collegiate conservatory, aged brass rail, high arched windows and light cream wall, two open ledger books and blank card stand on counter, glimpses of a columned hall. BOTTOM HALF: facing a smaller intimate second location, student residence service counter, wood and plum tones, tidy grid of wood key cubbies in the background, small softly glowing lamp, papers and simple leafy pot. Both eye-level viewpoints with the counter occupying lower third of each panel, beautiful depth, material texture, atmospheric shadows, clearly distinct settings. Each half stands alone as a full-bleed wide game backdrop. Keep every detail strictly within its own half, no objects crossing the exact center dividing line.
 
 </details>
+
+### 207 初遇场景画面
+
+玩家走进 207 后仍先自由探索。靠近栞奈按 F 才从步行地图切换到寝室背景和对话选项。选择回应前可以离开画面，返回时保留角色在地图上的位置。选项提交和回看沿用已有的初遇事件，未新增存档字段。
+
+寝室背景使用内置 ImageGen 生成，运行版为缩放后的 960×540 场景图。
+
+<details>
+<summary>207 背景生成提示词</summary>
+
+Create an original full-bleed wide 16:9 background for the Room 207 first meeting in Hikari Resonance, a 2D JRPG and visual novel about starting at a music conservatory. One coherent game background rather than a collage. Eye-level view from just inside a modest two-person student dorm, facing a large window with pale soft September overcast afternoon light. Simple beds and desks, wooden wardrobes, clean warm wood, gently worn cream walls, subdued lavender fabric and a small plum-colored luggage case safely set beside the window. An open walking aisle leads towards the window. Faint campus trees outside, without any readable details. Same original carefully pixel-painted illustrated style as a warm indie JRPG, rich shadow and visual depth, lavender, walnut, warm ivory, sage accents. Soft light, quiet welcoming everyday atmosphere. The scene is meant to sit above a separate readable dialogue panel. Include no people, no portraits, no text, no writing, no character-specific personal details, no magical objects, no watermark, no frame or interface elements.
+
+</details>

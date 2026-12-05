@@ -88,6 +88,56 @@
 .dorm-dialogue h4 { margin: 0; color: #e7c6f7; }
 .dorm-controls button { min-width: 2.7rem; }
 
+.dorm-encounter {
+  margin-block: 1rem 1.5rem;
+  overflow: hidden;
+  border: 1px solid #826b83;
+  border-radius: .75rem;
+  background: #211a2b;
+  outline-offset: 3px;
+}
+.dorm-encounter:focus-visible { outline: 2px solid #d6afe2; }
+.dorm-encounter-backdrop {
+  aspect-ratio: 16 / 9;
+  max-height: 21rem;
+  background: linear-gradient(0deg, #211a2b 0%, #211a2b14 31%, transparent 68%),
+    #503d4c url("../../assets/sprites/dorm-room207-vn-v1.jpg") center / cover no-repeat;
+}
+.dorm-encounter-dialogue {
+  position: relative;
+  display: grid;
+  gap: .75rem;
+  margin-top: -1.75rem;
+  padding: 0 clamp(.85rem, 3vw, 1.35rem) 1rem;
+}
+.dorm-encounter-dialogue p { margin: 0; }
+.dorm-encounter-description { color: #e2d4e4; }
+.dorm-encounter-line {
+  display: grid;
+  gap: .28rem;
+  padding: .65rem .85rem;
+  border: 1px solid #74607e;
+  border-radius: .45rem;
+  background: #30243c;
+  color: #fff6f1;
+}
+.dorm-encounter-line strong { color: #ffdbb0; }
+.dorm-encounter-line--player {
+  border-color: #675773;
+  background: #261e33;
+}
+.dorm-encounter-line--player strong { color: #e8c5f6; }
+.dorm-encounter-choices { display: grid; gap: .45rem; }
+.dorm-encounter-choices button { width: 100%; text-align: left; }
+.dorm-encounter-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+.dorm-encounter-status { color: #d7c6e0; }
+
 .dorm-tile--interactive { outline: 2px solid #f4c989; outline-offset: -2px; }
 .dorm-adventure kbd {
   padding: .08rem .4rem;
