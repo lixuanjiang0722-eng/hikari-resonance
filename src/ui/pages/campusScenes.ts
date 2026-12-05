@@ -6,10 +6,19 @@ export type CampusObject =
   | { label: string; caption: string; destination: string }
   | { label: string; caption: string; description: string; action?: LocationAction };
 
+export interface CampusScenery {
+  art: "fountain" | "planter" | "entrance" | "gate";
+  x: number;
+  y: number;
+  columns: number;
+  rows: number;
+}
+
 export interface CampusScene {
   palette: "garden" | "hall" | "study" | "dining" | "residence";
   rows: string[];
   objects: Record<string, CampusObject>;
+  scenery?: CampusScenery[];
 }
 
 const gate = { label: "回到学院正门", caption: "回正门", destination: "campus_gate" };
@@ -24,7 +33,7 @@ export const campusScenes: Partial<Record<string, CampusScene>> = {
       "#.R...T...P...#",
       "#.gg.....gg...#",
       "#.gg..FFFgg...#",
-      "#.....FFF.....#",
+      "#.....FIF.....#",
       "#.S.........C.#",
       "#....gg.gg....#",
       "#......@......#",
@@ -36,7 +45,21 @@ export const campusScenes: Partial<Record<string, CampusScene>> = {
       P: { label: "前往琴房楼", caption: "琴房楼", destination: "campus_practice" },
       S: { label: "前往学生活动中心", caption: "活动中心", destination: "campus_student_center" },
       C: canteen,
+      I: { label: "看看喷泉", caption: "喷泉", description: "水从石盆中央落回池中。沿喷泉两侧都能绕到广场北面。" },
     },
+    scenery: [
+      { art: "planter", x: 2, y: 2, columns: 2, rows: 2 },
+      { art: "planter", x: 9, y: 2, columns: 2, rows: 2 },
+      { art: "planter", x: 5, y: 6, columns: 2, rows: 1 },
+      { art: "planter", x: 8, y: 6, columns: 2, rows: 1 },
+      { art: "fountain", x: 6, y: 3, columns: 3, rows: 2 },
+      { art: "entrance", x: 1.33, y: 0, columns: 2.34, rows: 2 },
+      { art: "entrance", x: 5.33, y: 0, columns: 2.34, rows: 2 },
+      { art: "entrance", x: 9.33, y: 0, columns: 2.34, rows: 2 },
+      { art: "entrance", x: 1.45, y: 4.1, columns: 2.1, rows: 1.9 },
+      { art: "entrance", x: 11.45, y: 4.1, columns: 2.1, rows: 1.9 },
+      { art: "gate", x: 5.75, y: 7.65, columns: 3.5, rows: 1.35 },
+    ],
   },
   campus_registration: {
     palette: "hall",

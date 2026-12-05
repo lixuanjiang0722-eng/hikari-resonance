@@ -111,3 +111,21 @@ it("reads classroom wayfinding and returns focus to the map", async () => {
   await user.keyboard("{Escape}");
   expect(screen.getByLabelText(/^校园步行地图/)).toHaveFocus();
 });
+
+it("lets the player examine the illustrated fountain without a save action", async () => {
+  const user = userEvent.setup();
+  const onAction = vi.fn();
+  render(<CampusAdventure {...guide} scene={campusScenes.campus_gate!} game={game}
+    busy={false} onAction={onAction} />);
+  const board = screen.getByLabelText(/^校园步行地图/);
+  expect(board.querySelector(".campus-scenery--fountain")).toHaveAttribute("aria-hidden", "true");
+  await user.keyboard("{ArrowUp>3/}");
+  expect(board).toHaveAttribute("data-position", "7,5");
+  expect(screen.getByRole("status")).toHaveTextContent("F · 看看喷泉");
+  await user.keyboard("f");
+  expect(screen.getByRole("region", { name: "看看喷泉" })).toHaveFocus();
+  expect(screen.getByText("水从石盆中央落回池中。沿喷泉两侧都能绕到广场北面。")).toBeVisible();
+  expect(onAction).not.toHaveBeenCalled();
+  await user.keyboard("{Escape}");
+  expect(board).toHaveFocus();
+});

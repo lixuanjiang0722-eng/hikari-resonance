@@ -77,7 +77,58 @@
   background: linear-gradient(110deg, #bba082, #866864 65%, #675063);
   box-shadow: inset 0 3px #d4ae88, inset 0 -4px #69474f;
 }
-.campus-tile--nearby { z-index: 1; outline: 2px solid #ffe2a1; outline-offset: -2px; }
+.campus-tile--nearby::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  outline: 2px solid #ffe2a1;
+  outline-offset: -2px;
+  pointer-events: none;
+}
+.campus-board--illustrated {
+  border-color: #9c826c;
+}
+.campus-board--illustrated .campus-tile--path,
+.campus-board--illustrated .campus-tile--door,
+.campus-board--illustrated .campus-tile--station {
+  background: linear-gradient(160deg, #f8e9c424 5%, transparent 64%, #50405229),
+    repeating-linear-gradient(90deg, #c0ad91 0 49%, #a89883 49% 51%, #c0ad91 51%);
+  box-shadow: inset 0 -1px #958273b8;
+}
+.campus-board--illustrated .campus-tile--wall {
+  background: linear-gradient(#7e7e65 0 16%, #5b654e 16% 26%, #3c5647 26% 74%, #2f4037 74%);
+}
+.campus-board--illustrated .campus-tile--green {
+  background: linear-gradient(125deg, #65775a, #43604e);
+  box-shadow: inset 0 0 0 1px #4e6755;
+}
+.campus-board--illustrated .campus-tile--fountain {
+  background: #a2937f;
+  box-shadow: none;
+}
+.campus-scenery {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background: url("../../assets/sprites/campus-plaza-atlas-v1.png") no-repeat 0 0 / 200% 200%;
+  filter: drop-shadow(0 3px 1px #392d3266);
+}
+.campus-scenery--planter { background-position: 100% 0; }
+.campus-scenery--entrance { background-position: 0 100%; }
+.campus-scenery--gate { background-position: 100% 100%; }
+.campus-board--illustrated .campus-marker {
+  top: auto;
+  bottom: -3%;
+  transform: translateX(-50%);
+  background: #302530ee;
+  box-shadow: 0 1px 2px #312638a8;
+  padding: .05em .35em;
+}
+.campus-board--illustrated .campus-tile--waypoint .campus-marker {
+  box-shadow: 0 0 0 1px #ffda8a, 0 2px 3px #312638a8;
+}
+
 .campus-marker {
   position: absolute;
   left: 50%;
@@ -122,6 +173,7 @@
 .campus-tile--waypoint .campus-marker { background: #5b3b38; color: #ffe1a3; box-shadow: 0 0 0 1px #ffdb8d; }
 .campus-route-step {
   position: absolute;
+  z-index: 2;
   inset: 42% auto auto 50%;
   width: clamp(4px, .7vw, 8px);
   aspect-ratio: 1;

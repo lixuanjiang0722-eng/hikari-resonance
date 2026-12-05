@@ -97,6 +97,8 @@ export function CampusAdventure({ game, scene, from, busy, onAction, guideEnable
   onAction(offer: ActionOffer): void;
 }) {
   const [position, setPosition] = useState(() => spawn(scene, from));
+  const columns = scene.rows[0].length;
+  const rows = scene.rows.length;
   const [facing, setFacing] = useState<Facing>("up");
   const [inspection, setInspection] = useState<{ label: string; description: string }>();
   const board = useRef<HTMLDivElement>(null);
@@ -176,14 +178,14 @@ export function CampusAdventure({ game, scene, from, busy, onAction, guideEnable
         <Button type="button" variant="ghost" aria-pressed={guideEnabled}
           onClick={() => { onGuideChange(!guideEnabled); board.current?.focus(); }}>路线指引</Button>
       </div>}
-      <div ref={board} className="campus-board" tabIndex={0} onKeyDown={handleKeys}
-        style={{ gridTemplateColumns: `repeat(${scene.rows[0].length}, minmax(0, 1fr))` }}
+      <div ref={board} className={`campus-board${scene.scenery ? " campus-board--illustrated" : ""}`} tabIndex={0} onKeyDown={handleKeys}
+        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
         aria-label={`校园步行地图，白川光在第 ${position.x + 1} 列第 ${position.y + 1} 行`}
         aria-describedby="campus-interaction" data-position={`${position.x},${position.y}`}>
         {scene.rows.flatMap((row, y) => Array.from(row, (tile, x) => {
           const object = scene.objects[tile];
           const highlighted = !inspection && nearby?.point.x === x && nearby.point.y === y;
-          const variant = object ? ("destination" in object ? "door" : "station") : tileStyles[tile] ?? "path";
+          const variant = tileStyles[tile] ?? (object ? ("destination" in object ? "door" : "station") : "path");
           const destination = waypoint && waypoint.x === x && waypoint.y === y;
           const pathStep = trail && trail.has(cellKey({ x, y }));
           return <span aria-hidden="true" key={`${x},${y}`}
@@ -192,8 +194,16 @@ export function CampusAdventure({ game, scene, from, busy, onAction, guideEnable
             {object && <span className="campus-marker">{object.caption}</span>}
           </span>;
         }))}
+        {scene.scenery?.map(placement => (
+          <span key={`${placement.art}:${placement.x},${placement.y}`} aria-hidden="true"
+            className={`campus-scenery campus-scenery--${placement.art}`}
+            style={{
+              left: `${100 * placement.x / columns}%`, top: `${100 * placement.y / rows}%`,
+              width: `${100 * placement.columns / columns}%`, height: `${100 * placement.rows / rows}%`,
+            }} />
+        ))}
         <span aria-hidden="true" className="campus-player" style={{
-          width: `${100 / scene.rows[0].length}%`, height: `${100 / scene.rows.length}%`,
+          width: `${100 / columns}%`, height: `${100 / rows}%`,
           transform: `translate(${position.x * 100}%, ${position.y * 100}%)`,
         }}>
           <HikariSprite facing={facing} x={position.x} y={position.y} />
