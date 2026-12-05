@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { ActionOffer, CampusRoute, CurrentGame } from "../../data/gameSaves";
 import { Button, Select } from "../components";
 import { formatDuration } from "../formatters/duration";
@@ -7,6 +7,9 @@ import { HikariSprite, type Facing } from "./HikariSprite";
 import { CampusDesk, deskIsComplete, isCampusDesk, type CampusDeskKind } from "./CampusDesk";
 import "./CampusAdventure.css";
 import "./CampusField.css";
+import { CampusPixelHud } from "./CampusPixelHud";
+import { paintCampusPixelArt } from "./campusPixelArt";
+import "./CampusPixelStage.css";
 
 const directions = {
   up: [0, -1], left: [-1, 0], down: [0, 1], right: [1, 0],
@@ -89,7 +92,7 @@ const tileStyles: Record<string, string> = {
   "#": "wall", g: "green", F: "fountain", b: "furniture", s: "shelf", Y: "lawn",
 };
 const cameraLimit = { columns: 15, rows: 9 };
-const tileRatio = 1.36;
+const pixelTile = 16;
 
 function cameraEdge(position: number, worldSize: number, visibleSize: number) {
   return Math.max(0, Math.min(position - Math.floor(visibleSize / 2), worldSize - visibleSize));
@@ -126,6 +129,9 @@ export function CampusAdventure({
   const pickerId = useId();
   const [facing, setFacing] = useState<Facing>("up");
   const [inspection, setInspection] = useState<{ label: string; description: string }>();
+  const [pixelReady, setPixelReady] = useState(false);
+  const artwork = useRef<HTMLCanvasElement>(null);
+  const tileRatio = pixelReady ? 1 : 1.36;
   const board = useRef<HTMLDivElement>(null);
   const inspectionPanel = useRef<HTMLElement>(null);
 
@@ -134,6 +140,13 @@ export function CampusAdventure({
     if (inspection) inspectionPanel.current?.focus();
     else board.current?.focus();
   }, [desk, inspection]);
+
+  useLayoutEffect(() => {
+    if (desk || typeof CanvasRenderingContext2D === "undefined") return;
+    const context = artwork.current?.getContext("2d");
+    if (context) paintCampusPixelArt(context, scene);
+    setPixelReady(Boolean(context));
+  }, [desk, scene]);
 
   const goal = game.openingGoal && goalLocations[game.openingGoal];
   const destinationId = waypointId ?? goal?.id;
@@ -203,48 +216,50 @@ export function CampusAdventure({
   }
 
   return (
-    <section className={`campus-adventure campus-adventure--${scene.palette}`} aria-label="校园探索">
+    <section className={`campus-adventure campus-adventure--${scene.palette}${pixelReady ? " campus-adventure--classic" : ""}`} aria-label="校园探索">
       <header className="campus-scene-header">
         <h3>{game.state.locationName}</h3>
         <span>方向键 / WASD 移动 · <kbd>F</kbd> 互动</span>
       </header>
-      {goal && <div className="campus-objective" aria-label="开学指引">
-        <p><strong>{goal.label}</strong>{!waypointId && guideEnabled
-          && ` · ${marker ? marker[1].caption : "当前没有开放路线"}`}</p>
-        {!waypointId && <Button type="button" variant="ghost" aria-pressed={guideEnabled}
-          onClick={() => { onGuideChange(!guideEnabled); board.current?.focus(); }}>路线指引</Button>}
-      </div>}
-      {onWaypointChange && <div className="campus-wayfinding">
-        <div className="campus-wayfinding-picker">
-          <label htmlFor={pickerId}>探索路标</label>
-          <Select id={pickerId} value={waypointId ?? ""}
-            disabled={busy || Boolean(inspection) || (!waypointId && game.routes.length === 0)}
-            onChange={event => {
-              const id = event.target.value;
-              if (!id) {
-                onWaypointChange(undefined);
-              } else {
-                const selection = game.routes.find(option => option.destinationId === id);
-                if (selection) onWaypointChange(selection.destinationId, selection.destinationName);
-              }
-              board.current?.focus();
-            }}
-            onKeyDown={event => { if (event.key === "Escape") board.current?.focus(); }}>
-            <option value="">不标记</option>
-            {waypointId && !route && <option value={waypointId}>{destinationName}</option>}
-            {game.routes.map(option => <option key={option.destinationId} value={option.destinationId}>
-              {option.destinationName}
-            </option>)}
-          </Select>
-        </div>
-        {waypointId && <p aria-live="polite">
-          {reachedPin ? `已到达 ${destinationName}`
-            : marker && route ? `下一站 ${marker[1].caption} · 共约 ${formatDuration(route.seconds)}`
-              : `暂时没有通往${destinationName}的开放路线`}
-        </p>}
-      </div>}
+      <div className="campus-exploration-tools">
+        {goal && <div className="campus-objective" aria-label="开学指引">
+          <p><strong>{goal.label}</strong>{!waypointId && guideEnabled
+            && ` · ${marker ? marker[1].caption : "当前没有开放路线"}`}</p>
+          {!waypointId && <Button type="button" variant="ghost" aria-pressed={guideEnabled}
+            onClick={() => { onGuideChange(!guideEnabled); board.current?.focus(); }}>路线指引</Button>}
+        </div>}
+        {onWaypointChange && <div className="campus-wayfinding">
+          <div className="campus-wayfinding-picker">
+            <label htmlFor={pickerId}>探索路标</label>
+            <Select id={pickerId} value={waypointId ?? ""}
+              disabled={busy || Boolean(inspection) || (!waypointId && game.routes.length === 0)}
+              onChange={event => {
+                const id = event.target.value;
+                if (!id) {
+                  onWaypointChange(undefined);
+                } else {
+                  const selection = game.routes.find(option => option.destinationId === id);
+                  if (selection) onWaypointChange(selection.destinationId, selection.destinationName);
+                }
+                board.current?.focus();
+              }}
+              onKeyDown={event => { if (event.key === "Escape") board.current?.focus(); }}>
+              <option value="">不标记</option>
+              {waypointId && !route && <option value={waypointId}>{destinationName}</option>}
+              {game.routes.map(option => <option key={option.destinationId} value={option.destinationId}>
+                {option.destinationName}
+              </option>)}
+            </Select>
+          </div>
+          {waypointId && <p aria-live="polite">
+            {reachedPin ? `已到达 ${destinationName}`
+              : marker && route ? `下一站 ${marker[1].caption} · 共约 ${formatDuration(route.seconds)}`
+                : `暂时没有通往${destinationName}的开放路线`}
+          </p>}
+        </div>}
+      </div>
       <div ref={board}
-        className={`campus-board${scene.scenery ? " campus-board--illustrated" : ""}${waypointId ? " campus-board--pinned" : ""}`}
+        className={`campus-board${scene.scenery ? " campus-board--illustrated" : ""}${waypointId ? " campus-board--pinned" : ""}${pixelReady ? " campus-board--pixel" : ""}`}
         style={{ "--campus-tile-ratio": tileRatio } as CSSProperties}
         tabIndex={0} onKeyDown={handleKeys}
         aria-label={`校园步行地图，白川光在第 ${position.x + 1} 列第 ${position.y + 1} 行`}
@@ -252,11 +267,13 @@ export function CampusAdventure({
         data-camera-origin={hasCamera ? cellKey(origin) : undefined}>
         <div className={`campus-view${hasCamera ? " campus-view--following" : ""}`}
           style={hasCamera ? { aspectRatio: `${visible.columns * tileRatio} / ${visible.rows}` } : undefined}>
-          <div className="campus-world" style={{
+          <div className={`campus-world${pixelReady ? " campus-world--pixel" : ""}`} style={{
             gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
             width: `${100 * columns / visible.columns}%`,
             transform: `translate(${-100 * origin.x / columns}%, ${-100 * origin.y / rows}%)`,
           }}>
+            <canvas ref={artwork} className="campus-pixel-art" aria-hidden="true"
+              hidden={!pixelReady} width={columns * pixelTile} height={rows * pixelTile} />
             {scene.rows.flatMap((row, y) => Array.from(row, (tile, x) => {
               const object = scene.objects[tile];
               const highlighted = !inspection && nearby?.point.x === x && nearby.point.y === y;
@@ -269,7 +286,7 @@ export function CampusAdventure({
                 {object && <span className="campus-marker">{object.caption}</span>}
               </span>;
             }))}
-            {scene.scenery?.map(placement => (
+            {!pixelReady && scene.scenery?.map(placement => (
               <span key={`${placement.art}:${placement.x},${placement.y}`} aria-hidden="true"
                 className={`campus-scenery campus-scenery--${placement.art}`}
                 style={{
@@ -285,8 +302,13 @@ export function CampusAdventure({
             </span>
           </div>
         </div>
+        {pixelReady && <CampusPixelHud locationName={game.state.locationName} worldTime={game.state.worldTime}
+          timezone={game.state.timezone} interaction={object && !inspection ? {
+            label: object.label, enabled: canInteract, detail: status ?? quote,
+          } : undefined} />}
       </div>
-      <p className="campus-prompt" id="campus-interaction" role="status">
+      <p className={`campus-prompt${pixelReady && object && !inspection ? " campus-prompt--announcer" : ""}`}
+        id="campus-interaction" role="status">
         {object ? <>{canInteract && <><kbd>F</kbd> · </>}{object.label}{status ? ` · ${status}` : quote ? ` · ${quote}` : ""}</>
           : "走到门口、柜台或公告栏旁边即可互动。"}
       </p>

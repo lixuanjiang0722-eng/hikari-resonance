@@ -8,6 +8,7 @@ export type CampusObject =
 
 export interface CampusScenery {
   art: "fountain" | "planter" | "entrance" | "gate" | "pavilion" | "terracePlanter" | "bench" | "kiosk";
+  roof?: "slate" | "teal" | "clay" | "moss";
   x: number;
   y: number;
   columns: number;
@@ -61,10 +62,10 @@ export const campusScenes: Partial<Record<string, CampusScene>> = {
       { art: "planter", x: 8, y: 6, columns: 2, rows: 1 },
       { art: "fountain", x: 6, y: 3, columns: 3, rows: 2 },
       { art: "entrance", x: 1.33, y: 0, columns: 2.34, rows: 2 },
-      { art: "entrance", x: 19.33, y: 1, columns: 2.34, rows: 2 },
-      { art: "entrance", x: 21.33, y: 6, columns: 2.34, rows: 2 },
-      { art: "entrance", x: 1.45, y: 4.1, columns: 2.1, rows: 1.9 },
-      { art: "entrance", x: 18.33, y: 9, columns: 2.34, rows: 2 },
+      { art: "entrance", roof: "teal", x: 19.33, y: 1, columns: 2.34, rows: 2 },
+      { art: "entrance", roof: "slate", x: 21.33, y: 6, columns: 2.34, rows: 2 },
+      { art: "entrance", roof: "moss", x: 1.45, y: 4.1, columns: 2.1, rows: 1.9 },
+      { art: "entrance", roof: "clay", x: 18.33, y: 9, columns: 2.34, rows: 2 },
       { art: "gate", x: 5.75, y: 11.6, columns: 3.5, rows: 1.4 },
       { art: "pavilion", x: 17, y: 4.7, columns: 3, rows: 2.3 },
       { art: "terracePlanter", x: 16, y: 1.75, columns: 2, rows: 1.25 },

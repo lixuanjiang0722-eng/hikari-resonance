@@ -319,3 +319,36 @@ it("shows the real library reading quote and submits the offered action only on 
   await user.keyboard("f");
   expect(onAction).toHaveBeenCalledExactlyOnceWith(read);
 });
+
+it("renders the classic plaza at 16 pixels per world cell without replacing its interaction rules", async () => {
+  const fillRect = vi.fn();
+  const context = { fillRect, fillStyle: "", imageSmoothingEnabled: true };
+  const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext")
+    .mockReturnValue(context as unknown as CanvasRenderingContext2D);
+  vi.stubGlobal("CanvasRenderingContext2D", class {});
+
+  try {
+    const user = userEvent.setup();
+    const onAction = vi.fn();
+    render(<CampusAdventure {...guide} scene={campusScenes.campus_gate!} game={game}
+      busy={false} onAction={onAction} />);
+    const board = screen.getByLabelText(/^校园步行地图/);
+    const canvas = board.querySelector("canvas");
+    expect(canvas).toBeVisible();
+    expect(canvas).toHaveAttribute("width", "400");
+    expect(canvas).toHaveAttribute("height", "208");
+    expect(fillRect).toHaveBeenCalledWith(0, 0, 16, 16);
+    expect(context.imageSmoothingEnabled).toBe(false);
+
+    await user.keyboard("{ArrowUp>3/}");
+    expect(board).toHaveAttribute("data-position", "7,5");
+    expect(within(board).getByText("看看喷泉")).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("F · 看看喷泉");
+    await user.keyboard("f");
+    expect(screen.getByRole("region", { name: "看看喷泉" })).toHaveFocus();
+    expect(onAction).not.toHaveBeenCalled();
+  } finally {
+    getContext.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});

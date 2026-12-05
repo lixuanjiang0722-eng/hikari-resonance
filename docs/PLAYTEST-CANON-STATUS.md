@@ -21,3 +21,7 @@
 - [11 月 25 日圣栀空间设计包](https://github.com/lixuanjiang0722-eng/hikari-resonance/blob/f3c4e61f7c42ee1637e3e5f0e1a5d1c7ddb27b82/docs/canon/world/SHENGZHI-SPATIAL-PACK-V1-20261125.md)
 - [11 月 28 日白川光 V2 主档](https://github.com/lixuanjiang0722-eng/hikari-resonance/blob/cfd0dd6716e48eeee09088b3dcb5b75d009bae97/docs/canon/player/hikari/final/HIKARI-CANON-MASTER-V2-20261128.md)
 - [公开人物数据接入报告](HIKARI-PUBLIC-PROFILE-INTEGRATION-20261128.md)
+
+## 传统像素版画面
+
+校园步行画面以每格 16×16 原生像素绘制后放大，镜头仍以实际地图格跟随角色。广场地面、建筑、花坛和室内家具共享清晰的格子尺度，场景标记只在靠近、指路或鼠标审视时出现。Canvas 仅负责显示，门、柜台、阅览区和存档规则继续使用现有地图和行动。
