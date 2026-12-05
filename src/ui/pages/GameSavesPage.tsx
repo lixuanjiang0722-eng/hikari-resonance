@@ -54,6 +54,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
   const { state } = game;
   const dormLocation = isDormLocation(state.locationId) ? state.locationId : null;
   const scene = campusScenes[state.locationId];
+  const [guideEnabled, setGuideEnabled] = useState(true);
   const lastLocation = useRef<string | undefined>(undefined);
   const from = lastLocation.current;
   useEffect(() => {
@@ -78,7 +79,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
       {dormLocation && <DormAdventure key={`${game.id}:${dormLocation}`} location={dormLocation}
         game={game} busy={busy} onAction={onAction} />}
       {scene && <CampusAdventure key={state.locationId} game={game} scene={scene}
-        from={from} busy={busy} onAction={onAction} />}
+        from={from} busy={busy} onAction={onAction} guideEnabled={guideEnabled} onGuideChange={setGuideEnabled} />}
       <details className="game-play-menu" open={!scene && !dormLocation ? true : undefined}>
         <summary>行动菜单与路线</summary>
         <div className="game-save-actions" aria-label="可选行动">

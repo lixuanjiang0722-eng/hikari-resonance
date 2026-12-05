@@ -17,7 +17,7 @@ function sceneGame(offers: ActionOffer[], kannaMeeting: CurrentGame["kannaMeetin
   return {
     id: "slot", characterName: "白川光", birthDate: "2007-07-22", age: 18,
     systemTime: "2026-12-05T00:00:00Z", revision: 1, offers, kannaMeeting,
-    routes: [], pending: null, events: [], items: [], todos: [], academicPlan: null,
+    routes: [], pending: null, events: [], items: [], todos: [], openingGoal: null, academicPlan: null,
     state: {
       worldTime: "2025-09-05T10:00:00+08:00", timezone: "Asia/Shanghai",
       locationId: "campus_room207", locationName: "207宿舍", weather: "cloudy",
@@ -36,6 +36,7 @@ it("walks to the room door with collision and commits entry only after interacti
   expect(map).toHaveAttribute("data-position", "2,4");
   await user.keyboard("{ArrowUp>2/}{ArrowRight>8/}");
   expect(map).toHaveAttribute("data-position", "10,2");
+  expect(map.querySelector(".hikari-sprite--right")).toBeInTheDocument();
   expect(onAction).not.toHaveBeenCalled();
   expect(screen.getByRole("status")).toHaveTextContent("F · 进入 207");
   await user.keyboard("e");

@@ -78,6 +78,7 @@ export interface CurrentGame {
   };
   items: { id: string; name: string; quantity: number }[];
   todos: string[];
+  openingGoal: "register" | "check_in" | null;
 }
 
 export interface SaveOverview {

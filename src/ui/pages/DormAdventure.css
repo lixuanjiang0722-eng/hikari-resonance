@@ -62,9 +62,8 @@
   background: linear-gradient(var(--hair) 0 25%, #f1cbb7 25% 51%, #f3edeb 51% 76%, #404159 76%);
   box-shadow: 0 2px 0 #382a38aa, inset 3px 0 0 var(--hair);
 }
-.dorm-person--hikari { --hair: #281e3e; }
 .dorm-person--kanna { --hair: #744761; }
-.dorm-person--right { box-shadow: 0 2px 0 #382a38aa, inset -3px 0 0 var(--hair); }
+.dorm-tile--occupied { z-index: 2; }
 .dorm-person b {
   position: absolute;
   bottom: 100%;

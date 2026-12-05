@@ -1,4 +1,4 @@
-use super::{actions::Action, GameSaves};
+use super::{actions::Action, GameSaves, OpeningGoal};
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 const SLOT: &str = "77777777-7777-4777-8777-777777777777";
@@ -14,6 +14,8 @@ async fn campus_playthrough_persists_and_retries_do_not_reapply() {
     let path = dir.path().join("saves.sqlite3");
     let store = GameSaves::open(&path).await.unwrap();
     store.create(SLOT, "开局", None).await.unwrap();
+    let opening = store.overview().await.unwrap().active.unwrap();
+    assert_eq!(opening.opening_goal, Some(OpeningGoal::Register));
     assert!(store
         .perform(SLOT, "teleport", 0, walk("campus_room207"))
         .await
@@ -56,6 +58,7 @@ async fn campus_playthrough_persists_and_retries_do_not_reapply() {
     assert_eq!(before.state.world_time, "2025-09-05T10:23:00+08:00");
     assert_eq!(before.state.wallet_minor, 238_500);
     assert_eq!(before.todos, ["宿舍入住"]);
+    assert_eq!(before.opening_goal, Some(OpeningGoal::CheckIn));
     assert_eq!(before.items.len(), 7);
     assert!(store
         .perform(SLOT, "blocked", 8, walk("campus_dorm_floor2"))
@@ -95,6 +98,7 @@ async fn campus_playthrough_persists_and_retries_do_not_reapply() {
     assert_eq!(resumed.state.world_time, "2025-09-05T18:38:00+08:00");
     assert_eq!(resumed.events.len(), 12);
     assert!(resumed.todos.is_empty());
+    assert_eq!(resumed.opening_goal, None);
     assert_eq!(
         resumed
             .items

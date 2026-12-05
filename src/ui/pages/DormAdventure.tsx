@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { ActionOffer, CurrentGame, KannaChoice } from "../../data/gameSaves";
 import { Button } from "../components";
+import { HikariSprite, type Facing } from "./HikariSprite";
 import "./DormAdventure.css";
 
 const dormLocations = ["campus_dorm_floor2", "campus_room207"] as const;
@@ -73,7 +74,7 @@ export function DormAdventure({ location, game, busy, onAction }: {
   const map = maps[location];
   const inRoom = location === "campus_room207";
   const [player, setPlayer] = useState<Point>(map.spawn);
-  const [facing, setFacing] = useState<"left" | "right">("right");
+  const [facing, setFacing] = useState<Facing>("right");
   const [panel, setPanel] = useState<"notice" | "talk" | null>(null);
   const board = useRef<HTMLDivElement>(null);
   const conversation = useRef<HTMLElement>(null);
@@ -92,7 +93,7 @@ export function DormAdventure({ location, game, busy, onAction }: {
 
   function move(dx: number, dy: number) {
     if (busy || panel) return;
-    if (dx !== 0) setFacing(dx > 0 ? "right" : "left");
+    setFacing(dx ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
     setPlayer(previous => {
       const proposed = { x: previous.x + dx, y: previous.y + dy };
       const tile = tileAt(proposed);
@@ -158,14 +159,15 @@ export function DormAdventure({ location, game, busy, onAction }: {
         {map.rows.flatMap((row, y) => Array.from(row, (tile, x) => {
           const highlighted = !panel && canInteract && !busy
             && nearby?.point.x === x && nearby.point.y === y;
+          const occupied = player.x === x && player.y === y;
           return (
             <span key={`${x},${y}`} aria-hidden="true"
-              className={`dorm-tile dorm-tile--${tileNames[tile] ?? "floor"}${highlighted ? " dorm-tile--interactive" : ""}`}>
+              className={`dorm-tile dorm-tile--${tileNames[tile] ?? "floor"}${highlighted ? " dorm-tile--interactive" : ""}${occupied ? " dorm-tile--occupied" : ""}`}>
               {tile === "D" && <span className="dorm-map-sign">{inRoom ? "出口" : "207"}</span>}
               {tile === "S" && <span className="dorm-map-sign">楼梯</span>}
               {tile === "N" && <span className="dorm-map-sign">公告</span>}
               {tile === "K" && kannaPresent && <span className="dorm-person dorm-person--kanna"><b>栞奈</b></span>}
-              {player.x === x && player.y === y && <span className={`dorm-person dorm-person--hikari dorm-person--${facing}`}><b>光</b></span>}
+              {occupied && <HikariSprite facing={facing} x={player.x} y={player.y} />}
             </span>
           );
         }))}

@@ -107,28 +107,28 @@
   border-radius: 50%;
   background: #3a284675;
 }
-.campus-player-hair, .campus-player-face, .campus-player-coat { position: absolute; }
-.campus-player-hair {
-  inset: 0 26% 25%;
-  border-radius: 45% 45% 27% 27%;
-  background: linear-gradient(120deg, #66506f, #36243f 51%, #281d37);
-  box-shadow: inset 0 0 0 1px #291e35;
+.campus-objective {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: .7rem;
+  padding-inline: .65rem;
+  border: 1px solid #6c5862;
+  border-radius: .45rem;
+  background: #312436;
 }
-.campus-player-face {
-  inset: 21% 33% 44%;
-  border-radius: 35% 35% 47% 47%;
-  background: #efd0b2;
-  box-shadow: inset 0 2px #563a60;
-}
-.campus-player--up .campus-player-face { visibility: hidden; }
-.campus-player--left .campus-player-face { inset-inline: 25% 52%; }
-.campus-player--right .campus-player-face { inset-inline: 52% 25%; }
-.campus-player-coat {
-  z-index: 1;
-  inset: 55% 28% 12%;
-  border-radius: 39% 39% 24% 24%;
-  background: linear-gradient(#efe3df 0 40%, #767094 40% 72%, #393248 72%);
-  box-shadow: inset 1px 0 #544663, inset -1px 0 #493753;
+.campus-objective p { margin: .4rem 0; color: #ffe4c1; }
+.campus-tile--waypoint .campus-marker { background: #5b3b38; color: #ffe1a3; box-shadow: 0 0 0 1px #ffdb8d; }
+.campus-route-step {
+  position: absolute;
+  inset: 42% auto auto 50%;
+  width: clamp(4px, .7vw, 8px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #fff0ab;
+  box-shadow: 0 0 0 1px #8a653d;
 }
 .campus-controls button { min-width: 2.45rem; }
 .campus-inspection {

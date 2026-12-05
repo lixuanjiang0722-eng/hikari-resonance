@@ -52,3 +52,16 @@ Calendar 导航、命令和数据层在独立分支 `test/world-engine-calendar-
 校园正门连到报到大厅、主教学楼、琴房楼、食堂和学生活动中心。图书馆经主教学楼进入，宿舍经食堂前往，入住后可上二层进入 207。各场景可用方向键或 WASD 移动，靠近门、柜台或告示后按 F。行动菜单与路线仍可展开。返程时从来路对应的门口进入地图，重新打开存档时从该地点的默认格出发。
 
 场景布置是测试用视觉布局。跨地点、报到、入住、用餐和练琴使用原有 Rust 行动报价与存档事务。格内移动和阅读现场说明不耗游戏时间。没有新增迁移或持久化字段。
+
+### 开学指引和行走像素图
+
+开学指引从存档未完成的报到、入住待办读取下一步。跨地点指引用 Rust 返回的开放路线，场景内用地面点标出绕过障碍的步行线路。可关闭指引。指引与行走动画只改变展示，按 F 才提交行动。
+
+白川光四方向像素图由内置 ImageGen 生成，原稿以透明图集保存。运行版使用 256×256 的缩放图集，服装是本次测试的视觉选择。
+
+<details>
+<summary>像素图生成提示词</summary>
+
+Asset type: original top-down 2D JRPG controllable player sprite sheet for Hikari Resonance, stylized concept. Generate one square image on genuinely TRANSPARENT background (true alpha). Exact uniform 4 columns by 4 rows, equal square cells, strictly centered per cell at x,y of 12.5%,37.5%,62.5%,87.5%. Every cell depicts the same full-body original 18-year-old college music student Shirakawa Hikari with very dark violet long hair and purple-gray eyes. Relaxed ivory cardigan, muted lavender skirt over dark leggings, sensible brown shoes, everyday campus outfit for this playtest. Chibi 16-bit pixel art with neat clustered pixels, strong silhouette legible at 36x36 display, slight overhead camera, no equipment. Row 1 front facing downscreen, row 2 facing left, row 3 facing right, row 4 back facing upscreen. Each row, column 1 resting, column 2 left foot forward, column 3 passing, column 4 right foot forward. Maintain registration, head height, sizes and matching grounding per cell. Use about two thirds of each cell height and never touch or overlap cell edges. No floor shadows, outlines outside characters, grids, labels, borders, extra sprites, watermarks or backgrounds. Render directly as a clean production sprite sheet, preserve transparency between every frame.
+
+</details>

@@ -6,9 +6,11 @@ import type { ActionOffer, CurrentGame } from "../../data/gameSaves";
 import { CampusAdventure } from "./CampusAdventure";
 import { campusScenes } from "./campusScenes";
 
+const guide = { guideEnabled: true, onGuideChange: () => {} };
+
 const game: CurrentGame = {
   id: "slot-campus", revision: 1, pending: null, kannaMeeting: null,
-  events: [], academicPlan: null, routes: [], offers: [], items: [], todos: [],
+  events: [], academicPlan: null, routes: [], offers: [], items: [], todos: [], openingGoal: null,
   characterName: "白川光", birthDate: "2007-07-22", age: 18,
   systemTime: "2026-12-05T05:00:00Z",
   state: {
@@ -61,22 +63,24 @@ it("walks around campus fixtures and lets F select only a nearby open route", as
     label: "前往新生报到大厅", costMinor: 0, seconds: 360, blocked: "抵达时目的地未开放",
   };
   const scene = campusScenes.campus_gate!;
-  const { rerender } = render(<CampusAdventure scene={scene} game={{ ...game, offers: [toRegistration] }}
+  const { rerender } = render(<CampusAdventure {...guide} scene={scene} game={{ ...game, offers: [toRegistration] }}
     busy={false} onAction={onAction} />);
   const region = within(screen.getByRole("region", { name: "校园探索" }));
   const board = region.getByLabelText(/^校园步行地图/);
   expect(board).toHaveFocus();
+  expect(board.querySelector(".hikari-sprite--up")).toBeInTheDocument();
   await user.keyboard("f{ArrowDown}{ArrowUp}");
   expect(board).toHaveAttribute("data-position", "7,6");
   await user.keyboard("{ArrowLeft}");
   expect(board).toHaveAttribute("data-position", "7,6");
+  expect(board.querySelector(".hikari-sprite--left")).toBeInTheDocument();
   await user.keyboard("{ArrowDown}{ArrowLeft>5/}{ArrowUp}");
   expect(board).toHaveAttribute("data-position", "2,6");
   await user.keyboard("{ArrowLeft}{ArrowUp>5/}f");
   expect(region.getByRole("status")).toHaveTextContent("抵达时目的地未开放");
   expect(onAction).not.toHaveBeenCalled();
   const open = { ...toRegistration, blocked: null };
-  rerender(<CampusAdventure scene={scene} game={{ ...game, offers: [open] }} busy={false} onAction={onAction} />);
+  rerender(<CampusAdventure {...guide} scene={scene} game={{ ...game, offers: [open] }} busy={false} onAction={onAction} />);
   await user.keyboard("ef");
   expect(onAction).toHaveBeenCalledExactlyOnceWith(open);
 });
@@ -88,7 +92,7 @@ it("returns to the corresponding campus entrance and respects restricted dorm ac
     id: "move:campus_dorm_floor2", action: { kind: "move", target: "campus_dorm_floor2" },
     seconds: 180, costMinor: 0, label: "前往宿舍二层走廊", blocked: "完成入住后才可进入宿舍居住区",
   };
-  render(<CampusAdventure scene={campusScenes.campus_dorm!} from="campus_dorm_floor2"
+  render(<CampusAdventure {...guide} scene={campusScenes.campus_dorm!} from="campus_dorm_floor2"
     game={{ ...game, offers: [stairs], state: { ...game.state, locationName: "学生宿舍楼" } }}
     busy={false} onAction={onAction} />);
   expect(screen.getByRole("status")).toHaveTextContent("完成入住后才可进入宿舍居住区");
@@ -99,7 +103,7 @@ it("returns to the corresponding campus entrance and respects restricted dorm ac
 it("reads classroom wayfinding and returns focus to the map", async () => {
   const user = userEvent.setup();
   const onAction = vi.fn();
-  render(<CampusAdventure scene={campusScenes.campus_teaching!} game={game} busy={false} onAction={onAction} />);
+  render(<CampusAdventure {...guide} scene={campusScenes.campus_teaching!} game={game} busy={false} onAction={onAction} />);
   await user.keyboard("{ArrowUp>3/}{ArrowLeft}f");
   expect(screen.getByRole("region", { name: "查看教学指引" })).toHaveFocus();
   expect(screen.getByText("在「学业计划」查看当前存档日期的课程安排。")).toBeVisible();

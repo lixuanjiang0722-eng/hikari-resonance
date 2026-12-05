@@ -28,6 +28,9 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
         unreadableCount: 0,
       },
       routes: [{
+        destinationId: "campus_registration", destinationName: "新生报到大厅", seconds: 360,
+        stops: ["新生报到大厅"], firstOfferId: "move:campus_registration",
+      }, {
         destinationId: "campus_library", destinationName: "学院图书馆", seconds: 780,
         stops: ["主教学楼", "学院图书馆"], firstOfferId: "move:campus_teaching",
       }],
@@ -38,7 +41,7 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
       ], id: slot.id, characterName: "白川光", birthDate: "2007-07-22", age: 18, systemTime,
       state: { worldTime: opening, timezone: slot.timezone, locationId: "campus_gate", locationName: "学院正门",
         weather: "cloudy", dormId: "campus_room207", awakening: "not_awakened", walletMinor: 240000, currency: "SGY" },
-      items: [], todos: ["新生报到", "宿舍入住"],
+      items: [], todos: ["新生报到", "宿舍入住"], openingGoal: "register",
     },
   };
   vi.mocked(gameSaves.list).mockResolvedValueOnce(empty).mockResolvedValue(created);
@@ -66,7 +69,16 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
   });
   expect(screen.getByRole("region", { name: "校园探索" })).toBeVisible();
   expect(screen.getByText("行动菜单与路线").closest("details")).not.toHaveAttribute("open");
-  expect(screen.getByLabelText(/^校园步行地图/)).toHaveFocus();
+  const map = screen.getByLabelText(/^校园步行地图/);
+  const trail = screen.getByRole("button", { name: "路线指引" });
+  expect(map).toHaveFocus();
+  expect(screen.getByText("报到大厅", { selector: ".campus-tile--waypoint .campus-marker" })).toBeVisible();
+  expect(map.querySelectorAll(".campus-tile--path .campus-route-step").length).toBeGreaterThan(0);
+  expect(map.querySelector(".campus-tile--green .campus-route-step, .campus-tile--fountain .campus-route-step")).toBeNull();
+  await user.click(trail);
+  expect(trail).toHaveAttribute("aria-pressed", "false");
+  expect(map.querySelector(".campus-route-step")).toBeNull();
+  expect(map).toHaveFocus();
   await user.keyboard("{ArrowLeft>6/}{ArrowUp>6/}f");
   await screen.findByText("已完成：前往报到大厅");
   expect(screen.getByText(/家庭生活费到账 · 入账 1800.00 SGY/)).toBeInTheDocument();
