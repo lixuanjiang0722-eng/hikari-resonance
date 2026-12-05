@@ -1,3 +1,4 @@
+mod academics;
 mod actions;
 mod allowance;
 pub(crate) mod commands;
@@ -81,6 +82,8 @@ pub(crate) struct Slot {
 #[derive(Serialize, FromRow)]
 #[serde(rename_all = "camelCase")]
 struct GameState {
+    #[serde(skip)]
+    opening_id: String,
     world_time: String,
     timezone: String,
     location_id: String,
@@ -105,6 +108,7 @@ pub(crate) struct CurrentGame {
     state: GameState,
     items: Vec<Item>,
     todos: Vec<String>,
+    academic_plan: Option<academics::AcademicPlan>,
     revision: i64,
     offers: Vec<actions::Offer>,
     routes: Vec<actions::CampusRoute>,
@@ -157,7 +161,7 @@ impl GameSaves {
         let active = match id {
             Some(id) if slots.iter().any(|slot| slot.id == id && slot.compatible) => {
                 let state = sqlx::query_as::<_, GameState>(
-                    "SELECT g.*, s.profile_version, s.character_id FROM game_state g
+                    "SELECT g.*, s.profile_version, s.character_id, s.opening_id FROM game_state g
                      JOIN game_saves s ON s.id = g.save_id WHERE g.save_id = ?",
                 )
                 .bind(&id)
@@ -168,9 +172,9 @@ impl GameSaves {
                 {
                     return Err("存档人物版本暂不受支持".into());
                 }
-                let world_day = DateTime::parse_from_rfc3339(&state.world_time)?
-                    .with_timezone(&state.timezone.parse::<Tz>()?)
-                    .date_naive();
+                let world_local = DateTime::parse_from_rfc3339(&state.world_time)?
+                    .with_timezone(&state.timezone.parse::<Tz>()?);
+                let world_day = world_local.date_naive();
                 let birth = profile.identity.birth_date;
                 let age = world_day.year()
                     - birth.year()
@@ -190,6 +194,9 @@ impl GameSaves {
                     .iter()
                     .map(|row| serde_json::from_str(row))
                     .collect::<std::result::Result<_, _>>()?;
+                let academic_plan =
+                    academics::view(&mut tx, &id, &state.opening_id, world_local.naive_local())
+                        .await?;
                 let action_view = actions::view(&mut tx, &id).await?;
                 Some(CurrentGame {
                     id,
@@ -200,6 +207,7 @@ impl GameSaves {
                     state,
                     items,
                     todos,
+                    academic_plan,
                     revision: action_view.revision,
                     offers: action_view.offers,
                     routes: action_view.routes,

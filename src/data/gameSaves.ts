@@ -31,7 +31,26 @@ export interface CampusRoute {
   firstOfferId: string;
 }
 
+export interface PlannedCourse {
+  id: string;
+  day: number;
+  start: string;
+  end: string;
+  title: string;
+  locationName: string | null;
+}
+
+export interface AcademicPlan {
+  termStart: string;
+  termEnd: string;
+  today: string;
+  courses: PlannedCourse[];
+  next: { date: string; courseId: string } | null;
+  unreadableCount: number;
+}
+
 export interface CurrentGame {
+  academicPlan: AcademicPlan | null;
   routes: CampusRoute[];
   revision: number;
   offers: ActionOffer[];

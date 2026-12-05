@@ -1,0 +1,11 @@
+{
+  "openingId": "opening_20250905_gate_v1",
+  "start": "2025-09-08",
+  "end": "2025-12-26",
+  "locations": {
+    "campus_theory": "乐理与和声教室",
+    "campus_teaching": "主教学楼",
+    "campus_horn_studio": "圆号主课教室",
+    "campus_ensemble": "合奏排练楼"
+  }
+}

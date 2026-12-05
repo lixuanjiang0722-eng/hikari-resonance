@@ -3,6 +3,7 @@ import { gameSaves, type ActionOffer, type CurrentGame, type SaveOverview, type 
 import { Button, ConfirmDialog, ErrorState, Input, Panel, Select } from "../components";
 import { formatTimestamp } from "../formatters/dateTime";
 import { formatDuration } from "../formatters/duration";
+import { GameAcademicPlan } from "./GameAcademicPlan";
 import "./GameSavesPage.css";
 
 const localTime = (value: string, timezone?: string) =>
@@ -81,6 +82,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
       <h3>待办</h3>
       {game.todos.length === 0 && <p>开局待办已完成。</p>}
       <ul>{game.todos.map(todo => <li key={todo}>{todo} · 未完成</li>)}</ul>
+      {game.academicPlan && <GameAcademicPlan plan={game.academicPlan} />}
       <h3>随身物品</h3>
       <ul>{game.items.map(item => <li key={item.id}>{item.name} × {item.quantity}</li>)}</ul>
       <h3>最近事件</h3>
