@@ -126,6 +126,23 @@ async fn campus_playthrough_persists_and_retries_do_not_reapply() {
     let practiced = store.overview().await.unwrap().active.unwrap();
     assert_eq!(practiced.state.world_time, "2025-09-05T19:50:00+08:00");
     assert_eq!(practiced.state.wallet_minor, 238_500);
+    store
+        .perform(SLOT, "practice-route-5", 18, Action::Practice)
+        .await
+        .unwrap();
+    let log = serde_json::to_value(store.practice_log().await.unwrap().unwrap()).unwrap();
+    assert_eq!(log["sessionCount"], 1);
+    assert_eq!(log["totalSeconds"], 2700);
+    assert_eq!(log["sessions"][0]["startedAt"], "2025-09-05T19:05:00+08:00");
+    assert_eq!(log["sessions"][0]["endedAt"], "2025-09-05T19:50:00+08:00");
+    store.load(OTHER).await.unwrap();
+    let other_log = serde_json::to_value(store.practice_log().await.unwrap().unwrap()).unwrap();
+    assert_eq!(other_log["sessionCount"], 0);
+    store.load(SLOT).await.unwrap();
+    store.0.close().await;
+    let reopened = GameSaves::open(&path).await.unwrap();
+    let restored = serde_json::to_value(reopened.practice_log().await.unwrap().unwrap()).unwrap();
+    assert_eq!(restored, log);
 }
 
 #[tokio::test]

@@ -52,7 +52,16 @@ export interface SaveOverview {
   active: CurrentGame | null;
 }
 
+export interface GamePracticeLog {
+  saveName: string;
+  timezone: string;
+  sessionCount: number;
+  totalSeconds: number;
+  sessions: { id: string; startedAt: string; endedAt: string; durationSeconds: number }[];
+}
+
 export const gameSaves = {
+  practiceLog: () => invoke<GamePracticeLog | null>("get_game_practice_log"),
   perform: (id: string, request: string, revision: number, action: WorldAction) =>
     invoke<void>("perform_game_action", { id, request, revision, action }),
   list: () => invoke<SaveOverview>("list_game_saves"),

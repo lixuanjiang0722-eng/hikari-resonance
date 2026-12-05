@@ -4,6 +4,7 @@ import { worldGateway } from "../data/gateway";
 import { ErrorState, PageHeader, Panel, StatusBadge, Toast } from "./components";
 import { TasksPage } from "./pages/TasksPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { GamePracticePage } from "./pages/GamePracticePage";
 import { GameSavesPage } from "./pages/GameSavesPage";
 import { CharacterPage } from "./pages/CharacterPage";
 import { useAppSettings } from "./useAppSettings";
@@ -47,7 +48,7 @@ const copy: Record<PageId, { eyebrow: string; title: string; body: string }> = {
   practice: {
     eyebrow: "PRACTICE LOG",
     title: "圆号练习",
-    body: "记录练习本身，保留归属与访问权限。",
+    body: "查看当前游戏存档中已完成的圆号练习。",
   },
   character: {
     eyebrow: "PERSON ENTITY",
@@ -294,6 +295,10 @@ export function App() {
           {page === "home" && <WorldStatusView status={world} error={worldError} timeFormat={preferences.preferences.timeFormat} />}
           {page === "tasks" && <TasksPage timeFormat={preferences.preferences.timeFormat} />}
           {page === "saves" && <GameSavesPage />}
+          {page === "practice" && <GamePracticePage
+            timeFormat={preferences.preferences.timeFormat}
+            onOpenSaves={() => setPage("saves")}
+          />}
           {page === "character" && <CharacterPage />}
           {page === "settings" && <SettingsPage
             settings={preferences.settings}
