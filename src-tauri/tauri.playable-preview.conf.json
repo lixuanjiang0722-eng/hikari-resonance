@@ -1,0 +1,15 @@
+{
+  "productName": "Hikari Resonance Playable Preview",
+  "mainBinaryName": "hikari-resonance-playable",
+  "identifier": "com.hikari.resonance.playable",
+  "app": {
+    "windows": [{
+      "label": "main",
+      "title": "Hikari Resonance - Playable Preview",
+      "width": 1280,
+      "height": 900,
+      "minWidth": 900,
+      "minHeight": 650
+    }]
+  }
+}

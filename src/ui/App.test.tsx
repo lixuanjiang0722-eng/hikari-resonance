@@ -37,6 +37,7 @@ describe("app navigation with Reality Tasks", () => {
         return storedSettings;
       }
       if (command === "list_reality_tasks") return [];
+      if (command === "list_game_saves") return { slots: [], active: null };
       if (command === "get_game_practice_log") return null;
       if (command === "get_world_status") return {
         systemTimestamp: "2026-09-06T01:00:00.000Z", worldTimestamp: "2026-09-06T01:00:00.000Z",
@@ -50,6 +51,16 @@ describe("app navigation with Reality Tasks", () => {
       };
       throw new Error(`Unexpected command: ${command}`);
     });
+  });
+
+  it("opens the new and saved game list from the home screen", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("Database Ready");
+    await user.click(screen.getByRole("button", { name: "开始或继续游戏" }));
+    expect(await screen.findByText("还没有新游戏存档。")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "新游戏" })).toBeVisible();
+    expect(invoke).toHaveBeenCalledWith("list_game_saves");
   });
 
   it("opens Tasks through existing navigation and preserves all other pages", async () => {
