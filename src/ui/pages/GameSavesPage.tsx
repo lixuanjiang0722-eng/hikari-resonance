@@ -5,6 +5,7 @@ import { formatTimestamp } from "../formatters/dateTime";
 import { formatDuration } from "../formatters/duration";
 import { DormAdventure, isDormLocation } from "./DormAdventure";
 import { CampusAdventure } from "./CampusAdventure";
+import { CampusCityGuide } from "./CampusCityGuide";
 import { campusScenes } from "./campusScenes";
 import { deskIsComplete, isCampusDesk, type CampusDeskKind } from "./CampusDesk";
 import { GameAcademicPlan } from "./GameAcademicPlan";
@@ -56,9 +57,12 @@ function CurrentSave({ game, slot, busy, onAction }: {
   const dormLocation = isDormLocation(state.locationId) ? state.locationId : null;
   const scene = campusScenes[state.locationId];
   const [guideEnabled, setGuideEnabled] = useState(true);
+  const [waypoint, setWaypoint] = useState<{ id: string; name?: string }>();
   const [desk, setDesk] = useState<CampusDeskKind>();
   const [dialogueLocation, setDialogueLocation] = useState<string>();
   const dormDialogueOpen = dialogueLocation !== undefined && dialogueLocation === dormLocation;
+  const dormRoute = dormLocation && waypoint && game.routes.find(route => route.destinationId === waypoint.id);
+  const dormNext = dormRoute && game.offers.find(offer => offer.id === dormRoute.firstOfferId && !offer.blocked);
   const lastLocation = useRef<string | undefined>(undefined);
   const from = lastLocation.current;
   useEffect(() => {
@@ -80,12 +84,19 @@ function CurrentSave({ game, slot, busy, onAction }: {
       {game.pending && <p>待决定：{game.pending.label} · {localTime(
         new Date(game.pending.dueAtEpoch * 1000).toISOString(), state.timezone,
       )}</p>}
+      {dormLocation && waypoint && !dormDialogueOpen && <div className="game-dorm-waypoint">
+        <p role="status">{dormLocation === waypoint.id
+          ? `已到达 ${state.locationName}`
+          : `${waypoint.name ?? "标记地点"} · ${dormNext?.label ?? "当前没有开放路线"}`}</p>
+        <Button type="button" variant="ghost" disabled={busy} onClick={() => setWaypoint(undefined)}>清除标记</Button>
+      </div>}
       {dormLocation && <DormAdventure key={`${game.id}:${dormLocation}`} location={dormLocation}
         game={game} busy={busy} onAction={onAction}
         onConversationChange={open => setDialogueLocation(open ? dormLocation : undefined)} />}
       {scene && <CampusAdventure key={state.locationId} game={game} scene={scene}
         from={from} busy={busy} onAction={onAction} guideEnabled={guideEnabled} onGuideChange={setGuideEnabled}
-        desk={desk} onDeskChange={setDesk} />}
+        desk={desk} onDeskChange={setDesk} waypointId={waypoint?.id} waypointName={waypoint?.name}
+        onWaypointChange={(id, name) => setWaypoint(id ? { id, name } : undefined)} />}
       {!desk && !dormDialogueOpen && <details className="game-play-menu" open={!scene && !dormLocation ? true : undefined}>
         <summary>行动菜单与路线</summary>
         <div className="game-save-actions" aria-label="可选行动">
@@ -106,6 +117,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
         </div>
         {!dormLocation && <CampusRouteGuide key={game.id} game={game} busy={busy} onAction={onAction} />}
       </details>}
+      {!desk && !dormDialogueOpen && <CampusCityGuide />}
       <dl className="game-save-facts">
         {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>

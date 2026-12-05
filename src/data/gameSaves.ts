@@ -15,7 +15,7 @@ export type KannaChoice = "introduce" | "ask_about_charm";
 
 export type WorldAction = { kind: "move"; target: string }
   | { kind: "meet_kanna"; target: KannaChoice }
-  | { kind: "wait" | "wait_two_hours" | "wait_one_day" | "look" | "register" | "check_in" | "rest" | "meal" | "practice" };
+  | { kind: "wait" | "wait_two_hours" | "wait_one_day" | "look" | "register" | "check_in" | "rest" | "meal" | "practice" | "read_library" };
 
 export interface ActionOffer {
   id: string;

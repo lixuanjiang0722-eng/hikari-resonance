@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import type { ActionOffer, CurrentGame } from "../../data/gameSaves";
-import { Button } from "../components";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import type { ActionOffer, CampusRoute, CurrentGame } from "../../data/gameSaves";
+import { Button, Select } from "../components";
 import { formatDuration } from "../formatters/duration";
 import type { CampusScene } from "./campusScenes";
 import { HikariSprite, type Facing } from "./HikariSprite";
 import { CampusDesk, deskIsComplete, isCampusDesk, type CampusDeskKind } from "./CampusDesk";
 import "./CampusAdventure.css";
+import "./CampusField.css";
 
 const directions = {
   up: [0, -1], left: [-1, 0], down: [0, 1], right: [1, 0],
@@ -36,7 +37,7 @@ function tileAt(scene: CampusScene, { x, y }: Point) {
 
 function walkable(scene: CampusScene, point: Point) {
   const tile = tileAt(scene, point);
-  return tile === "." || tile === "@";
+  return tile === "." || tile === "@" || tile === "Y";
 }
 
 function spawn(scene: CampusScene, from?: string): Point {
@@ -85,11 +86,23 @@ function markedPath(scene: CampusScene, start: Point, target: Point): Set<string
 }
 
 const tileStyles: Record<string, string> = {
-  "#": "wall", g: "green", F: "fountain", b: "furniture", s: "shelf",
+  "#": "wall", g: "green", F: "fountain", b: "furniture", s: "shelf", Y: "lawn",
 };
+const cameraLimit = { columns: 15, rows: 9 };
+const tileRatio = 1.36;
+
+function cameraEdge(position: number, worldSize: number, visibleSize: number) {
+  return Math.max(0, Math.min(position - Math.floor(visibleSize / 2), worldSize - visibleSize));
+}
+
+function nextCampusPassage(route: CampusRoute | undefined, offers: ActionOffer[]) {
+  const action = route && offers.find(offer => offer.id === route.firstOfferId && !offer.blocked)?.action;
+  return action?.kind === "move" ? action.target : undefined;
+}
 
 export function CampusAdventure({
   game, scene, from, busy, onAction, guideEnabled, onGuideChange, desk, onDeskChange,
+  waypointId, waypointName, onWaypointChange,
 }: {
   game: CurrentGame;
   scene: CampusScene;
@@ -99,11 +112,18 @@ export function CampusAdventure({
   onGuideChange(enabled: boolean): void;
   desk?: CampusDeskKind;
   onDeskChange(desk?: CampusDeskKind): void;
+  waypointId?: string;
+  waypointName?: string;
+  onWaypointChange?(destinationId: string | undefined, destinationName?: string): void;
   onAction(offer: ActionOffer): void;
 }) {
   const [position, setPosition] = useState(() => spawn(scene, from));
   const columns = scene.rows[0].length;
   const rows = scene.rows.length;
+  const visible = { columns: Math.min(columns, cameraLimit.columns), rows: Math.min(rows, cameraLimit.rows) };
+  const origin = { x: cameraEdge(position.x, columns, visible.columns), y: cameraEdge(position.y, rows, visible.rows) };
+  const hasCamera = visible.columns < columns || visible.rows < rows;
+  const pickerId = useId();
   const [facing, setFacing] = useState<Facing>("up");
   const [inspection, setInspection] = useState<{ label: string; description: string }>();
   const board = useRef<HTMLDivElement>(null);
@@ -116,15 +136,18 @@ export function CampusAdventure({
   }, [desk, inspection]);
 
   const goal = game.openingGoal && goalLocations[game.openingGoal];
-  const route = goal && game.routes.find(option => option.destinationId === goal.id);
-  const nextMove = route && game.offers.find(offer => offer.id === route.firstOfferId && !offer.blocked)?.action;
-  const marker = goal && Object.entries(scene.objects).find(([, candidate]) =>
+  const destinationId = waypointId ?? goal?.id;
+  const route = game.routes.find(option => option.destinationId === destinationId);
+  const nextPassage = nextCampusPassage(route, game.offers);
+  const reachedPin = waypointId === game.state.locationId;
+  const marker = destinationId && !reachedPin ? Object.entries(scene.objects).find(([, candidate]) =>
     "destination" in candidate
-      ? nextMove?.kind === "move" && candidate.destination === nextMove.target
-      : game.state.locationId === goal.id && candidate.action === game.openingGoal,
-  );
-  const waypoint = guideEnabled && marker && findTile(scene, marker[0]);
+      ? candidate.destination === nextPassage
+      : !waypointId && game.state.locationId === goal?.id && candidate.action === game.openingGoal,
+  ) : undefined;
+  const waypoint = (waypointId || guideEnabled) && marker ? findTile(scene, marker[0]) : undefined;
   const trail = waypoint && markedPath(scene, position, waypoint);
+  const destinationName = reachedPin ? game.state.locationName : route?.destinationName ?? waypointName ?? "标记地点";
 
   const nearby = [facing, ...headings.filter(direction => direction !== facing)]
     .map(direction => beside(position, direction))
@@ -186,40 +209,82 @@ export function CampusAdventure({
         <span>方向键 / WASD 移动 · <kbd>F</kbd> 互动</span>
       </header>
       {goal && <div className="campus-objective" aria-label="开学指引">
-        <p><strong>{goal.label}</strong>{guideEnabled && ` · ${marker ? marker[1].caption : "当前没有开放路线"}`}</p>
-        <Button type="button" variant="ghost" aria-pressed={guideEnabled}
-          onClick={() => { onGuideChange(!guideEnabled); board.current?.focus(); }}>路线指引</Button>
+        <p><strong>{goal.label}</strong>{!waypointId && guideEnabled
+          && ` · ${marker ? marker[1].caption : "当前没有开放路线"}`}</p>
+        {!waypointId && <Button type="button" variant="ghost" aria-pressed={guideEnabled}
+          onClick={() => { onGuideChange(!guideEnabled); board.current?.focus(); }}>路线指引</Button>}
       </div>}
-      <div ref={board} className={`campus-board${scene.scenery ? " campus-board--illustrated" : ""}`} tabIndex={0} onKeyDown={handleKeys}
-        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+      {onWaypointChange && <div className="campus-wayfinding">
+        <div className="campus-wayfinding-picker">
+          <label htmlFor={pickerId}>探索路标</label>
+          <Select id={pickerId} value={waypointId ?? ""}
+            disabled={busy || Boolean(inspection) || (!waypointId && game.routes.length === 0)}
+            onChange={event => {
+              const id = event.target.value;
+              if (!id) {
+                onWaypointChange(undefined);
+              } else {
+                const selection = game.routes.find(option => option.destinationId === id);
+                if (selection) onWaypointChange(selection.destinationId, selection.destinationName);
+              }
+              board.current?.focus();
+            }}
+            onKeyDown={event => { if (event.key === "Escape") board.current?.focus(); }}>
+            <option value="">不标记</option>
+            {waypointId && !route && <option value={waypointId}>{destinationName}</option>}
+            {game.routes.map(option => <option key={option.destinationId} value={option.destinationId}>
+              {option.destinationName}
+            </option>)}
+          </Select>
+        </div>
+        {waypointId && <p aria-live="polite">
+          {reachedPin ? `已到达 ${destinationName}`
+            : marker && route ? `下一站 ${marker[1].caption} · 共约 ${formatDuration(route.seconds)}`
+              : `暂时没有通往${destinationName}的开放路线`}
+        </p>}
+      </div>}
+      <div ref={board}
+        className={`campus-board${scene.scenery ? " campus-board--illustrated" : ""}${waypointId ? " campus-board--pinned" : ""}`}
+        style={{ "--campus-tile-ratio": tileRatio } as CSSProperties}
+        tabIndex={0} onKeyDown={handleKeys}
         aria-label={`校园步行地图，白川光在第 ${position.x + 1} 列第 ${position.y + 1} 行`}
-        aria-describedby="campus-interaction" data-position={`${position.x},${position.y}`}>
-        {scene.rows.flatMap((row, y) => Array.from(row, (tile, x) => {
-          const object = scene.objects[tile];
-          const highlighted = !inspection && nearby?.point.x === x && nearby.point.y === y;
-          const variant = tileStyles[tile] ?? (object ? ("destination" in object ? "door" : "station") : "path");
-          const destination = waypoint && waypoint.x === x && waypoint.y === y;
-          const pathStep = trail && trail.has(cellKey({ x, y }));
-          return <span aria-hidden="true" key={`${x},${y}`}
-            className={`campus-tile campus-tile--${variant}${highlighted ? " campus-tile--nearby" : ""}${destination ? " campus-tile--waypoint" : ""}`}>
-            {pathStep && <span className="campus-route-step" />}
-            {object && <span className="campus-marker">{object.caption}</span>}
-          </span>;
-        }))}
-        {scene.scenery?.map(placement => (
-          <span key={`${placement.art}:${placement.x},${placement.y}`} aria-hidden="true"
-            className={`campus-scenery campus-scenery--${placement.art}`}
-            style={{
-              left: `${100 * placement.x / columns}%`, top: `${100 * placement.y / rows}%`,
-              width: `${100 * placement.columns / columns}%`, height: `${100 * placement.rows / rows}%`,
-            }} />
-        ))}
-        <span aria-hidden="true" className="campus-player" style={{
-          width: `${100 / columns}%`, height: `${100 / rows}%`,
-          transform: `translate(${position.x * 100}%, ${position.y * 100}%)`,
-        }}>
-          <HikariSprite facing={facing} x={position.x} y={position.y} />
-        </span>
+        aria-describedby="campus-interaction" data-position={`${position.x},${position.y}`}
+        data-camera-origin={hasCamera ? cellKey(origin) : undefined}>
+        <div className={`campus-view${hasCamera ? " campus-view--following" : ""}`}
+          style={hasCamera ? { aspectRatio: `${visible.columns * tileRatio} / ${visible.rows}` } : undefined}>
+          <div className="campus-world" style={{
+            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+            width: `${100 * columns / visible.columns}%`,
+            transform: `translate(${-100 * origin.x / columns}%, ${-100 * origin.y / rows}%)`,
+          }}>
+            {scene.rows.flatMap((row, y) => Array.from(row, (tile, x) => {
+              const object = scene.objects[tile];
+              const highlighted = !inspection && nearby?.point.x === x && nearby.point.y === y;
+              const variant = tileStyles[tile] ?? (object ? ("destination" in object ? "door" : "station") : "path");
+              const destination = waypoint && waypoint.x === x && waypoint.y === y;
+              const pathStep = trail && trail.has(cellKey({ x, y }));
+              return <span aria-hidden="true" key={`${x},${y}`}
+                className={`campus-tile campus-tile--${variant}${highlighted ? " campus-tile--nearby" : ""}${destination ? " campus-tile--waypoint" : ""}`}>
+                {pathStep && <span className="campus-route-step" />}
+                {object && <span className="campus-marker">{object.caption}</span>}
+              </span>;
+            }))}
+            {scene.scenery?.map(placement => (
+              <span key={`${placement.art}:${placement.x},${placement.y}`} aria-hidden="true"
+                className={`campus-scenery campus-scenery--${placement.art}`}
+                style={{
+                  left: `${100 * placement.x / columns}%`, top: `${100 * placement.y / rows}%`,
+                  width: `${100 * placement.columns / columns}%`, height: `${100 * placement.rows / rows}%`,
+                }} />
+            ))}
+            <span aria-hidden="true" className="campus-player" style={{
+              width: `${100 / columns}%`, height: `${100 / rows}%`,
+              transform: `translate(${position.x * 100}%, ${position.y * 100}%)`,
+            }}>
+              <HikariSprite facing={facing} x={position.x} y={position.y} />
+            </span>
+          </div>
+        </div>
       </div>
       <p className="campus-prompt" id="campus-interaction" role="status">
         {object ? <>{canInteract && <><kbd>F</kbd> · </>}{object.label}{status ? ` · ${status}` : quote ? ` · ${quote}` : ""}</>

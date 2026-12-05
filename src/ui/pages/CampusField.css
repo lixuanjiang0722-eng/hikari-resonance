@@ -1,0 +1,55 @@
+.campus-board--illustrated .campus-tile--lawn {
+  background:
+    radial-gradient(ellipse at 22% 26%, #90a27877 0 7%, transparent 10%),
+    radial-gradient(ellipse at 81% 78%, #354e3963 0 8%, transparent 11%),
+    linear-gradient(128deg, #718665, #617453);
+  box-shadow: none;
+}
+.campus-board--illustrated .campus-tile--lawn:nth-child(3n) {
+  background-color: #6b815e;
+  background-blend-mode: soft-light, darken, normal;
+}
+.campus-scenery--terracePlanter { background-position: 100% 0; }
+
+.campus-scenery--pavilion,
+.campus-scenery--bench,
+.campus-scenery--kiosk {
+  background: none;
+}
+.campus-scenery--pavilion::before,
+.campus-scenery--pavilion::after,
+.campus-scenery--bench::before,
+.campus-scenery--kiosk::before {
+  content: "";
+  position: absolute;
+}
+.campus-scenery--pavilion::before {
+  inset: 3% 6% 40%;
+  background: linear-gradient(164deg, #6e9790 0 39%, #426b61 40% 72%, #335451 73% 88%, #c1a77a 89%);
+  clip-path: polygon(50% 0, 100% 79%, 91% 100%, 9% 100%, 0 79%);
+  z-index: 1;
+}
+.campus-scenery--pavilion::after {
+  inset: 45% 13% 6%;
+  border-bottom: .28rem double #d0ad7e;
+  background:
+    linear-gradient(90deg, #ddc19d 0 12%, transparent 12% 88%, #a5876c 88%),
+    linear-gradient(0deg, #8b7059 0 25%, #53454bba 26% 40%, transparent 41%);
+}
+.campus-scenery--bench::before {
+  inset: 28% 10% 12%;
+  border-bottom: .2rem solid #564d4d;
+  border-radius: .2rem;
+  background:
+    repeating-linear-gradient(#a97a53 0 15%, #81593f 15% 23%) top / 100% 66% no-repeat,
+    linear-gradient(90deg, transparent 4%, #605050 4% 15%, transparent 15% 84%, #605050 84% 96%, transparent 96%);
+}
+.campus-scenery--kiosk::before {
+  inset: 11% 22% 16%;
+  border: .22rem solid #826e57;
+  border-bottom-width: .32rem;
+  border-radius: .2rem;
+  background:
+    linear-gradient(28deg, transparent 39%, #c5ac73 40% 48%, transparent 49% 62%, #d2b37d 63% 70%, transparent 71%),
+    linear-gradient(125deg, #405f59, #61725f);
+}

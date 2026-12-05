@@ -156,3 +156,49 @@ it("keeps other world actions off the screen during the 207 conversation", async
   expect(screen.getByText("行动菜单与路线")).toBeVisible();
   expect(screen.getByLabelText(/^207 宿舍地图/)).toHaveFocus();
 });
+
+it("keeps a pinned destination while the player walks to a different campus scene", async () => {
+  const opening = "2025-09-05T09:00:00+08:00";
+  const slot = { id: "route-slot", name: "校园散步", version: 1, compatible: true,
+    createdAt: opening, savedAt: opening, worldTime: opening, timezone: "Asia/Shanghai" };
+  const gate: NonNullable<SaveOverview["active"]> = {
+    id: slot.id, revision: 0, kannaMeeting: null, pending: null,
+    characterName: "白川光", birthDate: "2007-07-22", age: 18, systemTime: opening,
+    academicPlan: null, events: [], items: [], todos: [], openingGoal: null,
+    openingProgress: { registered: true, housed: true },
+    state: {
+      locationId: "campus_gate", locationName: "学院正门", worldTime: opening,
+      timezone: slot.timezone, dormId: "campus_room207", weather: "cloudy",
+      awakening: "not_awakened", walletMinor: 240000, currency: "SGY",
+    },
+    offers: [{ id: "move:campus_teaching", action: { kind: "move", target: "campus_teaching" },
+      label: "前往主教学楼", seconds: 480, costMinor: 0, blocked: null }],
+    routes: [{ destinationId: "campus_library", destinationName: "学院图书馆", seconds: 780,
+      stops: ["主教学楼", "学院图书馆"], firstOfferId: "move:campus_teaching" }],
+  };
+  vi.mocked(gameSaves.list).mockResolvedValueOnce({ slots: [slot], active: gate }).mockResolvedValue({
+    slots: [slot], active: {
+      ...gate, revision: 1, state: { ...gate.state, locationId: "campus_teaching", locationName: "主教学楼" },
+      offers: [{ id: "move:campus_library", action: { kind: "move", target: "campus_library" },
+        label: "前往学院图书馆", seconds: 300, costMinor: 0, blocked: null }],
+      routes: [{ ...gate.routes[0], seconds: 300, stops: ["学院图书馆"], firstOfferId: "move:campus_library" }],
+    },
+  });
+  const user = userEvent.setup();
+  render(<GameSavesPage />);
+  const picker = await screen.findByLabelText("探索路标");
+  await user.selectOptions(picker, "campus_library");
+  const board = screen.getByLabelText(/^校园步行地图/);
+  expect(board).toHaveFocus();
+  expect(screen.getByText("下一站 教学楼 · 共约 13 分钟")).toBeVisible();
+
+  await user.keyboard("{ArrowRight>13/}{ArrowUp>4/}");
+  expect(board).toHaveAttribute("data-position", "20,3");
+  expect(board).toHaveAttribute("data-camera-origin", "10,0");
+  await user.keyboard("f");
+  expect(await screen.findByRole("heading", { name: "主教学楼" })).toBeVisible();
+  expect(screen.getByLabelText("探索路标")).toHaveValue("campus_library");
+  expect(screen.getByText("下一站 图书馆 · 共约 5 分钟")).toBeVisible();
+  expect(gameSaves.perform).toHaveBeenLastCalledWith(slot.id, expect.any(String), 0,
+    { kind: "move", target: "campus_teaching" });
+});

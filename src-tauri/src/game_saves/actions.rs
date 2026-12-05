@@ -80,6 +80,7 @@ pub(crate) enum Action {
     Rest,
     Meal,
     Practice,
+    ReadLibrary,
     MeetKanna(KannaChoice),
 }
 
@@ -184,6 +185,7 @@ impl Evaluation {
             }
             "campus_canteen" => actions.push(Action::Meal),
             "campus_practice" => actions.push(Action::Practice),
+            "campus_library" => actions.push(Action::ReadLibrary),
             _ => {}
         }
         actions.extend(
@@ -305,6 +307,12 @@ impl Evaluation {
                 }
                 ("practice".into(), "登记并练琴".into(), 45, 0)
             }
+            Action::ReadLibrary => {
+                if place != "campus_library" {
+                    blocked = Some("需在学院图书馆阅读".into());
+                }
+                ("read_library".into(), "图书馆阅读".into(), 30, 0)
+            }
             Action::MeetKanna(choice) => {
                 let present = (9..21).contains(&now.time().hour());
                 if place != "campus_room207" || !self.state.housed || self.state.met_kanna {
@@ -347,7 +355,10 @@ impl Evaluation {
             }
         };
         if blocked.is_none()
-            && matches!(action, Action::Register | Action::Meal | Action::Practice)
+            && matches!(
+                action,
+                Action::Register | Action::Meal | Action::Practice | Action::ReadLibrary
+            )
             && location(place).is_some_and(|node| {
                 !is_open(node, now) || !is_open(node, now + Duration::minutes(minutes))
             })

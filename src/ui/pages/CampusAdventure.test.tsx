@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import openingMap from "../../../src-tauri/canon/opening-map-v1.json";
 import type { ActionOffer, CurrentGame } from "../../data/gameSaves";
 import { CampusAdventure } from "./CampusAdventure";
-import { campusScenes } from "./campusScenes";
+import { campusScenes, type CampusScene } from "./campusScenes";
 import type { CampusDeskKind } from "./CampusDesk";
 
 const guide = { guideEnabled: true, onGuideChange: () => {}, onDeskChange: () => {} };
@@ -43,7 +43,7 @@ it("keeps every campus map entrance reachable and aligned with Rust's routes", (
       visited.add(`${x},${y}`);
       for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
         const tile = scene.rows[y + dy]?.[x + dx];
-        if (tile === "." || tile === "@") pending.push([x + dx, y + dy]);
+        if (tile === "." || tile === "@" || tile === "Y") pending.push([x + dx, y + dy]);
         else if (tile && tile in scene.objects) touchable.add(tile);
       }
     }
@@ -65,7 +65,11 @@ it("walks around campus fixtures and lets F select only a nearby open route", as
     id: "move:campus_registration", action: { kind: "move", target: "campus_registration" },
     label: "前往新生报到大厅", costMinor: 0, seconds: 360, blocked: "抵达时目的地未开放",
   };
-  const scene = campusScenes.campus_gate!;
+  const scene: CampusScene = {
+    palette: "garden",
+    rows: ["##########", "#R.......#", "#.gg.....#", "#..@.....#", "##########"],
+    objects: { R: { label: toRegistration.label, caption: "报到大厅", destination: "campus_registration" } },
+  };
   const { rerender } = render(<CampusAdventure {...guide} scene={scene} game={{ ...game, offers: [toRegistration] }}
     busy={false} onAction={onAction} />);
   const region = within(screen.getByRole("region", { name: "校园探索" }));
@@ -73,13 +77,11 @@ it("walks around campus fixtures and lets F select only a nearby open route", as
   expect(board).toHaveFocus();
   expect(board.querySelector(".hikari-sprite--up")).toBeInTheDocument();
   await user.keyboard("f{ArrowDown}{ArrowUp}");
-  expect(board).toHaveAttribute("data-position", "7,6");
-  await user.keyboard("{ArrowLeft}");
-  expect(board).toHaveAttribute("data-position", "7,6");
+  expect(board).toHaveAttribute("data-position", "3,3");
+  await user.keyboard("{ArrowLeft>2/}");
+  expect(board).toHaveAttribute("data-position", "1,3");
   expect(board.querySelector(".hikari-sprite--left")).toBeInTheDocument();
-  await user.keyboard("{ArrowDown}{ArrowLeft>5/}{ArrowUp}");
-  expect(board).toHaveAttribute("data-position", "2,6");
-  await user.keyboard("{ArrowLeft}{ArrowUp>5/}f");
+  await user.keyboard("{ArrowUp}f");
   expect(region.getByRole("status")).toHaveTextContent("抵达时目的地未开放");
   expect(onAction).not.toHaveBeenCalled();
   const open = { ...toRegistration, blocked: null };
@@ -207,4 +209,113 @@ it("shows dorm prerequisites and acknowledges a key only after loading it from t
   }} onAction={onAction} />);
   expect(desk.getByRole("status")).toHaveTextContent("207 宿舍钥匙在随身物品里");
   expect(desk.queryByRole("button", { name: "确认入住" })).not.toBeInTheDocument();
+});
+
+const teachingMove: ActionOffer = {
+  id: "move:campus_teaching", action: { kind: "move", target: "campus_teaching" },
+  label: "前往主教学楼", seconds: 480, costMinor: 0, blocked: null,
+};
+const libraryMove: ActionOffer = {
+  id: "move:campus_library", action: { kind: "move", target: "campus_library" },
+  label: "前往图书馆", seconds: 300, costMinor: 0, blocked: null,
+};
+const libraryRoute = {
+  destinationId: "campus_library", destinationName: "学院图书馆", seconds: 780,
+  stops: ["主教学楼", "学院图书馆"], firstOfferId: teachingMove.id,
+};
+
+function WaypointPlaythrough({ current, onAction }: { current: CurrentGame; onAction(offer: ActionOffer): void }) {
+  const [pin, setPin] = useState<{ id: string; name?: string }>();
+  return <CampusAdventure {...guide} key={current.state.locationId}
+    scene={campusScenes[current.state.locationId]!} game={current} busy={false} onAction={onAction}
+    waypointId={pin?.id} waypointName={pin?.name}
+    onWaypointChange={(id, name) => setPin(id ? { id, name } : undefined)} />;
+}
+
+it("pins a reachable destination without moving and follows its current legal first leg", async () => {
+  const user = userEvent.setup();
+  const onAction = vi.fn();
+  const current: CurrentGame = { ...game, routes: [libraryRoute], offers: [teachingMove] };
+  const { rerender } = render(<WaypointPlaythrough current={current} onAction={onAction} />);
+  const picker = screen.getByLabelText("探索路标");
+  await user.selectOptions(picker, "campus_library");
+  expect(picker).toHaveValue("campus_library");
+  expect(screen.getByText(/^下一站 教学楼/)).toBeVisible();
+  expect(screen.getByLabelText(/^校园步行地图/).querySelector(".campus-tile--waypoint")).toHaveTextContent("教学楼");
+  expect(onAction).not.toHaveBeenCalled();
+
+  const inTeaching: CurrentGame = {
+    ...current, state: { ...game.state, locationId: "campus_teaching", locationName: "主教学楼" },
+    routes: [{ ...libraryRoute, seconds: 300, firstOfferId: libraryMove.id }], offers: [libraryMove],
+  };
+  rerender(<WaypointPlaythrough current={inTeaching} onAction={onAction} />);
+  expect(screen.getByLabelText("探索路标")).toHaveValue("campus_library");
+  expect(screen.getByText(/^下一站 图书馆/)).toBeVisible();
+  rerender(<WaypointPlaythrough current={{
+    ...inTeaching, offers: [{ ...libraryMove, blocked: "目的地已经关闭" }],
+  }} onAction={onAction} />);
+  expect(screen.getByText("暂时没有通往学院图书馆的开放路线")).toBeVisible();
+  expect(screen.getByLabelText(/^校园步行地图/).querySelector(".campus-tile--waypoint")).toBeNull();
+  rerender(<WaypointPlaythrough current={{ ...inTeaching, offers: [], routes: [] }} onAction={onAction} />);
+  expect(screen.getByText("暂时没有通往学院图书馆的开放路线")).toBeVisible();
+  expect(screen.getByLabelText("探索路标")).toHaveValue("campus_library");
+
+  rerender(<WaypointPlaythrough current={{
+    ...inTeaching, routes: [], offers: [],
+    state: { ...inTeaching.state, locationId: "campus_library", locationName: "学院图书馆" },
+  }} onAction={onAction} />);
+  expect(screen.getByText("已到达 学院图书馆")).toBeVisible();
+  await user.selectOptions(screen.getByLabelText("探索路标"), "");
+  expect(screen.queryByText("已到达 学院图书馆")).not.toBeInTheDocument();
+  expect(onAction).not.toHaveBeenCalled();
+});
+
+it("follows the player across a larger map, clamping the viewport at world edges", async () => {
+  const user = userEvent.setup();
+  const onAction = vi.fn();
+  const floor = `#${".".repeat(23)}#`;
+  const wall = "#".repeat(25);
+  const scene: CampusScene = {
+    palette: "garden",
+    rows: [
+      wall, `#@Y${".".repeat(21)}#`, ...Array<string>(9).fill(floor),
+      `#${".".repeat(22)}D#`, wall,
+    ],
+    objects: { D: { label: "前往主教学楼", caption: "教学楼", destination: "campus_teaching" } },
+  };
+  render(<CampusAdventure {...guide} scene={scene} game={{ ...game, offers: [teachingMove] }}
+    busy={false} onAction={onAction} />);
+  const board = screen.getByLabelText(/^校园步行地图/);
+  expect(board).toHaveAttribute("data-camera-origin", "0,0");
+  expect(board.querySelector(".campus-world")).toHaveStyle({ width: `${100 * 25 / 15}%` });
+  await user.keyboard("{ArrowRight}");
+  expect(board).toHaveAttribute("data-position", "2,1");
+  await user.keyboard("{ArrowRight>20/}{ArrowDown>10/}");
+  expect(board).toHaveAttribute("data-position", "22,11");
+  expect(board).toHaveAttribute("data-camera-origin", "10,4");
+  expect(onAction).not.toHaveBeenCalled();
+  await user.keyboard("f");
+  expect(onAction).toHaveBeenCalledExactlyOnceWith(teachingMove);
+});
+
+it("shows the real library reading quote and submits the offered action only on interaction", async () => {
+  const user = userEvent.setup();
+  const onAction = vi.fn();
+  const read: ActionOffer = {
+    id: "read_library", action: { kind: "read_library" }, label: "在阅览区阅读",
+    seconds: 1800, costMinor: 0, blocked: null,
+  };
+  const current: CurrentGame = {
+    ...game, offers: [read],
+    state: { ...game.state, locationId: "campus_library", locationName: "学院图书馆" },
+  };
+  render(<CampusAdventure {...guide} scene={campusScenes.campus_library!}
+    game={current} busy={false} onAction={onAction} />);
+  await user.keyboard("f");
+  expect(onAction).not.toHaveBeenCalled();
+  await user.keyboard("{ArrowUp}");
+  expect(screen.getByRole("status")).toHaveTextContent("F · 在阅览区阅读 · 30 分钟");
+  expect(onAction).not.toHaveBeenCalled();
+  await user.keyboard("f");
+  expect(onAction).toHaveBeenCalledExactlyOnceWith(read);
 });
