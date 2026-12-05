@@ -42,4 +42,4 @@ npm ci
 npm run tauri build -- --no-bundle --config src-tauri/tauri.playable-preview.conf.json
 ```
 
-Open `hikari-resonance-playable.exe` from the Cargo release output and select **开始或继续游戏**. The preview stores its data in its own application data directory under `com.hikari.resonance.playable` and starts with its own save list.
+Open `hikari-resonance-playable.exe` from the Cargo release output and select **开始或继续游戏**. The preview stores its data in its own application data directory under `com.hikari.resonance.playable` and starts with its own save list. Opening the preview again restores the existing window.
