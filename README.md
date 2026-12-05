@@ -33,3 +33,13 @@ The editable minimal canon lives in `src-tauri/canon/world.json`. It provides st
 
 The local SQLite `world_id` identifies this installation's persistent world and is intentionally separate from the stable canon `worldId`. Migration `0002_world_clock.sql` stores their association together with the real/world clock anchors, timezone and UTC offset, running/paused mode, rate, debug offset, previous/last open timestamps, and the last simulated world timestamp. The current implementation advances at 1:1 real time; React polls the Rust World Engine and never owns the canonical clock.
 
+## Standalone Windows preview
+
+Build the preview with the frontend embedded in the executable.
+
+```text
+npm ci
+npm run tauri build -- --no-bundle --config src-tauri/tauri.playable-preview.conf.json
+```
+
+Open `hikari-resonance-playable.exe` from the Cargo release output and select **开始或继续游戏**. The preview stores its data in its own application data directory under `com.hikari.resonance.playable` and starts with its own save list.

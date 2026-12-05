@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PageId, WorldStatus } from "../domain/models";
 import { worldGateway } from "../data/gateway";
-import { ErrorState, PageHeader, Panel, StatusBadge, Toast } from "./components";
+import { Button, ErrorState, PageHeader, Panel, StatusBadge, Toast } from "./components";
 import { TasksPage } from "./pages/TasksPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { GamePracticePage } from "./pages/GamePracticePage";
@@ -292,6 +292,10 @@ export function App() {
             title={current.title}
             description={current.body}
           />}
+          {page === "home" && <Button variant="primary" onClick={() => {
+            startupHandled.current = true;
+            setPage("saves");
+          }}>开始或继续游戏</Button>}
           {page === "home" && <WorldStatusView status={world} error={worldError} timeFormat={preferences.preferences.timeFormat} />}
           {page === "tasks" && <TasksPage timeFormat={preferences.preferences.timeFormat} />}
           {page === "saves" && <GameSavesPage />}
