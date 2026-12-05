@@ -19,8 +19,14 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
   const created: SaveOverview = {
     slots: [slot],
     active: {
-      revision: 0, pending: null, events: [], offers: [
+      revision: 0, pending: null, events: [],
+      routes: [{
+        destinationId: "campus_library", destinationName: "学院图书馆", seconds: 780,
+        stops: ["主教学楼", "学院图书馆"], firstOfferId: "move:campus_teaching",
+      }],
+      offers: [
         { id: "move:campus_registration", action: { kind: "move", target: "campus_registration" }, label: "前往报到大厅", seconds: 360, costMinor: 0, blocked: null },
+        { id: "move:campus_teaching", action: { kind: "move", target: "campus_teaching" }, label: "前往主教学楼", seconds: 480, costMinor: 0, blocked: null },
         { id: "wait:one-day", action: { kind: "wait_one_day" }, label: "等待", seconds: 86400, costMinor: 0, blocked: null },
       ], id: slot.id, characterName: "白川光", birthDate: "2007-07-22", age: 18, systemTime,
       state: { worldTime: opening, timezone: slot.timezone, locationName: "学院正门",
@@ -55,6 +61,14 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
   await screen.findByText("已完成：等待");
   expect(gameSaves.perform).toHaveBeenLastCalledWith(slot.id, expect.any(String), 0,
     { kind: "wait_one_day" });
+  const routes = within(screen.getByRole("region", { name: "校园路线" }));
+  await user.selectOptions(routes.getByLabelText("规划校园路线"), "campus_library");
+  expect(routes.getByText("主教学楼 → 学院图书馆 · 预计 13 分钟")).toBeVisible();
+  expect(gameSaves.perform).toHaveBeenCalledTimes(2);
+  await user.click(routes.getByRole("button", { name: "下一段 · 前往主教学楼（8 分钟）" }));
+  await screen.findByText("已完成：前往主教学楼");
+  expect(gameSaves.perform).toHaveBeenLastCalledWith(slot.id, expect.any(String), 0,
+    { kind: "move", target: "campus_teaching" });
   await user.click(screen.getByRole("button", { name: "保存游戏" }));
   expect(await screen.findByText("已保存")).toBeInTheDocument();
   expect(gameSaves.save).toHaveBeenCalledWith(slot.id);

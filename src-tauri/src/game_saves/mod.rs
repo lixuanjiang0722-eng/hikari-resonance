@@ -1,7 +1,7 @@
 mod actions;
 mod allowance;
-mod practice;
 pub(crate) mod commands;
+mod practice;
 
 #[cfg(test)]
 mod action_tests;
@@ -107,6 +107,7 @@ pub(crate) struct CurrentGame {
     todos: Vec<String>,
     revision: i64,
     offers: Vec<actions::Offer>,
+    routes: Vec<actions::CampusRoute>,
     pending: Option<actions::PendingEvent>,
     events: Vec<actions::Event>,
 }
@@ -189,7 +190,7 @@ impl GameSaves {
                     .iter()
                     .map(|row| serde_json::from_str(row))
                     .collect::<std::result::Result<_, _>>()?;
-                let (revision, offers, pending, events) = actions::view(&mut tx, &id).await?;
+                let action_view = actions::view(&mut tx, &id).await?;
                 Some(CurrentGame {
                     id,
                     character_name: profile.identity.name,
@@ -199,10 +200,11 @@ impl GameSaves {
                     state,
                     items,
                     todos,
-                    revision,
-                    offers,
-                    pending,
-                    events,
+                    revision: action_view.revision,
+                    offers: action_view.offers,
+                    routes: action_view.routes,
+                    pending: action_view.pending,
+                    events: action_view.events,
                 })
             }
             _ => None,

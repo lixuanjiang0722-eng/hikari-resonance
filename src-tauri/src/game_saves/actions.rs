@@ -3,7 +3,7 @@ use chrono::{DateTime, Duration, NaiveTime, Utc};
 use chrono_tz::Tz;
 use serde::{Deserialize, Serialize};
 use sqlx::{FromRow, SqliteConnection};
-use std::sync::LazyLock;
+use std::{collections::BTreeMap, sync::LazyLock};
 
 static MAP: LazyLock<Map> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../canon/opening-map-v1.json"))
@@ -29,6 +29,28 @@ struct Edge {
     max: i64,
     fare: String,
     bidirectional: bool,
+}
+
+impl Edge {
+    fn destination_from(&self, place: &str) -> Option<&str> {
+        if self.a == place {
+            Some(&self.b)
+        } else if self.bidirectional && self.b == place {
+            Some(&self.a)
+        } else {
+            None
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct CampusRoute {
+    pub(super) destination_id: String,
+    destination_name: String,
+    pub(super) seconds: i64,
+    stops: Vec<String>,
+    pub(super) first_offer_id: String,
 }
 
 #[derive(Serialize, Deserialize, PartialEq, Eq, Clone, Debug)]
@@ -139,17 +161,73 @@ impl Evaluation {
             "campus_practice" => actions.push(Action::Practice),
             _ => {}
         }
-        for edge in &MAP.edges {
-            if edge.a == self.state.location_id {
-                actions.push(Action::Move(edge.b.clone()));
-            } else if edge.bidirectional && edge.b == self.state.location_id {
-                actions.push(Action::Move(edge.a.clone()));
-            }
-        }
+        actions.extend(
+            MAP.edges
+                .iter()
+                .filter_map(|edge| edge.destination_from(&self.state.location_id))
+                .map(|target| Action::Move(target.to_owned())),
+        );
         actions
             .into_iter()
             .map(|action| self.quote(action))
             .collect()
+    }
+
+    fn campus_routes(&self) -> Vec<CampusRoute> {
+        let Some(origin) = location(&self.state.location_id) else {
+            return Vec::new();
+        };
+        let mut routes = BTreeMap::new();
+        self.collect_routes(&mut vec![origin], self.now, &mut routes);
+        let mut routes: Vec<_> = routes.into_values().collect();
+        routes.sort_by(|a, b| (a.seconds, &a.destination_id).cmp(&(b.seconds, &b.destination_id)));
+        routes
+    }
+
+    fn collect_routes(
+        &self,
+        path: &mut Vec<&'static Location>,
+        departure: DateTime<Tz>,
+        routes: &mut BTreeMap<String, CampusRoute>,
+    ) {
+        let place = &path.last().expect("route contains its origin").id;
+        for target in MAP
+            .edges
+            .iter()
+            .filter_map(|edge| edge.destination_from(place))
+        {
+            let Some(destination) = location(target) else {
+                continue;
+            };
+            if path.iter().any(|stop| stop.id == destination.id) {
+                continue;
+            }
+
+            let step = self.quote_at(Action::Move(destination.id.clone()), place, departure);
+            if step.blocked.is_some() {
+                continue;
+            }
+            let arrival = departure + Duration::seconds(step.seconds);
+            let seconds = (arrival - self.now).num_seconds();
+            path.push(destination);
+            if routes
+                .get(&destination.id)
+                .is_none_or(|old| seconds < old.seconds)
+            {
+                routes.insert(
+                    destination.id.clone(),
+                    CampusRoute {
+                        destination_id: destination.id.clone(),
+                        destination_name: destination.name.clone(),
+                        seconds,
+                        stops: path.iter().skip(1).map(|stop| stop.name.clone()).collect(),
+                        first_offer_id: format!("move:{}", path[1].id),
+                    },
+                );
+            }
+            self.collect_routes(path, arrival, routes);
+            path.pop();
+        }
     }
 
     fn wait_seconds(&self, requested: i64) -> i64 {
@@ -162,7 +240,10 @@ impl Evaluation {
     }
 
     fn quote(&self, action: Action) -> Offer {
-        let place = self.state.location_id.as_str();
+        self.quote_at(action, &self.state.location_id, self.now)
+    }
+
+    fn quote_at(&self, action: Action, place: &str, now: DateTime<Tz>) -> Offer {
         let mut blocked = None;
         let (id, label, minutes, cost_minor) = match &action {
             Action::Look => ("look".into(), "查看环境".into(), 0, 0),
@@ -200,10 +281,10 @@ impl Evaluation {
                 ("practice".into(), "登记并练琴".into(), 45, 0)
             }
             Action::Move(target) => {
-                let edge = MAP.edges.iter().find(|edge| {
-                    (edge.a == place && edge.b == *target)
-                        || (edge.bidirectional && edge.b == place && edge.a == *target)
-                });
+                let edge = MAP
+                    .edges
+                    .iter()
+                    .find(|edge| edge.destination_from(place) == Some(target.as_str()));
                 let destination = location(target);
                 let minutes = match (edge, destination) {
                     (Some(edge), Some(destination)) if edge.fare == "none" => {
@@ -212,7 +293,7 @@ impl Evaluation {
                             && !self.state.housed
                         {
                             blocked = Some("完成入住后才可进入宿舍居住区".into());
-                        } else if !is_open(destination, self.now + Duration::minutes(minutes)) {
+                        } else if !is_open(destination, now + Duration::minutes(minutes)) {
                             blocked = Some("抵达时目的地未开放".into());
                         }
                         minutes
@@ -230,7 +311,7 @@ impl Evaluation {
         if blocked.is_none()
             && matches!(action, Action::Register | Action::Meal | Action::Practice)
             && location(place).is_some_and(|node| {
-                !is_open(node, self.now) || !is_open(node, self.now + Duration::minutes(minutes))
+                !is_open(node, now) || !is_open(node, now + Duration::minutes(minutes))
             })
         {
             blocked = Some("当前开放时段不足以完成此行动".into());
@@ -254,7 +335,7 @@ impl Evaluation {
             && self
                 .next
                 .as_ref()
-                .is_some_and(|event| self.now.timestamp() + seconds > event.due_at_epoch)
+                .is_some_and(|event| now.timestamp() + seconds > event.due_at_epoch)
         {
             blocked = Some("行动会越过待处理的玩家决定".into());
         }
@@ -284,10 +365,15 @@ fn is_open(node: &Location, time: DateTime<Tz>) -> bool {
         .is_some_and(|(start, end)| (start..=end).contains(&time.time()))
 }
 
-pub(super) async fn view(
-    db: &mut SqliteConnection,
-    id: &str,
-) -> Result<(i64, Vec<Offer>, Option<PendingEvent>, Vec<Event>)> {
+pub(super) struct ActionView {
+    pub(super) revision: i64,
+    pub(super) offers: Vec<Offer>,
+    pub(super) routes: Vec<CampusRoute>,
+    pub(super) pending: Option<PendingEvent>,
+    pub(super) events: Vec<Event>,
+}
+
+pub(super) async fn view(db: &mut SqliteConnection, id: &str) -> Result<ActionView> {
     let evaluation = Evaluation::read(db, id).await?;
     let events = sqlx::query_as(
         "SELECT id, label, world_time, cost_minor, credit_minor FROM game_events
@@ -296,12 +382,13 @@ pub(super) async fn view(
     .bind(id)
     .fetch_all(db)
     .await?;
-    Ok((
-        evaluation.state.revision,
-        evaluation.offers(),
-        evaluation.next,
+    Ok(ActionView {
+        revision: evaluation.state.revision,
+        offers: evaluation.offers(),
+        routes: evaluation.campus_routes(),
+        pending: evaluation.next,
         events,
-    ))
+    })
 }
 
 impl GameSaves {

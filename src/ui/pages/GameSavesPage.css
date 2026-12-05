@@ -7,3 +7,5 @@
 .game-save-facts dd { margin: .25rem 0 0; }
 .game-world-panel { padding: 1rem; }
 .game-action-option { display: grid; align-self: start; gap: .25rem; }
+.game-route-guide { display: grid; justify-items: start; gap: .55rem; margin-block: 1rem; }
+.game-route-guide p { margin: 0; }

@@ -431,3 +431,68 @@ async fn long_wait_honors_player_decision_and_settles_allowance_once() {
     assert_eq!(game.events.len(), 3);
     assert!(game.pending.is_some());
 }
+
+#[tokio::test]
+async fn campus_routes_respect_access_time_and_player_decisions() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = GameSaves::open(&dir.path().join("routes.sqlite3"))
+        .await
+        .unwrap();
+    store.create(SLOT, "路线档", None).await.unwrap();
+
+    let game = store.overview().await.unwrap().active.unwrap();
+    let dorm = game
+        .routes
+        .iter()
+        .find(|route| route.destination_id == "campus_dorm")
+        .unwrap();
+    assert_eq!(
+        (dorm.seconds, dorm.first_offer_id.as_str()),
+        (780, "move:campus_canteen")
+    );
+    assert!(!game
+        .routes
+        .iter()
+        .any(|route| route.destination_id == "campus_room207"));
+    assert!(game.events.is_empty());
+    assert_eq!(game.revision, 0);
+
+    let due = chrono::DateTime::parse_from_rfc3339("2025-09-05T09:10:00+08:00")
+        .unwrap()
+        .timestamp();
+    sqlx::query("INSERT INTO game_pending_events (save_id,id,due_at_epoch,label) VALUES (?, 'fixture', ?, '待决定')")
+        .bind(SLOT).bind(due).execute(&store.0).await.unwrap();
+    let game = store.overview().await.unwrap().active.unwrap();
+    assert!(game
+        .routes
+        .iter()
+        .any(|route| route.destination_id == "campus_canteen"));
+    assert!(!game
+        .routes
+        .iter()
+        .any(|route| route.destination_id == "campus_dorm"));
+
+    sqlx::query("DELETE FROM game_pending_events WHERE save_id = ?")
+        .bind(SLOT)
+        .execute(&store.0)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE game_state SET world_time = '2025-09-05T20:24:00+08:00' WHERE save_id = ?")
+        .bind(SLOT)
+        .execute(&store.0)
+        .await
+        .unwrap();
+    let game = store.overview().await.unwrap().active.unwrap();
+    assert!(!game
+        .routes
+        .iter()
+        .any(|route| route.destination_id == "campus_canteen"));
+    assert!(!game
+        .routes
+        .iter()
+        .any(|route| route.destination_id == "campus_dorm"));
+    assert!(game
+        .routes
+        .iter()
+        .any(|route| route.destination_id == "campus_practice"));
+}
