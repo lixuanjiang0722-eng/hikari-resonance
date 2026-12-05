@@ -37,7 +37,10 @@ it("walks to the room door with collision and commits entry only after interacti
   await user.keyboard("{ArrowUp>2/}{ArrowRight>8/}");
   expect(map).toHaveAttribute("data-position", "10,2");
   expect(onAction).not.toHaveBeenCalled();
+  expect(screen.getByRole("status")).toHaveTextContent("F · 进入 207");
   await user.keyboard("e");
+  expect(onAction).not.toHaveBeenCalled();
+  await user.keyboard("f");
   expect(onAction).toHaveBeenCalledExactlyOnceWith(door);
 });
 
@@ -46,7 +49,7 @@ it("waits for the player to choose a line and shows the saved conversation", asy
   const onAction = vi.fn();
   const { rerender } = render(<DormAdventure location="campus_room207" game={sceneGame([greeting])}
     busy={false} onAction={onAction} />);
-  await user.keyboard("{ArrowUp}{ArrowRight>4/}e");
+  await user.keyboard("{ArrowUp}{ArrowRight>4/}f");
   const dialog = within(screen.getByRole("region", { name: "栞奈的对话" }));
   expect(onAction).not.toHaveBeenCalled();
   await user.click(dialog.getByRole("button", { name: /我是白川光/ }));

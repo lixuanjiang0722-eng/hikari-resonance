@@ -88,3 +88,14 @@
 }
 .dorm-dialogue h4 { margin: 0; color: #e7c6f7; }
 .dorm-controls button { min-width: 2.7rem; }
+
+.dorm-tile--interactive { outline: 2px solid #f4c989; outline-offset: -2px; }
+.dorm-adventure kbd {
+  padding: .08rem .4rem;
+  border: 1px solid #a87c62;
+  border-radius: .25rem;
+  background: #503745;
+  color: #ffe3b5;
+  font: inherit;
+  font-weight: 700;
+}

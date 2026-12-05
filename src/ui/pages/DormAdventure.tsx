@@ -59,9 +59,10 @@ const tileNames: Record<string, string> = {
   "#": "wall", B: "bed", T: "desk", C: "closet", W: "window", D: "door", S: "stairs", N: "notice",
 };
 
-type Nearby =
+type Nearby = { point: Point } & (
   | { kind: "move"; label: string; destination: string }
-  | { kind: "notice" | "talk"; label: string };
+  | { kind: "notice" | "talk"; label: string }
+);
 
 export function DormAdventure({ location, game, busy, onAction }: {
   location: DormLocation;
@@ -107,11 +108,11 @@ export function DormAdventure({ location, game, busy, onAction }: {
     for (const point of near) {
       switch (tileAt(point)) {
         case "D": return inRoom
-          ? { kind: "move", label: "回到走廊", destination: "campus_dorm_floor2" }
-          : { kind: "move", label: "进入 207", destination: "campus_room207" };
-        case "S": return { kind: "move", label: "走下楼梯", destination: "campus_dorm" };
-        case "N": return { kind: "notice", label: "查看公告栏" };
-        case "K": if (kannaPresent) return { kind: "talk", label: "和栞奈说话" };
+          ? { point, kind: "move", label: "回到走廊", destination: "campus_dorm_floor2" }
+          : { point, kind: "move", label: "进入 207", destination: "campus_room207" };
+        case "S": return { point, kind: "move", label: "走下楼梯", destination: "campus_dorm" };
+        case "N": return { point, kind: "notice", label: "查看公告栏" };
+        case "K": if (kannaPresent) return { point, kind: "talk", label: "和栞奈说话" };
       }
     }
     return undefined;
@@ -139,7 +140,7 @@ export function DormAdventure({ location, game, busy, onAction }: {
       event.preventDefault();
       const [dx, dy] = directions[key as keyof typeof directions];
       move(dx, dy);
-    } else if (key === "e" || key === "Enter") {
+    } else if (key === "f" || key === "Enter") {
       event.preventDefault();
       if (!event.repeat) interact();
     }
@@ -149,20 +150,25 @@ export function DormAdventure({ location, game, busy, onAction }: {
     <section className="dorm-adventure" aria-label="宿舍探索">
       <div className="dorm-scene-title">
         <h3>{map.title}</h3>
-        <span>方向键移动 · E 互动</span>
+        <span>方向键移动 · F 互动</span>
       </div>
       <div className="dorm-board" aria-label={`${map.title}地图，白川光在第 ${player.x + 1} 列第 ${player.y + 1} 行`}
         aria-describedby="dorm-interaction" tabIndex={0} ref={board} onKeyDown={handleKeys}
         data-position={`${player.x},${player.y}`}>
-        {map.rows.flatMap((row, y) => Array.from(row, (tile, x) => (
-          <span key={`${x},${y}`} aria-hidden="true" className={`dorm-tile dorm-tile--${tileNames[tile] ?? "floor"}`}>
-            {tile === "D" && <span className="dorm-map-sign">{inRoom ? "出口" : "207"}</span>}
-            {tile === "S" && <span className="dorm-map-sign">楼梯</span>}
-            {tile === "N" && <span className="dorm-map-sign">公告</span>}
-            {tile === "K" && kannaPresent && <span className="dorm-person dorm-person--kanna"><b>栞奈</b></span>}
-            {player.x === x && player.y === y && <span className={`dorm-person dorm-person--hikari dorm-person--${facing}`}><b>光</b></span>}
-          </span>
-        )))}
+        {map.rows.flatMap((row, y) => Array.from(row, (tile, x) => {
+          const highlighted = !panel && canInteract && !busy
+            && nearby?.point.x === x && nearby.point.y === y;
+          return (
+            <span key={`${x},${y}`} aria-hidden="true"
+              className={`dorm-tile dorm-tile--${tileNames[tile] ?? "floor"}${highlighted ? " dorm-tile--interactive" : ""}`}>
+              {tile === "D" && <span className="dorm-map-sign">{inRoom ? "出口" : "207"}</span>}
+              {tile === "S" && <span className="dorm-map-sign">楼梯</span>}
+              {tile === "N" && <span className="dorm-map-sign">公告</span>}
+              {tile === "K" && kannaPresent && <span className="dorm-person dorm-person--kanna"><b>栞奈</b></span>}
+              {player.x === x && player.y === y && <span className={`dorm-person dorm-person--hikari dorm-person--${facing}`}><b>光</b></span>}
+            </span>
+          );
+        }))}
       </div>
       {panel ? <section ref={conversation} tabIndex={-1} aria-label={panel === "notice" ? "走廊公告" : "栞奈的对话"}
         className="dorm-dialogue" onKeyDown={event => {
@@ -193,7 +199,9 @@ export function DormAdventure({ location, game, busy, onAction }: {
         <Button type="button" disabled={busy} variant="ghost" onClick={() => setPanel(null)}>回到地图</Button>
       </section> : <>
         <p id="dorm-interaction" role="status">
-          {passage?.blocked ?? nearby?.label ?? (inRoom ? "靠近人物或房门互动。" : "沿走廊往里走，找到 207。")}
+          {canInteract && !busy
+            ? <><kbd>F</kbd> · {nearby?.label}</>
+            : passage?.blocked ?? nearby?.label ?? (inRoom ? "靠近人物或房门互动。" : "沿走廊往里走，找到 207。")}
         </p>
         <div className="dorm-controls">
           {([
@@ -202,7 +210,7 @@ export function DormAdventure({ location, game, busy, onAction }: {
           ] as const).map(([arrow, label, dx, dy]) => (
             <Button key={label} disabled={busy} aria-label={label} onClick={() => move(dx, dy)}>{arrow}</Button>
           ))}
-          <Button disabled={!canInteract || busy} variant="primary" onClick={interact}>
+          <Button disabled={!canInteract || busy} variant="primary" aria-keyshortcuts="F Enter" onClick={interact}>
             {nearby?.label ?? "互动"}
           </Button>
           {inRoom && meeting && <Button variant="ghost" onClick={() => setPanel("talk")}>回看初次见面</Button>}
