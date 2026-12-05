@@ -64,11 +64,15 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
         worldTime: "2025-10-01T00:00:00+08:00", costMinor: 0, creditMinor: 180000 }],
     },
   });
-  await user.click(screen.getByRole("button", { name: /前往报到大厅/ }));
+  expect(screen.getByRole("region", { name: "校园探索" })).toBeVisible();
+  expect(screen.getByText("行动菜单与路线").closest("details")).not.toHaveAttribute("open");
+  expect(screen.getByLabelText(/^校园步行地图/)).toHaveFocus();
+  await user.keyboard("{ArrowLeft>6/}{ArrowUp>6/}f");
   await screen.findByText("已完成：前往报到大厅");
   expect(screen.getByText(/家庭生活费到账 · 入账 1800.00 SGY/)).toBeInTheDocument();
   expect(gameSaves.perform).toHaveBeenCalledWith(slot.id, expect.any(String), 0,
     { kind: "move", target: "campus_registration" });
+  await user.click(screen.getByText("行动菜单与路线"));
   await user.click(screen.getByRole("button", { name: "等待 · 24 小时" }));
   await screen.findByText("已完成：等待");
   expect(gameSaves.perform).toHaveBeenLastCalledWith(slot.id, expect.any(String), 0,
