@@ -76,3 +76,16 @@ Asset type: original top-down 2D JRPG controllable player sprite sheet for Hikar
 Create an original transparent RGBA PNG game props atlas for Hikari Resonance, a 2D pixel-art JRPG about a music college. EXACT 2 BY 2 equal-cell grid on a SQUARE canvas. True alpha, no background of any kind. One isolated prop per quadrant, large enough to fill about 82 percent of its cell and visually centered strictly inside its own quadrant, clear gaps between quadrants. Slight overhead oblique camera matching a top-down portable-console JRPG with relaxed early autumn campus atmosphere. Top-left: broad oval stone plaza fountain, pale warm stone masonry basin, muted turquoise water, small central tier with pixel glints and a modest rising jet, isolated. Top-right: a compact rectangular ornamental landscaped bed with two lush dark sage-green shade trees and a patch of cream and dusty mauve flowers framed by a clean low stone border, isolated. Bottom-left: an isolated two-column university building entrance porch facing the viewer, with shallow bronze awning and timber double doors in a limestone arch, understated Georgian music college design, no signs or surroundings. Bottom-right: an isolated formal wrought-iron campus gate with two limestone pillars and graceful bronze accents, front view from the same slightly elevated angle, no lettering. Muted sage, dusty violet, slate teal, and warm ivory stone. Carefully placed crisp pixel clusters, rich shadows, small readable silhouettes, consistent lighting and perspective. No scene floor beyond the subject footprints, no characters, no text, no watermark, no frame lines, no grid marks. Do not mix or overlap quadrants.
 
 </details>
+
+### 报到与入住柜台
+
+靠近报到大厅或宿舍服务台按 F，步行地图切换到柜台场景。行动菜单也打开同一场景。柜台显示后端当前报价或受限原因，只有确认按钮才提交行动。成功反馈来自存档待办和物品列表，关闭场景回到原本所在地图格。无需数据库迁移。
+
+两处背景使用内置 ImageGen 生成，运行版为缩放后的双场景图集。
+
+<details>
+<summary>柜台背景生成提示词</summary>
+
+Create one SQUARE color illustration atlas arranged as EXACT TWO stacked panoramic panels, upper half precisely rows 0%–50%, lower half 50%–100%. No frames, no borders, no gutters, no characters, no text, no legible lettering. Original 2D JRPG / visual novel environment art for Hikari Resonance, muted dusk-lavender shadows, slate teal highlights, aged warm ivory, subtle crisp pixel-painted texture like detailed original indie pixel scene art, soft September morning window light. TOP HALF: facing the welcoming freshman registration counter of a collegiate conservatory, aged brass rail, high arched windows and light cream wall, two open ledger books and blank card stand on counter, glimpses of a columned hall. BOTTOM HALF: facing a smaller intimate second location, student residence service counter, wood and plum tones, tidy grid of wood key cubbies in the background, small softly glowing lamp, papers and simple leafy pot. Both eye-level viewpoints with the counter occupying lower third of each panel, beautiful depth, material texture, atmospheric shadows, clearly distinct settings. Each half stands alone as a full-bleed wide game backdrop. Keep every detail strictly within its own half, no objects crossing the exact center dividing line.
+
+</details>

@@ -16,6 +16,8 @@ async fn campus_playthrough_persists_and_retries_do_not_reapply() {
     store.create(SLOT, "开局", None).await.unwrap();
     let opening = store.overview().await.unwrap().active.unwrap();
     assert_eq!(opening.opening_goal, Some(OpeningGoal::Register));
+    assert!(!opening.opening_progress.registered);
+    assert!(!opening.opening_progress.housed);
     assert!(store
         .perform(SLOT, "teleport", 0, walk("campus_room207"))
         .await
@@ -59,6 +61,8 @@ async fn campus_playthrough_persists_and_retries_do_not_reapply() {
     assert_eq!(before.state.wallet_minor, 238_500);
     assert_eq!(before.todos, ["宿舍入住"]);
     assert_eq!(before.opening_goal, Some(OpeningGoal::CheckIn));
+    assert!(before.opening_progress.registered);
+    assert!(!before.opening_progress.housed);
     assert_eq!(before.items.len(), 7);
     assert!(store
         .perform(SLOT, "blocked", 8, walk("campus_dorm_floor2"))
@@ -99,6 +103,8 @@ async fn campus_playthrough_persists_and_retries_do_not_reapply() {
     assert_eq!(resumed.events.len(), 12);
     assert!(resumed.todos.is_empty());
     assert_eq!(resumed.opening_goal, None);
+    assert!(resumed.opening_progress.registered);
+    assert!(resumed.opening_progress.housed);
     assert_eq!(
         resumed
             .items

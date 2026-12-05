@@ -6,6 +6,7 @@ import { formatDuration } from "../formatters/duration";
 import { DormAdventure, isDormLocation } from "./DormAdventure";
 import { CampusAdventure } from "./CampusAdventure";
 import { campusScenes } from "./campusScenes";
+import { deskIsComplete, isCampusDesk, type CampusDeskKind } from "./CampusDesk";
 import { GameAcademicPlan } from "./GameAcademicPlan";
 import "./GameSavesPage.css";
 
@@ -55,6 +56,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
   const dormLocation = isDormLocation(state.locationId) ? state.locationId : null;
   const scene = campusScenes[state.locationId];
   const [guideEnabled, setGuideEnabled] = useState(true);
+  const [desk, setDesk] = useState<CampusDeskKind>();
   const lastLocation = useRef<string | undefined>(undefined);
   const from = lastLocation.current;
   useEffect(() => {
@@ -64,7 +66,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
     ["角色", `${game.characterName} · ${game.age} 岁（${game.birthDate}）`],
     ["现实时间（读取时）", localTime(game.systemTime)],
     ["天气", state.weather === "cloudy" ? "多云" : state.weather],
-    ["宿舍", state.dormId === "campus_room207" ? "207 · 已分配" : state.dormId],
+    ["宿舍", state.dormId === "campus_room207" ? `207 · ${game.openingProgress.housed ? "已入住" : "已分配"}` : state.dormId],
     ["状态", state.awakening === "not_awakened" ? "未觉醒" : state.awakening],
     ["余额", `${(state.walletMinor / 100).toFixed(2)} 元 ${state.currency}`],
     ["存档版本", `V${slot.version}`],
@@ -79,21 +81,28 @@ function CurrentSave({ game, slot, busy, onAction }: {
       {dormLocation && <DormAdventure key={`${game.id}:${dormLocation}`} location={dormLocation}
         game={game} busy={busy} onAction={onAction} />}
       {scene && <CampusAdventure key={state.locationId} game={game} scene={scene}
-        from={from} busy={busy} onAction={onAction} guideEnabled={guideEnabled} onGuideChange={setGuideEnabled} />}
-      <details className="game-play-menu" open={!scene && !dormLocation ? true : undefined}>
+        from={from} busy={busy} onAction={onAction} guideEnabled={guideEnabled} onGuideChange={setGuideEnabled}
+        desk={desk} onDeskChange={setDesk} />}
+      {!desk && <details className="game-play-menu" open={!scene && !dormLocation ? true : undefined}>
         <summary>行动菜单与路线</summary>
         <div className="game-save-actions" aria-label="可选行动">
           {game.offers.filter(offer => offer.action.kind !== "meet_kanna"
-            && (!dormLocation || offer.action.kind !== "move")).map(offer => <div className="game-action-option" key={offer.id}>
-            <Button disabled={busy || Boolean(offer.blocked)} onClick={() => onAction(offer)}>
-              {offer.label}{offer.seconds > 0 && ` · ${formatDuration(offer.seconds)}`}
-              {offer.costMinor > 0 && ` · ${(offer.costMinor / 100).toFixed(2)} ${state.currency}`}
-            </Button>
-            {offer.blocked && <small>{offer.blocked}</small>}
-          </div>)}
+            && (!dormLocation || offer.action.kind !== "move")).map(offer => {
+            const kind = offer.action.kind;
+            const deskAction = scene && isCampusDesk(kind) ? kind : undefined;
+            const completed = deskAction && deskIsComplete(game, deskAction);
+            return <div className="game-action-option" key={offer.id}>
+              <Button disabled={busy || (!deskAction && Boolean(offer.blocked))}
+                onClick={() => deskAction ? setDesk(deskAction) : onAction(offer)}>
+                {offer.label}{!completed && offer.seconds > 0 && ` · ${formatDuration(offer.seconds)}`}
+                {offer.costMinor > 0 && ` · ${(offer.costMinor / 100).toFixed(2)} ${state.currency}`}
+              </Button>
+              {completed ? <small>已办理</small> : offer.blocked && <small>{offer.blocked}</small>}
+            </div>;
+          })}
         </div>
         {!dormLocation && <CampusRouteGuide key={game.id} game={game} busy={busy} onAction={onAction} />}
-      </details>
+      </details>}
       <dl className="game-save-facts">
         {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>

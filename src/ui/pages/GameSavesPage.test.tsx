@@ -41,7 +41,7 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
       ], id: slot.id, characterName: "白川光", birthDate: "2007-07-22", age: 18, systemTime,
       state: { worldTime: opening, timezone: slot.timezone, locationId: "campus_gate", locationName: "学院正门",
         weather: "cloudy", dormId: "campus_room207", awakening: "not_awakened", walletMinor: 240000, currency: "SGY" },
-      items: [], todos: ["新生报到", "宿舍入住"], openingGoal: "register",
+      items: [], todos: ["新生报到", "宿舍入住"], openingGoal: "register", openingProgress: { registered: false, housed: false },
     },
   };
   vi.mocked(gameSaves.list).mockResolvedValueOnce(empty).mockResolvedValue(created);

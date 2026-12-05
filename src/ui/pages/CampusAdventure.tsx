@@ -4,6 +4,7 @@ import { Button } from "../components";
 import { formatDuration } from "../formatters/duration";
 import type { CampusScene } from "./campusScenes";
 import { HikariSprite, type Facing } from "./HikariSprite";
+import { CampusDesk, deskIsComplete, isCampusDesk, type CampusDeskKind } from "./CampusDesk";
 import "./CampusAdventure.css";
 
 const directions = {
@@ -87,13 +88,17 @@ const tileStyles: Record<string, string> = {
   "#": "wall", g: "green", F: "fountain", b: "furniture", s: "shelf",
 };
 
-export function CampusAdventure({ game, scene, from, busy, onAction, guideEnabled, onGuideChange }: {
+export function CampusAdventure({
+  game, scene, from, busy, onAction, guideEnabled, onGuideChange, desk, onDeskChange,
+}: {
   game: CurrentGame;
   scene: CampusScene;
   from?: string;
   busy: boolean;
   guideEnabled: boolean;
   onGuideChange(enabled: boolean): void;
+  desk?: CampusDeskKind;
+  onDeskChange(desk?: CampusDeskKind): void;
   onAction(offer: ActionOffer): void;
 }) {
   const [position, setPosition] = useState(() => spawn(scene, from));
@@ -105,9 +110,10 @@ export function CampusAdventure({ game, scene, from, busy, onAction, guideEnable
   const inspectionPanel = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (desk) return;
     if (inspection) inspectionPanel.current?.focus();
     else board.current?.focus();
-  }, [inspection]);
+  }, [desk, inspection]);
 
   const goal = game.openingGoal && goalLocations[game.openingGoal];
   const route = goal && game.routes.find(option => option.destinationId === goal.id);
@@ -125,15 +131,16 @@ export function CampusAdventure({ game, scene, from, busy, onAction, guideEnable
     .map(point => ({ point, object: scene.objects[tileAt(scene, point) ?? ""] }))
     .find(candidate => candidate.object);
   const object = nearby?.object;
+  const nearbyAction = object && "action" in object ? object.action : undefined;
+  const nearbyDesk = isCampusDesk(nearbyAction) ? nearbyAction : undefined;
   const offer = object && game.offers.find(option =>
     "destination" in object
       ? option.action.kind === "move" && option.action.target === object.destination
       : option.action.kind === object.action,
   );
-  const status = object
-    ? offer?.blocked ?? (!offer && "destination" in object ? "从这里暂时无法通行。" : undefined)
-    : undefined;
-  const canInteract = Boolean(object && !status && !busy);
+  const status = nearbyDesk && deskIsComplete(game, nearbyDesk) ? "已办理"
+    : offer?.blocked ?? (object && !offer && "destination" in object ? "从这里暂时无法通行。" : undefined);
+  const canInteract = Boolean(object && (nearbyDesk || !status) && !busy);
   const quote = offer && [
     offer.seconds > 0 ? formatDuration(offer.seconds) : "",
     offer.costMinor > 0 ? `${(offer.costMinor / 100).toFixed(2)} ${game.state.currency}` : "",
@@ -150,7 +157,8 @@ export function CampusAdventure({ game, scene, from, busy, onAction, guideEnable
 
   function interact() {
     if (!object || !canInteract || inspection) return;
-    if (offer) onAction(offer);
+    if (nearbyDesk) onDeskChange(nearbyDesk);
+    else if (offer) onAction(offer);
     else if ("description" in object) setInspection(object);
   }
 
@@ -165,6 +173,10 @@ export function CampusAdventure({ game, scene, from, busy, onAction, guideEnable
       event.preventDefault();
       if (!event.repeat) interact();
     }
+  }
+
+  if (desk) {
+    return <CampusDesk desk={desk} game={game} busy={busy} onAction={onAction} onClose={() => onDeskChange()} />;
   }
 
   return (

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
@@ -5,12 +6,14 @@ import openingMap from "../../../src-tauri/canon/opening-map-v1.json";
 import type { ActionOffer, CurrentGame } from "../../data/gameSaves";
 import { CampusAdventure } from "./CampusAdventure";
 import { campusScenes } from "./campusScenes";
+import type { CampusDeskKind } from "./CampusDesk";
 
-const guide = { guideEnabled: true, onGuideChange: () => {} };
+const guide = { guideEnabled: true, onGuideChange: () => {}, onDeskChange: () => {} };
 
 const game: CurrentGame = {
   id: "slot-campus", revision: 1, pending: null, kannaMeeting: null,
   events: [], academicPlan: null, routes: [], offers: [], items: [], todos: [], openingGoal: null,
+  openingProgress: { registered: false, housed: false },
   characterName: "白川光", birthDate: "2007-07-22", age: 18,
   systemTime: "2026-12-05T05:00:00Z",
   state: {
@@ -128,4 +131,80 @@ it("lets the player examine the illustrated fountain without a save action", asy
   expect(onAction).not.toHaveBeenCalled();
   await user.keyboard("{Escape}");
   expect(board).toHaveFocus();
+});
+
+function DeskPlaythrough({ current, onAction, busy = false }: {
+  current: CurrentGame;
+  onAction(offer: ActionOffer): void;
+  busy?: boolean;
+}) {
+  const [desk, setDesk] = useState<CampusDeskKind>();
+  return <CampusAdventure {...guide} desk={desk} onDeskChange={setDesk}
+    scene={campusScenes[current.state.locationId]!} game={current} busy={busy} onAction={onAction} />;
+}
+
+it("lets the player read and cancel registration before explicitly confirming it", async () => {
+  const user = userEvent.setup();
+  const onAction = vi.fn();
+  const register: ActionOffer = {
+    id: "register", action: { kind: "register" }, label: "新生报到", seconds: 900,
+    costMinor: 0, blocked: null,
+  };
+  const current: CurrentGame = {
+    ...game, openingGoal: "register", offers: [register],
+    state: { ...game.state, locationId: "campus_registration", locationName: "新生报到大厅" },
+  };
+  const { rerender } = render(<DeskPlaythrough current={current} onAction={onAction} />);
+  await user.keyboard("{ArrowUp>3/}{ArrowLeft}f");
+  const desk = screen.getByRole("region", { name: "报到柜台" });
+  expect(desk).toHaveFocus();
+  expect(within(desk).getByText("耗时 15 分钟 · 免费")).toBeVisible();
+  expect(onAction).not.toHaveBeenCalled();
+  await user.keyboard("{Escape}");
+  const board = screen.getByLabelText(/^校园步行地图/);
+  expect(board).toHaveFocus();
+  expect(board).toHaveAttribute("data-position", "6,2");
+  await user.keyboard("f");
+  await user.click(screen.getByRole("button", { name: "确认报到" }));
+  expect(onAction).toHaveBeenCalledExactlyOnceWith(register);
+  expect(within(screen.getByRole("region", { name: "报到柜台" })).queryByText(/已完成/)).not.toBeInTheDocument();
+
+  rerender(<DeskPlaythrough current={{
+    ...current, openingGoal: "check_in", openingProgress: { registered: true, housed: false },
+    offers: [{ ...register, blocked: "每档只可报到一次" }],
+  }} onAction={onAction} />);
+  expect(screen.getByText("新生报到已完成。接下来可以去宿舍楼办理入住。")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "确认报到" })).not.toBeInTheDocument();
+});
+
+it("shows dorm prerequisites and acknowledges a key only after loading it from the save", async () => {
+  const user = userEvent.setup();
+  const onAction = vi.fn();
+  const checkIn: ActionOffer = {
+    id: "check_in", action: { kind: "check_in" }, label: "办理宿舍入住", seconds: 600, costMinor: 0, blocked: null,
+  };
+  const current: CurrentGame = {
+    ...game, openingGoal: "register",
+    offers: [{ ...checkIn, blocked: "需完成报到，再到宿舍楼办理首次入住" }],
+    state: { ...game.state, locationId: "campus_dorm", locationName: "学生宿舍楼" },
+  };
+  const { rerender } = render(<DeskPlaythrough current={current} onAction={onAction} />);
+  await user.keyboard("{ArrowUp>3/}{ArrowLeft}f");
+  const desk = within(screen.getByRole("region", { name: "宿舍服务台" }));
+  expect(desk.getByRole("status")).toHaveTextContent("需完成报到");
+  expect(desk.queryByRole("button", { name: "确认入住" })).not.toBeInTheDocument();
+  expect(onAction).not.toHaveBeenCalled();
+  const registered: CurrentGame = {
+    ...current, offers: [checkIn], openingGoal: "check_in", openingProgress: { registered: true, housed: false },
+  };
+  rerender(<DeskPlaythrough current={registered} onAction={onAction} />);
+  await user.click(desk.getByRole("button", { name: "确认入住" }));
+  expect(onAction).toHaveBeenCalledExactlyOnceWith(checkIn);
+  expect(desk.queryByText(/钥匙在随身物品里/)).not.toBeInTheDocument();
+  rerender(<DeskPlaythrough current={{
+    ...registered, openingGoal: null, openingProgress: { registered: true, housed: true },
+    items: [{ id: "item_room207_key", name: "207宿舍钥匙", quantity: 1 }],
+  }} onAction={onAction} />);
+  expect(desk.getByRole("status")).toHaveTextContent("207 宿舍钥匙在随身物品里");
+  expect(desk.queryByRole("button", { name: "确认入住" })).not.toBeInTheDocument();
 });

@@ -1,0 +1,30 @@
+.campus-desk {
+  overflow: hidden;
+  border: 1px solid #826b83;
+  border-radius: .75rem;
+  background: #211a2b;
+  outline-offset: 3px;
+}
+.campus-desk:focus-visible { outline: 2px solid #d6afe2; }
+.campus-desk-stage {
+  position: relative;
+  aspect-ratio: 2.45;
+  max-height: 18rem;
+  overflow: hidden;
+  border-bottom: 1px solid #866875;
+  background: #352a3b;
+}
+.campus-desk-art {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100%;
+  aspect-ratio: 2;
+  background: url("../../assets/sprites/campus-desks-atlas-v1.jpg") no-repeat 0 0 / 100% 200%;
+}
+.campus-desk-art--check_in { background-position: 0 100%; }
+.campus-desk-dialogue { display: grid; gap: .6rem; padding: 1rem 1.15rem; }
+.campus-desk-dialogue h3 { margin: 0; color: #ffdcb7; }
+.campus-desk-dialogue p { margin: 0; }
+.campus-desk-quote { color: #dec8e7; font-size: .88rem; }
+.campus-desk-controls { display: flex; flex-wrap: wrap; gap: .6rem; }

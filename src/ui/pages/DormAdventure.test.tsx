@@ -18,6 +18,7 @@ function sceneGame(offers: ActionOffer[], kannaMeeting: CurrentGame["kannaMeetin
     id: "slot", characterName: "白川光", birthDate: "2007-07-22", age: 18,
     systemTime: "2026-12-05T00:00:00Z", revision: 1, offers, kannaMeeting,
     routes: [], pending: null, events: [], items: [], todos: [], openingGoal: null, academicPlan: null,
+    openingProgress: { registered: false, housed: false },
     state: {
       worldTime: "2025-09-05T10:00:00+08:00", timezone: "Asia/Shanghai",
       locationId: "campus_room207", locationName: "207宿舍", weather: "cloudy",

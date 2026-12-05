@@ -403,7 +403,14 @@ fn is_open(node: &Location, time: DateTime<Tz>) -> bool {
         .is_some_and(|(start, end)| (start..=end).contains(&time.time()))
 }
 
+#[derive(Serialize)]
+pub(super) struct OpeningProgress {
+    pub(super) registered: bool,
+    pub(super) housed: bool,
+}
+
 pub(super) struct ActionView {
+    pub(super) opening_progress: OpeningProgress,
     pub(super) revision: i64,
     pub(super) offers: Vec<Offer>,
     pub(super) routes: Vec<CampusRoute>,
@@ -439,6 +446,10 @@ pub(super) async fn view(db: &mut SqliteConnection, id: &str) -> Result<ActionVi
         None
     };
     Ok(ActionView {
+        opening_progress: OpeningProgress {
+            registered: evaluation.state.registered,
+            housed: evaluation.state.housed,
+        },
         revision: evaluation.state.revision,
         offers: evaluation.offers(),
         routes: evaluation.campus_routes(),
