@@ -23,7 +23,16 @@ export interface ActionOffer {
   blocked: string | null;
 }
 
+export interface CampusRoute {
+  destinationId: string;
+  destinationName: string;
+  seconds: number;
+  stops: string[];
+  firstOfferId: string;
+}
+
 export interface CurrentGame {
+  routes: CampusRoute[];
   revision: number;
   offers: ActionOffer[];
   pending: { id: string; label: string; dueAtEpoch: number } | null;

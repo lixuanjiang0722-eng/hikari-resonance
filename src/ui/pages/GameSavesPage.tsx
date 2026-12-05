@@ -1,12 +1,45 @@
 import { useEffect, useRef, useState } from "react";
 import { gameSaves, type ActionOffer, type CurrentGame, type SaveOverview, type SaveSlot } from "../../data/gameSaves";
-import { Button, ConfirmDialog, ErrorState, Input, Panel } from "../components";
+import { Button, ConfirmDialog, ErrorState, Input, Panel, Select } from "../components";
 import { formatTimestamp } from "../formatters/dateTime";
 import { formatDuration } from "../formatters/duration";
 import "./GameSavesPage.css";
 
 const localTime = (value: string, timezone?: string) =>
   formatTimestamp(value, timezone, "24h", "compact");
+
+function CampusRouteGuide({ game, busy, onAction }: {
+  game: CurrentGame;
+  busy: boolean;
+  onAction(offer: ActionOffer): void;
+}) {
+  const [destination, setDestination] = useState("");
+  const route = game.routes.find(option => option.destinationId === destination);
+  const next = route && game.offers.find(offer => offer.id === route.firstOfferId && !offer.blocked);
+
+  if (game.routes.length === 0) {
+    return <p>从这里暂时没有可直接步行到达的目的地。</p>;
+  }
+
+  return (
+    <section className="game-route-guide" aria-label="校园路线">
+      <label htmlFor="campus-destination">规划校园路线</label>
+      <Select id="campus-destination" disabled={busy} value={route?.destinationId ?? ""}
+        onChange={event => setDestination(event.target.value)}>
+        <option value="">选择目的地</option>
+        {game.routes.map(option => (
+          <option value={option.destinationId} key={option.destinationId}>{option.destinationName}</option>
+        ))}
+      </Select>
+      {route && next && <>
+        <p aria-live="polite">{route.stops.join(" → ")} · 预计 {formatDuration(route.seconds)}</p>
+        <Button type="button" disabled={busy} onClick={() => onAction(next)}>
+          下一段 · {next.label}（{formatDuration(next.seconds)}）
+        </Button>
+      </>}
+    </section>
+  );
+}
 
 function CurrentSave({ game, slot, busy, onAction }: {
   game: CurrentGame;
@@ -41,6 +74,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
           {offer.blocked && <small>{offer.blocked}</small>}
         </div>)}
       </div>
+      <CampusRouteGuide key={game.id} game={game} busy={busy} onAction={onAction} />
       <dl className="game-save-facts">
         {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
