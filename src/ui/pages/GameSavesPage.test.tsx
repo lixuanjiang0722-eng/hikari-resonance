@@ -19,7 +19,7 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
   const created: SaveOverview = {
     slots: [slot],
     active: {
-      revision: 0, pending: null, events: [],
+      revision: 0, pending: null, events: [], kannaMeeting: null,
       academicPlan: {
         termStart: "2025-09-08", termEnd: "2025-12-26", today: "2025-09-05",
         courses: [{ id: "course_1", day: 1, start: "09:00", end: "10:30",
@@ -36,7 +36,7 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
         { id: "move:campus_teaching", action: { kind: "move", target: "campus_teaching" }, label: "前往主教学楼", seconds: 480, costMinor: 0, blocked: null },
         { id: "wait:one-day", action: { kind: "wait_one_day" }, label: "等待", seconds: 86400, costMinor: 0, blocked: null },
       ], id: slot.id, characterName: "白川光", birthDate: "2007-07-22", age: 18, systemTime,
-      state: { worldTime: opening, timezone: slot.timezone, locationName: "学院正门",
+      state: { worldTime: opening, timezone: slot.timezone, locationId: "campus_gate", locationName: "学院正门",
         weather: "cloudy", dormId: "campus_room207", awakening: "not_awakened", walletMinor: 240000, currency: "SGY" },
       items: [], todos: ["新生报到", "宿舍入住"],
     },

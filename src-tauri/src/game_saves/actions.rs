@@ -1,5 +1,5 @@
 use super::{allowance, GameSaves, Profile, Result, PROFILE, VERSION};
-use chrono::{DateTime, Duration, NaiveTime, Utc};
+use chrono::{DateTime, Duration, NaiveTime, Timelike, Utc};
 use chrono_tz::Tz;
 use serde::{Deserialize, Serialize};
 use sqlx::{FromRow, SqliteConnection};
@@ -53,6 +53,20 @@ pub(crate) struct CampusRoute {
     pub(super) first_offer_id: String,
 }
 
+#[derive(Serialize, Deserialize, PartialEq, Eq, Clone, Copy, Debug)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum KannaChoice {
+    Introduce,
+    AskAboutCharm,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct KannaMeeting {
+    choice: KannaChoice,
+    world_time: String,
+}
+
 #[derive(Serialize, Deserialize, PartialEq, Eq, Clone, Debug)]
 #[serde(tag = "kind", content = "target", rename_all = "snake_case")]
 pub(crate) enum Action {
@@ -66,6 +80,7 @@ pub(crate) enum Action {
     Rest,
     Meal,
     Practice,
+    MeetKanna(KannaChoice),
 }
 
 #[derive(Serialize)]
@@ -107,6 +122,7 @@ struct State {
     registered: bool,
     housed: bool,
     has_horn: bool,
+    met_kanna: bool,
 }
 
 struct Evaluation {
@@ -120,7 +136,8 @@ async fn state(db: &mut SqliteConnection, id: &str) -> Result<State> {
         "SELECT g.revision, g.location_id, g.world_time, g.timezone, g.wallet_minor,
          EXISTS (SELECT 1 FROM game_plans WHERE save_id = g.save_id AND id = 'registration' AND completed_at IS NOT NULL) AS registered,
          EXISTS (SELECT 1 FROM game_plans WHERE save_id = g.save_id AND id = 'dorm_checkin' AND completed_at IS NOT NULL) AS housed,
-         EXISTS (SELECT 1 FROM game_items WHERE save_id = g.save_id AND id = 'item_hikari_horn') AS has_horn
+         EXISTS (SELECT 1 FROM game_items WHERE save_id = g.save_id AND id = 'item_hikari_horn') AS has_horn,
+         EXISTS (SELECT 1 FROM game_events WHERE save_id = g.save_id AND kind = 'meet_kanna') AS met_kanna
          FROM game_state g WHERE g.save_id = ?",
     ).bind(id).fetch_one(db).await?)
 }
@@ -156,7 +173,15 @@ impl Evaluation {
         match self.state.location_id.as_str() {
             "campus_registration" => actions.push(Action::Register),
             "campus_dorm" => actions.push(Action::CheckIn),
-            "campus_room207" => actions.push(Action::Rest),
+            "campus_room207" => {
+                actions.push(Action::Rest);
+                if !self.state.met_kanna {
+                    actions.extend([
+                        Action::MeetKanna(KannaChoice::Introduce),
+                        Action::MeetKanna(KannaChoice::AskAboutCharm),
+                    ]);
+                }
+            }
             "campus_canteen" => actions.push(Action::Meal),
             "campus_practice" => actions.push(Action::Practice),
             _ => {}
@@ -280,6 +305,19 @@ impl Evaluation {
                 }
                 ("practice".into(), "登记并练琴".into(), 45, 0)
             }
+            Action::MeetKanna(choice) => {
+                let present = (9..21).contains(&now.time().hour());
+                if place != "campus_room207" || !self.state.housed || self.state.met_kanna {
+                    blocked = Some("当前无法触发这次相遇".into());
+                } else if !present {
+                    blocked = Some("栞奈现在不在 207".into());
+                }
+                let line = match choice {
+                    KannaChoice::Introduce => "自我介绍",
+                    KannaChoice::AskAboutCharm => "问她包上的游戏挂件",
+                };
+                ("meet_kanna".into(), line.into(), 1, 0)
+            }
             Action::Move(target) => {
                 let edge = MAP
                     .edges
@@ -371,6 +409,7 @@ pub(super) struct ActionView {
     pub(super) routes: Vec<CampusRoute>,
     pub(super) pending: Option<PendingEvent>,
     pub(super) events: Vec<Event>,
+    pub(super) kanna_meeting: Option<KannaMeeting>,
 }
 
 pub(super) async fn view(db: &mut SqliteConnection, id: &str) -> Result<ActionView> {
@@ -380,14 +419,32 @@ pub(super) async fn view(db: &mut SqliteConnection, id: &str) -> Result<ActionVi
          WHERE save_id = ? AND label IS NOT NULL ORDER BY rowid DESC LIMIT 40",
     )
     .bind(id)
-    .fetch_all(db)
+    .fetch_all(&mut *db)
     .await?;
+    let meeting: Option<(String, String)> = sqlx::query_as(
+        "SELECT request_json, world_time FROM game_events
+         WHERE save_id = ? AND kind = 'meet_kanna' AND request_json IS NOT NULL
+         ORDER BY rowid LIMIT 1",
+    )
+    .bind(id)
+    .fetch_optional(db)
+    .await?;
+    let kanna_meeting = if let Some((request, world_time)) = meeting {
+        let (_, action): (i64, Action) = serde_json::from_str(&request)?;
+        match action {
+            Action::MeetKanna(choice) => Some(KannaMeeting { choice, world_time }),
+            _ => return Err("相遇记录格式不符".into()),
+        }
+    } else {
+        None
+    };
     Ok(ActionView {
         revision: evaluation.state.revision,
         offers: evaluation.offers(),
         routes: evaluation.campus_routes(),
         pending: evaluation.next,
         events,
+        kanna_meeting,
     })
 }
 
@@ -474,6 +531,8 @@ impl GameSaves {
                 "查看环境 · {}",
                 location(&game.state.location_id).map_or("当前位置", |node| node.name.as_str())
             )
+        } else if matches!(action, Action::MeetKanna(_)) {
+            format!("与月岛栞奈初次见面 · {}", quote.label)
         } else {
             quote.label
         };

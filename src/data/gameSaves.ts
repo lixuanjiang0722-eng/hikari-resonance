@@ -11,7 +11,10 @@ export interface SaveSlot {
   timezone: string;
 }
 
+export type KannaChoice = "introduce" | "ask_about_charm";
+
 export type WorldAction = { kind: "move"; target: string }
+  | { kind: "meet_kanna"; target: KannaChoice }
   | { kind: "wait" | "wait_two_hours" | "wait_one_day" | "look" | "register" | "check_in" | "rest" | "meal" | "practice" };
 
 export interface ActionOffer {
@@ -50,6 +53,7 @@ export interface AcademicPlan {
 }
 
 export interface CurrentGame {
+  kannaMeeting: { choice: KannaChoice; worldTime: string } | null;
   academicPlan: AcademicPlan | null;
   routes: CampusRoute[];
   revision: number;
@@ -64,6 +68,7 @@ export interface CurrentGame {
   state: {
     worldTime: string;
     timezone: string;
+    locationId: string;
     locationName: string;
     weather: string;
     dormId: string;
