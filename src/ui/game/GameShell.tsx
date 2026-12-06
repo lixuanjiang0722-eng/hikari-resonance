@@ -91,6 +91,7 @@ export function GameShell() {
   }
 
   function key(e: KeyboardEvent) {
+    if (screen === "explore" && e.target instanceof Element && e.target.closest(".campus-inspection,.campus-desk,.dorm-dialogue,.dorm-encounter") && e.key !== "F11") return;
     if (e.nativeEvent.isComposing || e.defaultPrevented || e.repeat && e.key === "Escape") return;
     if (e.key === "F11") {
       e.preventDefault();

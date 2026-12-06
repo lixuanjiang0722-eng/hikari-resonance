@@ -11,3 +11,6 @@ PR #33 → #34 (ce596ef) → feat/game-experience-shell-v1. The previous desktop
 
 ## 1 · Title and save entry
 GameShell replaces the default dashboard at main.tsx. Ctrl+Shift+D on title opens the legacy workbench. F11 toggles fullscreen. The new title artwork is an original generated illustration without baked controls. Slot location comes from the existing join. No SQL migration. Two shell tests, production build and 45 Rust tests passed. Native validation follows on the integrated build.
+
+## 2 · Full-window field
+Field, stage.css, CampusAdventure and DormAdventure retain the live board, aspect and camera under the overlay. Esc is owned by the innermost interaction. Top HUD reads the save timezone and weather. Tracking can be hidden. 21 scoped movement, conversation and shell tests passed with the production build.

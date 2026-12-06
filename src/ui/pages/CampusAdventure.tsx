@@ -260,7 +260,7 @@ export function CampusAdventure({
       </div>
       <div ref={board}
         className={`campus-board${scene.scenery ? " campus-board--illustrated" : ""}${waypointId ? " campus-board--pinned" : ""}${pixelReady ? " campus-board--pixel" : ""}`}
-        style={{ "--campus-tile-ratio": tileRatio } as CSSProperties}
+        style={{ "--campus-tile-ratio": tileRatio, "--field-width": (100 * visible.columns * tileRatio / visible.rows) + "vh" } as CSSProperties}
         tabIndex={0} onKeyDown={handleKeys}
         aria-label={`校园步行地图，白川光在第 ${position.x + 1} 列第 ${position.y + 1} 行`}
         aria-describedby="campus-interaction" data-position={`${position.x},${position.y}`}

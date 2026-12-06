@@ -171,7 +171,7 @@ export function DormAdventure({ location, from, game, busy, onAction, onConversa
   }
 
   function handleKeys(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.altKey || event.ctrlKey || event.metaKey || panel) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing || panel) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     if (key in directions) {
       event.preventDefault();
@@ -218,7 +218,7 @@ export function DormAdventure({ location, from, game, busy, onAction, onConversa
             ["↑", "向上走", 0, -1], ["←", "向左走", -1, 0],
             ["↓", "向下走", 0, 1], ["→", "向右走", 1, 0],
           ] as const).map(([arrow, label, dx, dy]) => (
-            <Button key={label} disabled={busy} aria-label={label} onClick={() => move(dx, dy)}>{arrow}</Button>
+            <Button key={label} disabled={busy} aria-label={label} onClick={() => { move(dx, dy); board.current?.focus(); }}>{arrow}</Button>
           ))}
           <Button disabled={!canInteract || busy} variant="primary" aria-keyshortcuts="F Enter" onClick={interact}>
             {nearby?.label ?? "互动"}
