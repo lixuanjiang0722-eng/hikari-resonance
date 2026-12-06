@@ -51,7 +51,7 @@ export const campusScenes: Partial<Record<string, CampusScene>> = {
       S: { label: "前往学生活动中心", caption: "活动中心", destination: "campus_student_center" },
       C: canteen,
       I: { label: "看看喷泉", caption: "喷泉", description: "水从石盆中央落回池中。沿喷泉两侧都能绕到广场北面。" },
-      K: { label: "看校园导览", caption: "导览图", description: "主教学楼和琴房楼在广场东侧，食堂从南边进入。也可以在地图上方选定目标，沿光点走到下一段入口。" },
+      K: { label: "看校园导览", caption: "导览图", description: "主教学楼和琴房楼在广场东侧，食堂从南边进入。也可以在菜单的地图页选定目标，沿光点走到下一段入口。" },
       E: { label: "看看露天亭", caption: "露天亭", description: "从亭子南北两面都能穿过东区草坪，去主教学楼或琴房楼。" },
       B: { label: "看看休憩角", caption: "休憩角", description: "长椅旁的石径通向东南侧的学院食堂。" },
     },

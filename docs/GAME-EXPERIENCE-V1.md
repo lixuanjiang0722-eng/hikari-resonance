@@ -20,3 +20,6 @@ GameMenu and menu.css bind public identity, inventory, pending tasks, dated acad
 
 ## 4 · Room 207
 DormAdventure and NovelLine use independent scenery, a provisional AI-generated sprite based on the earlier map palette, choice layer, transcript, three speeds and replay skip. Auto can only close the completed response, never select a choice. The temporary illustration is not a character sheet. All 8 dorm tests and the production build passed. Additional expressions and full-length scripts remain open.
+
+## 5 · Playfield art
+PlazaDetail overlays deterministic 48 px paving and planted beds on the existing 16 px campus base. Preserve the same collision cells, footprints, camera and four-direction sprites. Dorm and corridor retain their 32 px art and foot-depth sorting. Scoped tests passed (15) and the production frontend built. The 207 portrait is provisional. Physical window captures were made with a separate QA build.

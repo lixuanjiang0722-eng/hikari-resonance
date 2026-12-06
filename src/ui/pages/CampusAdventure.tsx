@@ -10,6 +10,7 @@ import "./CampusField.css";
 import { CampusPixelHud } from "./CampusPixelHud";
 import { paintCampusPixelArt } from "./campusPixelArt";
 import "./CampusPixelStage.css";
+import { PlazaDetail } from "./PlazaDetail";
 
 const directions = {
   up: [0, -1], left: [-1, 0], down: [0, 1], right: [1, 0],
@@ -274,6 +275,7 @@ export function CampusAdventure({
           }}>
             <canvas ref={artwork} className="campus-pixel-art" aria-hidden="true"
               hidden={!pixelReady} width={columns * pixelTile} height={rows * pixelTile} />
+            {pixelReady && scene.palette === "garden" && scene.scenery && <PlazaDetail scene={scene}/>}
             {scene.rows.flatMap((row, y) => Array.from(row, (tile, x) => {
               const object = scene.objects[tile];
               const highlighted = !inspection && nearby?.point.x === x && nearby.point.y === y;
