@@ -41,7 +41,8 @@ it("walks to the room door with collision and commits entry only after interacti
   expect(map).toHaveAttribute("data-position", "2,4");
   await user.keyboard("{ArrowUp>2/}{ArrowRight>8/}");
   expect(map).toHaveAttribute("data-position", "10,2");
-  expect(map.querySelector(".hikari-sprite--right")).toBeInTheDocument();
+  expect(map.querySelector(".dorm-field")).toBeInTheDocument();
+  expect(map.querySelector("[data-dorm-actor='hikari'] .hikari-sprite--right")).toBeInTheDocument();
   expect(onAction).not.toHaveBeenCalled();
   expect(screen.getByRole("status")).toHaveTextContent("F · 进入 207");
   await user.keyboard("e");
@@ -56,6 +57,7 @@ it("offers an illustrated encounter and returns to the same tile when leaving be
   const onConversationChange = vi.fn();
   render(<DormAdventure location="campus_room207" game={sceneGame([greeting, askAboutCharm])}
     busy={false} onAction={onAction} onConversationChange={onConversationChange} />);
+  expect(screen.getByLabelText(/^207 宿舍地图/).querySelector("[data-dorm-actor='kanna']")).toBeInTheDocument();
   await user.keyboard("{ArrowUp}{ArrowRight>4/}f");
   const dialog = screen.getByRole("region", { name: "栞奈的对话" });
   expect(dialog).toHaveFocus();
@@ -120,6 +122,7 @@ it("does not stage a conversation when the encounter offer is blocked", async ()
   render(<DormAdventure location="campus_room207" game={sceneGame([{
     ...greeting, blocked: "栞奈暂时不在宿舍",
   }])} busy={false} onAction={onAction} onConversationChange={onConversationChange} />);
+  expect(screen.getByLabelText(/^207 宿舍地图/).querySelector("[data-dorm-actor='kanna']")).not.toBeInTheDocument();
   await user.keyboard("{ArrowUp}{ArrowRight>4/}f");
   expect(screen.getByLabelText(/^207 宿舍地图/)).toHaveFocus();
   expect(screen.queryByRole("region", { name: "栞奈的对话" })).not.toBeInTheDocument();
@@ -140,4 +143,47 @@ it("keeps checking the notice on the corridor map", async () => {
   expect(screen.getByLabelText(/^宿舍二层地图/)).toHaveFocus();
   expect(onAction).not.toHaveBeenCalled();
   expect(onConversationChange).not.toHaveBeenCalled();
+});
+
+it("returns from 207 beside the authored corridor entrance", async () => {
+  const user = userEvent.setup();
+  const onAction = vi.fn();
+  render(<DormAdventure location="campus_dorm_floor2" from="campus_room207"
+    game={sceneGame([door])} busy={false} onAction={onAction} />);
+
+  const map = screen.getByLabelText(/^宿舍二层地图/);
+  expect(map).toHaveFocus();
+  expect(map).toHaveAttribute("data-position", "10,2");
+  expect(screen.getByRole("status")).toHaveTextContent("F · 进入 207");
+  await user.keyboard("f");
+  expect(onAction).toHaveBeenCalledExactlyOnceWith(door);
+});
+
+it("keeps the stairs locked when the passage offer is blocked", async () => {
+  const user = userEvent.setup();
+  const onAction = vi.fn();
+  const stairs: ActionOffer = {
+    id: "move:campus_dorm", action: { kind: "move", target: "campus_dorm" },
+    label: "走下楼梯", seconds: 60, costMinor: 0, blocked: "暂时无法离开",
+  };
+  render(<DormAdventure location="campus_dorm_floor2" from="campus_dorm"
+    game={sceneGame([stairs])} busy={false} onAction={onAction} />);
+
+  const map = screen.getByLabelText(/^宿舍二层地图/);
+  expect(map).toHaveAttribute("data-position", "2,4");
+  expect(screen.getByRole("status")).toHaveTextContent("暂时无法离开");
+  await user.keyboard("{ArrowLeft}f");
+  expect(map).toHaveAttribute("data-position", "2,4");
+  expect(onAction).not.toHaveBeenCalled();
+});
+
+it("blocks movement at the authored bookshelf footprint", async () => {
+  const user = userEvent.setup();
+  const onAction = vi.fn();
+  render(<DormAdventure location="campus_room207" game={sceneGame([])} busy={false} onAction={onAction} />);
+
+  const map = screen.getByLabelText(/^207 宿舍地图/);
+  await user.keyboard("{ArrowUp}{ArrowRight>2/}{ArrowUp}");
+  expect(map).toHaveAttribute("data-position", "7,3");
+  expect(onAction).not.toHaveBeenCalled();
 });

@@ -91,7 +91,7 @@ function CurrentSave({ game, slot, busy, onAction }: {
         <Button type="button" variant="ghost" disabled={busy} onClick={() => setWaypoint(undefined)}>清除标记</Button>
       </div>}
       {dormLocation && <DormAdventure key={`${game.id}:${dormLocation}`} location={dormLocation}
-        game={game} busy={busy} onAction={onAction}
+        game={game} from={from} busy={busy} onAction={onAction}
         onConversationChange={open => setDialogueLocation(open ? dormLocation : undefined)} />}
       {scene && <CampusAdventure key={state.locationId} game={game} scene={scene}
         from={from} busy={busy} onAction={onAction} guideEnabled={guideEnabled} onGuideChange={setGuideEnabled}
@@ -214,6 +214,8 @@ export function GameSavesPage() {
     <div className="game-saves">
       {error && <ErrorState title="存档操作失败" description={error} />}
       {notice && <p role="status">{notice}</p>}
+      {data?.active && current && <CurrentSave key={data.active.id} game={data.active} slot={current} busy={busy}
+        onAction={offer => { if (data.active) perform(data.active, offer); }} />}
       <Panel className="game-world-panel">
         <form className="game-save-actions" onSubmit={event => {
           event.preventDefault();
@@ -233,8 +235,6 @@ export function GameSavesPage() {
           </>}
         </div>
       </Panel>
-      {data?.active && current && <CurrentSave key={data.active.id} game={data.active} slot={current} busy={busy}
-        onAction={offer => { if (data.active) perform(data.active, offer); }} />}
       <Panel className="game-world-panel">
         <h2>存档列表</h2>
         {busy && !data && <p role="status">正在读取存档…</p>}

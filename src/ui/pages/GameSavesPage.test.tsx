@@ -72,6 +72,8 @@ it("creates a slot, shows its opening, and requires confirmation for destructive
   const map = screen.getByLabelText(/^校园步行地图/);
   const trail = screen.getByRole("button", { name: "路线指引" });
   expect(map).toHaveFocus();
+  expect(map.compareDocumentPosition(screen.getByRole("button", { name: "新游戏" }))
+    & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.getByText("报到大厅", { selector: ".campus-tile--waypoint .campus-marker" })).toBeVisible();
   expect(map.querySelectorAll(".campus-tile--path .campus-route-step").length).toBeGreaterThan(0);
   expect(map.querySelector(".campus-tile--green .campus-route-step, .campus-tile--fountain .campus-route-step")).toBeNull();

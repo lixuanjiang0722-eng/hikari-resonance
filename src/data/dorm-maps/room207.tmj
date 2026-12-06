@@ -1,0 +1,782 @@
+{
+  "width": 13,
+  "height": 7,
+  "tilewidth": 32,
+  "tileheight": 32,
+  "type": "map",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.11.2",
+  "version": "1.10",
+  "infinite": false,
+  "compressionlevel": -1,
+  "nextlayerid": 9,
+  "nextobjectid": 30,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "campus_room207"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "value": "207 宿舍"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "Ground",
+      "type": "tilelayer",
+      "width": 13,
+      "height": 7,
+      "x": 0,
+      "y": 0,
+      "visible": true,
+      "opacity": 1,
+      "data": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        3,
+        3,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        3,
+        3,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Ground Props",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "color": "#846b84",
+      "objects": [
+        {
+          "id": 1,
+          "name": "房间地毯",
+          "type": "",
+          "x": 99.2,
+          "y": 91.2,
+          "width": 183.04,
+          "height": 60.8,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "art",
+              "type": "string",
+              "value": "rug"
+            },
+            {
+              "name": "sortY",
+              "type": "float",
+              "value": 151.04
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Furniture",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "color": "#b08964",
+      "objects": [
+        {
+          "id": 2,
+          "name": "靠左单人床",
+          "type": "",
+          "x": 30.4,
+          "y": 30.72,
+          "width": 68.8,
+          "height": 67.2,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "art",
+              "type": "string",
+              "value": "bed"
+            },
+            {
+              "name": "sortY",
+              "type": "float",
+              "value": 95.36
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "左侧书桌",
+          "type": "",
+          "x": 29.44,
+          "y": 121.6,
+          "width": 67.52,
+          "height": 62.08,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "art",
+              "type": "string",
+              "value": "desk"
+            },
+            {
+              "name": "sortY",
+              "type": "float",
+              "value": 184.32
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "左侧台灯",
+          "type": "",
+          "x": 39.68,
+          "y": 122.88,
+          "width": 17.92,
+          "height": 20.16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "art",
+              "type": "string",
+              "value": "lamp"
+            },
+            {
+              "name": "sortY",
+              "type": "float",
+              "value": 184.96
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "窗户",
+          "type": "",
+          "x": 174.08,
+          "y": 1.6,
+          "width": 59.52,
+          "height": 45.44,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "art",
+              "type": "string",
+              "value": "window"
+            },
+            {
+              "name": "sortY",
+              "type": "float",
+              "value": 45.44
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "高书柜",
+          "type": "",
+          "x": 219.52,
+          "y": 25.6,
+          "width": 42.88,
+          "height": 71.04,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "art",
+              "type": "string",
+              "value": "bookshelf"
+            },
+            {
+              "name": "sortY",
+              "type": "float",
+              "value": 94.08
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "衣柜",
+          "type": "",
+          "x": 284.16,
+          "y": 1.6,
+          "width": 99.2,
+          "height": 63.04,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "art",
+              "type": "string",
+              "value": "wardrobe"
+            },
+            {
+              "name": "sortY",
+              "type": "float",
+              "value": 63.68
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "靠右单人床",
+          "type": "",
+          "x": 348.8,
+          "y": 95.36,
+          "width": 36.48,
+          "height": 65.6,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "art",
+              "type": "string",
+              "value": "bed"
+            },
+            {
+              "name": "sortY",
+              "type": "float",
+              "value": 159.68
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "右侧书桌",
+          "type": "",
+          "x": 316.16,
+          "y": 154.24,
+          "width": 67.84,
+          "height": 37.12,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "art",
+              "type": "string",
+              "value": "desk"
+            },
+            {
+              "name": "sortY",
+              "type": "float",
+              "value": 189.76
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "右侧台灯",
+          "type": "",
+          "x": 360.96,
+          "y": 154.56,
+          "width": 17.92,
+          "height": 20.16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "art",
+              "type": "string",
+              "value": "lamp"
+            },
+            {
+              "name": "sortY",
+              "type": "float",
+              "value": 190.72
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Foreground",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "color": "#7d5f82",
+      "objects": [
+        {
+          "id": 11,
+          "name": "走廊门框",
+          "type": "",
+          "x": 150.08,
+          "y": 154.56,
+          "width": 51.2,
+          "height": 51.52,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "art",
+              "type": "string",
+              "value": "door"
+            },
+            {
+              "name": "sortY",
+              "type": "float",
+              "value": 205.44
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Collision",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": false,
+      "x": 0,
+      "y": 0,
+      "color": "#d5585e",
+      "objects": [
+        {
+          "id": 12,
+          "name": "外墙",
+          "type": "",
+          "x": 0,
+          "y": 0,
+          "width": 416,
+          "height": 32,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "surface",
+              "type": "string",
+              "value": "wall"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "外墙",
+          "type": "",
+          "x": 0,
+          "y": 192,
+          "width": 416,
+          "height": 32,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "surface",
+              "type": "string",
+              "value": "wall"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "外墙",
+          "type": "",
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "surface",
+              "type": "string",
+              "value": "wall"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "外墙",
+          "type": "",
+          "x": 384,
+          "y": 32,
+          "width": 32,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "surface",
+              "type": "string",
+              "value": "wall"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "靠左单人床",
+          "type": "",
+          "x": 32,
+          "y": 32,
+          "width": 64,
+          "height": 64,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 17,
+          "name": "左侧书桌",
+          "type": "",
+          "x": 32,
+          "y": 128,
+          "width": 64,
+          "height": 64,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 18,
+          "name": "窗台",
+          "type": "",
+          "x": 192,
+          "y": 32,
+          "width": 32,
+          "height": 32,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 19,
+          "name": "高书柜脚部",
+          "type": "",
+          "x": 224,
+          "y": 64,
+          "width": 32,
+          "height": 32,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 20,
+          "name": "衣柜",
+          "type": "",
+          "x": 288,
+          "y": 32,
+          "width": 96,
+          "height": 32,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 21,
+          "name": "靠右单人床",
+          "type": "",
+          "x": 352,
+          "y": 96,
+          "width": 32,
+          "height": 64,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 22,
+          "name": "右侧书桌",
+          "type": "",
+          "x": 320,
+          "y": 160,
+          "width": 64,
+          "height": 32,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Spawns",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "color": "#65b7d1",
+      "objects": [
+        {
+          "id": 23,
+          "name": "默认位置",
+          "type": "",
+          "x": 160,
+          "y": 128,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 24,
+          "name": "来自走廊",
+          "type": "",
+          "x": 160,
+          "y": 128,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "from",
+              "type": "string",
+              "value": "campus_dorm_floor2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Interactions",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "color": "#f4cd76",
+      "objects": [
+        {
+          "id": 25,
+          "name": "回到走廊",
+          "type": "",
+          "x": 160,
+          "y": 160,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "marker",
+              "type": "string",
+              "value": "D"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "栞奈初遇",
+          "type": "",
+          "x": 320,
+          "y": 96,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "marker",
+              "type": "string",
+              "value": "K"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Lighting",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": false,
+      "x": 0,
+      "y": 0,
+      "color": "#f7c37d",
+      "objects": [
+        {
+          "id": 27,
+          "name": "左侧台灯",
+          "type": "",
+          "x": 57.6,
+          "y": 136,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "radius",
+              "type": "float",
+              "value": 88
+            },
+            {
+              "name": "color",
+              "type": "string",
+              "value": "#ffd393"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "右侧台灯",
+          "type": "",
+          "x": 360,
+          "y": 166.4,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "radius",
+              "type": "float",
+              "value": 86.4
+            },
+            {
+              "name": "color",
+              "type": "string",
+              "value": "#ffca91"
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "窗边冷光",
+          "type": "",
+          "x": 196.8,
+          "y": 59.2,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "radius",
+              "type": "float",
+              "value": 99.2
+            },
+            {
+              "name": "color",
+              "type": "string",
+              "value": "#a6bafa"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "Hikari dorm preview",
+      "columns": 4,
+      "image": "dorm-ground.png",
+      "imageheight": 32,
+      "imagewidth": 128,
+      "margin": 0,
+      "spacing": 0,
+      "tilecount": 4,
+      "tileheight": 32,
+      "tilewidth": 32
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+.dorm-field {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  width: 100%;
+  background: #2c2436;
+}
+.dorm-field__terrain, .dorm-field__lighting { position: absolute; inset: 0; }
+.dorm-field__piece, .dorm-field__light, .dorm-field__cue { position: absolute; }
+.dorm-field__pixels {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.dorm-field__piece { pointer-events: none; }
+.dorm-field__actor { isolation: isolate; }
+.dorm-field__actor::before {
+  position: absolute;
+  inset: auto 16% 7% 16%;
+  height: 11%;
+  border-radius: 50%;
+  background: #291d3566;
+  content: "";
+}
+.dorm-field__actor--hikari .hikari-sprite {
+  width: 126%;
+  bottom: -6%;
+  image-rendering: pixelated;
+  background-image: url("../../assets/sprites/hikari-walk-pixel-v1.png");
+  filter: none;
+}
+.dorm-field__actor--kanna .dorm-field__pixels {
+  position: relative;
+  image-rendering: pixelated;
+}
+.dorm-field__lighting {
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 36%, #1c182d66 100%);
+}
+.dorm-field__light {
+  background: radial-gradient(circle closest-side,
+    color-mix(in srgb, var(--dorm-light-color) 38%, transparent) 0%,
+    color-mix(in srgb, var(--dorm-light-color) 26%, transparent) 26%,
+    color-mix(in srgb, var(--dorm-light-color) 12%, transparent) 57%,
+    transparent 100%);
+}
+.dorm-field__cue {
+  pointer-events: none;
+  outline: 2px solid #ffdc91;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px #241c368a;
+}
+.dorm-field__cue span {
+  position: absolute;
+  top: -13%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: .08rem .24rem;
+  background: #3c2b43;
+  border: 1px solid #ffdc91;
+  color: #ffecbb;
+  font-size: clamp(.55rem, 1vw, .75rem);
+  line-height: 1.1;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dorm-field__actor--hikari { transition: top 90ms linear, left 90ms linear; }
+}

@@ -102,3 +102,9 @@ Create one SQUARE color illustration atlas arranged as EXACT TWO stacked panoram
 Create an original full-bleed wide 16:9 background for the Room 207 first meeting in Hikari Resonance, a 2D JRPG and visual novel about starting at a music conservatory. One coherent game background rather than a collage. Eye-level view from just inside a modest two-person student dorm, facing a large window with pale soft September overcast afternoon light. Simple beds and desks, wooden wardrobes, clean warm wood, gently worn cream walls, subdued lavender fabric and a small plum-colored luggage case safely set beside the window. An open walking aisle leads towards the window. Faint campus trees outside, without any readable details. Same original carefully pixel-painted illustrated style as a warm indie JRPG, rich shadow and visual depth, lavender, walnut, warm ivory, sage accents. Soft light, quiet welcoming everyday atmosphere. The scene is meant to sit above a separate readable dialogue panel. Include no people, no portraits, no text, no writing, no character-specific personal details, no magical objects, no watermark, no frame or interface elements.
 
 </details>
+
+### 宿舍的分层地图
+
+[宿舍二层](../src/data/dorm-maps/floor2.tmj)和 [207 宿舍](../src/data/dorm-maps/room207.tmj)是可用 Tiled 编辑的地图源文件。地面、家具、前景、碰撞、出生点、交互点和灯光分别编辑。出生点可以按来路指定，退出 207 后留在房门口附近。桌椅、衣柜和角色按脚底位置决定遮挡，前景门框和局部光照独立绘制。栞奈地图小人的配色是试玩美术。
+
+地图的数据只决定位置和视觉。按 F 后由现有所在地点和后端行动报价来决定能否换场或触发初遇。角色对白、世界时间、钥匙和 SQLite 存档沿用现有规则。

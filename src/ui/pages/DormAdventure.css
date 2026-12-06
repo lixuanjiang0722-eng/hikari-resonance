@@ -1,5 +1,4 @@
 .dorm-adventure {
-  --dorm-wall: #4b3b56;
   display: grid;
   gap: .65rem;
   margin-block: 1rem 1.5rem;
@@ -18,64 +17,13 @@
 .dorm-scene-title h3, .dorm-adventure p { margin: 0; }
 .dorm-scene-title span { font-size: .85rem; color: #e0d0e7; }
 .dorm-board {
-  display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr));
   overflow: hidden;
   border: 2px solid #6f577b;
   border-radius: .4rem;
   outline-offset: 3px;
-  background: #91808b;
+  background: #15101d;
 }
 .dorm-board:focus-visible { outline: 2px solid #d6b6f0; }
-.dorm-tile {
-  position: relative;
-  min-width: 0;
-  aspect-ratio: 1.45;
-  background: repeating-linear-gradient(90deg, #ab8691 0 46%, #997682 46% 50%);
-  box-shadow: inset 0 -1px #684a635c;
-}
-.dorm-tile--wall { background: linear-gradient(#6f5c76 14%, var(--dorm-wall) 14% 82%, #372e45 82%); }
-.dorm-tile--bed { background: linear-gradient(90deg, #dbcec6 26%, #736992 26% 82%, #574e6d 82%); border: 1px solid #6e5982; }
-.dorm-tile--desk { background: linear-gradient(#bf947d 75%, #6f4a54 75%); }
-.dorm-tile--closet { background: linear-gradient(90deg, #917080 46%, #574557 46% 52%, #8a6577 52%); }
-.dorm-tile--window { background: linear-gradient(125deg,#b989a9, #eac5aa 70%); box-shadow: inset 0 0 0 3px #745676; }
-.dorm-tile--door { background: linear-gradient(90deg, #80516e 12%, #52334f 12% 90%, #80516e 90%); }
-.dorm-tile--stairs { background: repeating-linear-gradient(#645274 0 4px,#886c90 4px 7px); }
-.dorm-tile--notice { background: linear-gradient(#b49173,#7b555e); }
-.dorm-map-sign {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: clamp(.55rem, 1vw, .78rem);
-  font-weight: 700;
-  color: #fff4e9;
-}
-.dorm-person {
-  position: absolute;
-  z-index: 1;
-  width: 59%;
-  height: 100%;
-  bottom: 1px;
-  left: 20%;
-  border-radius: 22% 22% 13% 13%;
-  background: linear-gradient(var(--hair) 0 25%, #f1cbb7 25% 51%, #f3edeb 51% 76%, #404159 76%);
-  box-shadow: 0 2px 0 #382a38aa, inset 3px 0 0 var(--hair);
-}
-.dorm-person--kanna { --hair: #744761; }
-.dorm-tile--occupied { z-index: 2; }
-.dorm-person b {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: .08rem .32rem;
-  border-radius: .25rem;
-  background: #30243c;
-  color: #fff5fa;
-  font-size: .7rem;
-  white-space: nowrap;
-}
 .dorm-dialogue {
   display: grid;
   justify-items: start;
@@ -138,7 +86,6 @@
 }
 .dorm-encounter-status { color: #d7c6e0; }
 
-.dorm-tile--interactive { outline: 2px solid #f4c989; outline-offset: -2px; }
 .dorm-adventure kbd {
   padding: .08rem .4rem;
   border: 1px solid #a87c62;

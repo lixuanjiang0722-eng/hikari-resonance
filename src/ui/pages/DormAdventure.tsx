@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { authoredDormMaps } from "../../data/dormMaps";
 import type { ActionOffer, CurrentGame, KannaChoice } from "../../data/gameSaves";
 import { Button } from "../components";
-import { HikariSprite, type Facing } from "./HikariSprite";
+import { DormFieldLayers } from "./DormFieldLayers";
+import type { Facing } from "./HikariSprite";
 import "./DormAdventure.css";
 
 const dormLocations = ["campus_dorm_floor2", "campus_room207"] as const;
@@ -10,35 +12,6 @@ export function isDormLocation(location: string): location is DormLocation {
   return dormLocations.some(id => id === location);
 }
 type Point = { x: number; y: number };
-
-const maps = {
-  campus_dorm_floor2: {
-    title: "宿舍二层",
-    spawn: { x: 2, y: 4 },
-    rows: [
-      "#############",
-      "#....#....D.#",
-      "#...........#",
-      "#...........#",
-      "#S...N......#",
-      "#...........#",
-      "#############",
-    ],
-  },
-  campus_room207: {
-    title: "207 宿舍",
-    spawn: { x: 5, y: 4 },
-    rows: [
-      "#############",
-      "#BB...W..CCC#",
-      "#BB.........#",
-      "#.........K.#",
-      "#TT.........#",
-      "#TT..D......#",
-      "#############",
-    ],
-  },
-};
 
 const directions = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -112,25 +85,22 @@ function KannaEncounter({ meeting, choices, busy, onClose, onAction }: {
   );
 }
 
-const tileNames: Record<string, string> = {
-  "#": "wall", B: "bed", T: "desk", C: "closet", W: "window", D: "door", S: "stairs", N: "notice",
-};
-
 type Nearby = { point: Point } & (
   | { kind: "move"; label: string; destination: string }
   | { kind: "notice" | "talk"; label: string }
 );
 
-export function DormAdventure({ location, game, busy, onAction, onConversationChange }: {
+export function DormAdventure({ location, from, game, busy, onAction, onConversationChange }: {
   location: DormLocation;
+  from?: string;
   game: CurrentGame;
   busy: boolean;
   onAction(offer: ActionOffer): void;
   onConversationChange?(open: boolean): void;
 }) {
-  const map = maps[location];
+  const map = authoredDormMaps[location];
   const inRoom = location === "campus_room207";
-  const [player, setPlayer] = useState<Point>(map.spawn);
+  const [player, setPlayer] = useState<Point>(() => (from ? map.entries[from] : undefined) ?? map.spawn);
   const [facing, setFacing] = useState<Facing>("right");
   const [panel, setPanel] = useState<"notice" | "talk" | null>(null);
   const board = useRef<HTMLDivElement>(null);
@@ -227,21 +197,8 @@ export function DormAdventure({ location, game, busy, onAction, onConversationCh
       <div className="dorm-board" aria-label={`${map.title}地图，白川光在第 ${player.x + 1} 列第 ${player.y + 1} 行`}
         aria-describedby="dorm-interaction" tabIndex={0} ref={board} onKeyDown={handleKeys}
         data-position={`${player.x},${player.y}`}>
-        {map.rows.flatMap((row, y) => Array.from(row, (tile, x) => {
-          const highlighted = !panel && canInteract && !busy
-            && nearby?.point.x === x && nearby.point.y === y;
-          const occupied = player.x === x && player.y === y;
-          return (
-            <span key={`${x},${y}`} aria-hidden="true"
-              className={`dorm-tile dorm-tile--${tileNames[tile] ?? "floor"}${highlighted ? " dorm-tile--interactive" : ""}${occupied ? " dorm-tile--occupied" : ""}`}>
-              {tile === "D" && <span className="dorm-map-sign">{inRoom ? "出口" : "207"}</span>}
-              {tile === "S" && <span className="dorm-map-sign">楼梯</span>}
-              {tile === "N" && <span className="dorm-map-sign">公告</span>}
-              {tile === "K" && kannaPresent && <span className="dorm-person dorm-person--kanna"><b>栞奈</b></span>}
-              {occupied && <HikariSprite facing={facing} x={player.x} y={player.y} />}
-            </span>
-          );
-        }))}
+        <DormFieldLayers scene={map} player={player} facing={facing} showKanna={kannaPresent}
+          highlighted={!panel && canInteract && !busy ? nearby?.point : undefined} />
       </div>
       {panel === "notice" ? <section ref={notice} tabIndex={-1} aria-label="走廊公告"
         className="dorm-dialogue" onKeyDown={event => {
