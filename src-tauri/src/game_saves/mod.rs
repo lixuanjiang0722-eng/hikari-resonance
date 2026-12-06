@@ -77,6 +77,8 @@ pub(crate) struct Slot {
     saved_at: String,
     world_time: String,
     timezone: String,
+    location_id: String,
+    location_name: String,
 }
 
 #[derive(Serialize, FromRow)]
@@ -155,7 +157,7 @@ impl GameSaves {
         let mut tx = self.0.begin().await?;
         let profile: Profile = serde_json::from_str(PROFILE)?;
         let slots = sqlx::query_as::<_, Slot>(
-            "SELECT s.id, s.name, s.version, (s.version = ? AND s.profile_version = ? AND s.character_id = ?) AS compatible, s.created_at, s.saved_at, g.world_time, g.timezone
+            "SELECT s.id, s.name, s.version, (s.version = ? AND s.profile_version = ? AND s.character_id = ?) AS compatible, s.created_at, s.saved_at, g.world_time, g.timezone, g.location_id, g.location_name
              FROM game_saves s JOIN game_state g ON g.save_id = s.id
              WHERE s.deleted_at IS NULL ORDER BY s.saved_at DESC, s.id",
         )

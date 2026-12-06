@@ -10,6 +10,7 @@ import "./CampusField.css";
 import { CampusPixelHud } from "./CampusPixelHud";
 import { paintCampusPixelArt } from "./campusPixelArt";
 import "./CampusPixelStage.css";
+import { PlazaDetail } from "./PlazaDetail";
 
 const directions = {
   up: [0, -1], left: [-1, 0], down: [0, 1], right: [1, 0],
@@ -260,7 +261,7 @@ export function CampusAdventure({
       </div>
       <div ref={board}
         className={`campus-board${scene.scenery ? " campus-board--illustrated" : ""}${waypointId ? " campus-board--pinned" : ""}${pixelReady ? " campus-board--pixel" : ""}`}
-        style={{ "--campus-tile-ratio": tileRatio } as CSSProperties}
+        style={{ "--campus-tile-ratio": tileRatio, "--field-width": (100 * visible.columns * tileRatio / visible.rows) + "vh" } as CSSProperties}
         tabIndex={0} onKeyDown={handleKeys}
         aria-label={`校园步行地图，白川光在第 ${position.x + 1} 列第 ${position.y + 1} 行`}
         aria-describedby="campus-interaction" data-position={`${position.x},${position.y}`}
@@ -274,6 +275,7 @@ export function CampusAdventure({
           }}>
             <canvas ref={artwork} className="campus-pixel-art" aria-hidden="true"
               hidden={!pixelReady} width={columns * pixelTile} height={rows * pixelTile} />
+            {pixelReady && scene.palette === "garden" && scene.scenery && <PlazaDetail scene={scene}/>}
             {scene.rows.flatMap((row, y) => Array.from(row, (tile, x) => {
               const object = scene.objects[tile];
               const highlighted = !inspection && nearby?.point.x === x && nearby.point.y === y;
@@ -325,7 +327,7 @@ export function CampusAdventure({
             onClick={() => { move(direction); board.current?.focus(); }}>{glyph}</Button>
         ))}
         <Button type="button" variant="primary" disabled={!canInteract} aria-keyshortcuts="F Enter"
-          onClick={() => { board.current?.focus(); interact(); }}>{object?.label ?? "互动"}</Button>
+          onClick={() => { board.current?.focus(); interact(); }}>{object?.label ?? "互动"}{!nearbyDesk && canInteract && quote && <span className="hr-quote">　·　{quote}</span>}</Button>
       </div>}
     </section>
   );

@@ -1,0 +1,21 @@
+.hr-menu {position:absolute; inset:0; z-index:7; display:grid; grid-template-columns:18% 1fr 57%;
+  grid-template-rows:1fr auto; padding:5vh 4vw 3vh 2vw; gap:2vh;
+  background:linear-gradient(90deg,#17152ac4,transparent 25%,#221c43c7 49%,#15142abf),url("../../assets/title-evening.png") left center / cover}
+.hr-menu nav {display:flex; flex-direction:column; gap:.68vh; min-height:0; overflow:auto; padding:.6em}
+.hr .hr-menu nav button {flex:1; font-size:min(2.25vh,1.4vw); padding:0 .8em; min-height:2.25em; letter-spacing:.08em}
+.hr-menu nav span {font:1.12em "Segoe UI Symbol",sans-serif; color:var(--gold)}
+.hr-book {grid-column:3; min-height:0; overflow:auto; padding:3.5vh 3vw;
+  background:linear-gradient(125deg,#1e1d3aec,#322649e3); backdrop-filter:blur(16px); border:1px solid var(--edge);
+  border-radius:.8em; box-shadow:inset 0 0 0 .28em #76608a38,0 10px 50px #18132970; animation:hr-fade .2s ease}
+.hr-book header,.hr-menu footer {display:flex; align-items:center; justify-content:space-between; color:var(--gold); font-size:.88em; letter-spacing:.06em}
+.hr-book h2 {font:normal 2em var(--serif); margin:.55em 0 .1em; letter-spacing:.1em}
+.hr-book i {color:#efcbde; letter-spacing:.14em}
+.hr-book h3 {font-size:1.1em; font-weight:400; margin:1.2em 0 .5em; border-bottom:1px solid var(--edge); padding-bottom:.38em}
+.hr-book h3::before {content:"✦　"; color:var(--gold)}
+.hr-book p {margin:.55em 0}
+.hr-book time {font-variant-numeric:tabular-nums; color:#f6d6c4}
+.hr-book button {margin:.65em 0; width:100%}
+.hr-menu footer {grid-column:1/-1; justify-content:flex-end; text-shadow:0 1px 4px black}
+.hr-items {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5em; margin-top:1em}
+.hr .hr-items button {margin:0; font-size:.9em}
+.hr :is(article,nav,section,div) {scrollbar-color:#baa0c7 #15112b4d; scrollbar-width:thin}

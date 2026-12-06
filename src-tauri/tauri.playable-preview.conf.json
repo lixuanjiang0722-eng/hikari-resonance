@@ -7,9 +7,9 @@
       "label": "main",
       "title": "Hikari Resonance - Playable Preview",
       "width": 1280,
-      "height": 900,
+      "height": 720,
       "minWidth": 900,
-      "minHeight": 650
+      "minHeight": 540
     }]
   }
 }

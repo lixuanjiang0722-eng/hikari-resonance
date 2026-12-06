@@ -1,0 +1,51 @@
+.hr {
+  --ink:#1c1934; --gold:#f5d5bc; --pearl:#fff7fa; --edge:#eac8cc99;
+  --glass:linear-gradient(110deg,#171633ec,#373050d9);
+  --glow:linear-gradient(115deg,#705594ee,#ab7cc8e6 65%,#684c91df);
+  --serif:Georgia,"Songti SC","SimSun",serif;
+  position:fixed; inset:0; isolation:isolate; overflow:hidden;
+  display:grid; place-items:center; color:var(--pearl); background:var(--ink);
+  font:clamp(15px,1.25vw,25px)/1.55 var(--serif);
+}
+.hr-sky {position:absolute; inset:0; z-index:-1; background:
+  linear-gradient(90deg,transparent 28%,#241e4730 47%,#16183888 74%,#26203c45),
+  linear-gradient(0deg,#1a183976,transparent 25%),url("../../assets/title-evening.png") 35% center / cover}
+.hr-title {position:absolute; left:58%; width:32%; top:50%; transform:translateY(-50%); animation:hr-fade .55s ease-out}
+.hr-title h1 {margin:0; display:flex; align-items:center; justify-content:center; gap:1vw; font-weight:400;
+  line-height:1.05; text-shadow:0 2px 15px #291c4c; letter-spacing:.09em; font-size:min(3.2vw,5.4vh)}
+.hr-title h1 span {position:relative; font-size:3em; font-style:italic}
+.hr-title h1 span::before {content:""; position:absolute; inset:30% -28% 12% -30%; border:1px solid #ffe5fcaf; border-radius:100%; transform:rotate(-34deg)}
+.hr-title h1 span::after {content:"✦"; position:absolute; top:11%; right:-.4em; font-size:.3em; color:#fff0f7; text-shadow:0 0 12px white}
+.hr-motto {font-size:min(1.25vw,2.2vh); letter-spacing:.23em; text-align:center; margin:3vh 0 4vh; text-shadow:0 2px 6px #130e31}
+.hr nav,.hr-pane,.hr-pane form,.hr-slots {display:grid; gap:1.25vh}
+.hr-title nav {padding:0 3%}
+.hr :is(.hr-title,.hr-pane,.hr-toast,.hr-open,.hr-menu) button,.hr button.hr-open,.dev-return {
+  position:relative; display:flex; align-items:center; gap:1em; color:var(--pearl); cursor:pointer;
+  font:inherit; text-align:left; padding:.55em 1em; border:1px solid var(--edge); border-radius:.24em;
+  background:linear-gradient(105deg,#1e1c3dd9,#3b3656b8); backdrop-filter:blur(12px);
+  transition:background .18s, box-shadow .18s, transform .18s;
+}
+.hr .hr-title nav button {height:8vh; padding:0 9%; font-size:min(1.6vw,2.85vh); line-height:1.25; letter-spacing:.09em}
+.hr-title button span {font-family:"Segoe UI Symbol",sans-serif; color:var(--gold); width:1.3em; text-align:center; font-size:1.35em}
+.hr-title small {display:block; font:.48em/1.7 Georgia,serif; color:#f9dccd; letter-spacing:.38em}
+.hr button:disabled {opacity:.56; cursor:default}
+.hr button:is(:hover,:focus-visible,[aria-current=true]):enabled,.hr .hr-title nav button:is(:focus,:hover):enabled {
+  background:var(--glow); box-shadow:0 0 14px #f4aaff99,inset 0 0 12px #fff3f96b; border-color:#ffebed;outline:1px solid #f7c8ed}
+.hr-title nav button:is(:focus,:hover):enabled::after {position:absolute; right:-.52em; content:"✦"; font-size:1.9em; color:#fff6eb; text-shadow:0 0 10px #ffb7fb}
+.hr-pane,.hr-toast {background:var(--glass); border:1px solid var(--edge); padding:1.5em; border-radius:.5em; box-shadow:0 15px 50px #09091d60; backdrop-filter:blur(18px)}
+.hr-pane {max-height:90vh; overflow:auto}
+.hr-pane h2,.hr-pane p {margin:0 0 .5em}
+.hr-pane input {width:100%; color:white; padding:.7em; font:inherit; background:#10112c80; border:1px solid var(--edge); margin-top:.5em}
+.hr-slots {overflow:auto; max-height:52vh; padding:.3em}
+.hr-slot {overflow-wrap:anywhere}
+.hr-slot small {font:.75em/1.7 var(--serif); letter-spacing:.02em}
+.hr-slot .hr-thumb {width:4em; height:2.6em; background:center / cover url("../../assets/sprites/dorm-room207-vn-v1.jpg")}
+.hr-toast {position:absolute; z-index:20; bottom:5%; padding:.6em 1.2em; display:flex; align-items:center; gap:1em}
+.hr-stage {position:absolute; inset:0; overflow:hidden; background:#161327; display:grid; place-items:center}
+.hr-hud,.hr button.hr-open {position:absolute; z-index:5; right:2vw; top:2vh; padding:.45em 1em; border:1px solid var(--edge); border-radius:.4em; background:var(--glass); pointer-events:none}
+.hr button.hr-open {top:auto; bottom:2vh; pointer-events:auto}
+.hr-pause {z-index:8; min-width:28vw}
+.dev-return {position:fixed; top:10px; right:12px; z-index:10}
+@keyframes hr-fade {from{opacity:0} to{opacity:1}}
+.hr[data-reduce=true] * {animation:none!important; transition:none!important}
+@media(prefers-reduced-motion:reduce){.hr * {animation:none!important; transition:none!important}}

@@ -11,7 +11,10 @@ async fn initializes_only_opening_state_and_pending_plans() {
         .await
         .unwrap();
     store.create(FIRST, "第一档", None).await.unwrap();
-    let game = store.overview().await.unwrap().active.unwrap();
+    let overview = store.overview().await.unwrap();
+    let game = overview.active.unwrap();
+    assert_eq!(overview.slots[0].location_id, game.state.location_id);
+    assert_eq!(overview.slots[0].location_name, game.state.location_name);
     assert_eq!(game.character_name, "白川光");
     assert_eq!(game.age, 18);
     assert_eq!(game.state.world_time, "2025-09-05T09:00:00+08:00");

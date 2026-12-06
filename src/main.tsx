@@ -1,5 +1,5 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { App } from "./ui/App";
+import { GameShell } from "./ui/game/GameShell";
 import "./ui/styles.css";
-ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><App/></React.StrictMode>);
+ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><GameShell/></React.StrictMode>);

@@ -5,6 +5,8 @@ import { Button } from "../components";
 import { DormFieldLayers } from "./DormFieldLayers";
 import type { Facing } from "./HikariSprite";
 import "./DormAdventure.css";
+import { NovelLine } from "../game/NovelLine";
+import portrait from "../../assets/sprites/roommate-study.png";
 
 const dormLocations = ["campus_dorm_floor2", "campus_room207"] as const;
 type DormLocation = typeof dormLocations[number];
@@ -39,6 +41,11 @@ function KannaEncounter({ meeting, choices, busy, onClose, onAction }: {
   onAction(offer: ActionOffer): void;
 }) {
   const scene = useRef<HTMLElement>(null);
+  const replay = useRef(Boolean(meeting)).current;
+  const [log,setLog] = useState(false);
+  const [auto,setAuto] = useState(false);
+  const [speed,setSpeed] = useState(() => localStorage.getItem("hr.text") === "slow" ? 58 : localStorage.getItem("hr.text") === "normal" ? 28 : 0);
+  const greeting = "「你也是 207 的？进来吧，走道给你留出来了。」";
   const savedLine = meeting ? lines[meeting.choice] : undefined;
 
   useEffect(() => {
@@ -48,26 +55,32 @@ function KannaEncounter({ meeting, choices, busy, onClose, onAction }: {
   return (
     <section className="dorm-encounter" aria-label="栞奈的对话" ref={scene} tabIndex={-1}
       onKeyDown={event => {
-        if (event.key === "Escape" && !busy) onClose();
+        if (event.key === "Escape" && !busy) { if(log) setLog(false); else onClose(); }
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          const buttons=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"));
+          const i=buttons.indexOf(document.activeElement as HTMLButtonElement);
+          buttons[(i+(event.key === "ArrowDown"?1:-1)+buttons.length)%buttons.length]?.focus();
+        }
       }}>
       <div className="dorm-encounter-backdrop" aria-hidden="true" />
+      <img className="hr-portrait" src={portrait} alt="" />
       <div className="dorm-encounter-dialogue">
+        {log && <div className="hr-history" role="region" aria-label="对话记录">
+          <p>窗边的女生　{greeting}</p>
+          {savedLine && <><p>白川光　{savedLine.player}</p><p>月岛栞奈　{savedLine.kanna}</p></>}
+        </div>}
         {savedLine ? <>
           <div className="dorm-encounter-line dorm-encounter-line--player">
             <strong>白川光</strong>
             <p>{savedLine.player}</p>
           </div>
-          <div className="dorm-encounter-line">
-            <strong>月岛栞奈</strong>
-            <p>{savedLine.kanna}</p>
-          </div>
+          <NovelLine key="reply" speaker="月岛栞奈" text={savedLine.kanna} read={replay}
+            auto={auto && !log && !busy} speed={speed} onEnd={onClose}/>
           <small className="dorm-encounter-status" role="status">初次见面已记入存档</small>
         </> : choices.length > 0 ? <>
           <p className="dorm-encounter-description">窗边的女生把箱子往里挪了挪。她的包上挂着一个游戏角色的小挂件。</p>
-          <div className="dorm-encounter-line">
-            <strong>窗边的女生</strong>
-            <p>「你也是 207 的？进来吧，走道给你留出来了。」</p>
-          </div>
+          <NovelLine key="greeting" speaker="窗边的女生" text={greeting} read={false} auto={false} speed={speed}/>
           <div className="dorm-encounter-choices" role="group" aria-label="选择白川光的回应" aria-busy={busy}>
             {choices.map(offer => (
               <Button key={offer.action.target} type="button" disabled={busy} onClick={() => onAction(offer)}>
@@ -78,6 +91,13 @@ function KannaEncounter({ meeting, choices, busy, onClose, onAction }: {
         </> : <p role="status">当前无法继续这段对话。</p>}
         <div className="dorm-encounter-footer">
           {busy && <p role="status">处理中…</p>}
+          <Button disabled={busy} aria-pressed={log} onClick={()=>setLog(!log)}>{log?"收起记录":"对话记录"}</Button>
+          <Button disabled={busy} onClick={()=>{
+            const next = speed === 0 ? 28 : speed === 28 ? 58 : 0;
+            localStorage.setItem("hr.text",next === 0 ? "instant" : next === 28 ? "normal" : "slow");
+            setSpeed(next);
+          }}>文字 · {speed===0?"即时":speed===28?"普通":"慢速"}</Button>
+          <Button disabled={busy} aria-pressed={auto} onClick={()=>setAuto(!auto)}>自动 · {auto?"开":"关"}</Button>
           <Button type="button" disabled={busy} variant={savedLine ? "primary" : "ghost"} onClick={onClose}>回到地图</Button>
         </div>
       </div>
@@ -171,7 +191,7 @@ export function DormAdventure({ location, from, game, busy, onAction, onConversa
   }
 
   function handleKeys(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.altKey || event.ctrlKey || event.metaKey || panel) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing || panel) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     if (key in directions) {
       event.preventDefault();
@@ -218,7 +238,7 @@ export function DormAdventure({ location, from, game, busy, onAction, onConversa
             ["↑", "向上走", 0, -1], ["←", "向左走", -1, 0],
             ["↓", "向下走", 0, 1], ["→", "向右走", 1, 0],
           ] as const).map(([arrow, label, dx, dy]) => (
-            <Button key={label} disabled={busy} aria-label={label} onClick={() => move(dx, dy)}>{arrow}</Button>
+            <Button key={label} disabled={busy} aria-label={label} onClick={() => { move(dx, dy); board.current?.focus(); }}>{arrow}</Button>
           ))}
           <Button disabled={!canInteract || busy} variant="primary" aria-keyshortcuts="F Enter" onClick={interact}>
             {nearby?.label ?? "互动"}

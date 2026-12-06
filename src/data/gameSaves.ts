@@ -3,6 +3,8 @@ import { invoke } from "@tauri-apps/api/core";
 export interface SaveSlot {
   id: string;
   name: string;
+  locationId?: string;
+  locationName?: string;
   version: number;
   compatible: boolean;
   createdAt: string;
