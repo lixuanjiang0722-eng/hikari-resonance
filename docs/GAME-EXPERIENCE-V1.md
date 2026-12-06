@@ -8,3 +8,6 @@ PR #33 → #34 (ce596ef) → feat/game-experience-shell-v1. The previous desktop
 - Reuse CampusAdventure, DormAdventure and the Tiled loader. Preserve mounted maps under menus. Keep scene changes keyed to location. Move route and action controls into the menu.
 - Reuse the guarded 207 encounter. Keep the player's choices manual. Do not import concept text, statistics or story events.
 - V2 public profile and current user brief agree on 圣栀音乐学院 / 管弦系法国圆号专业. Earlier single-school and fixed power designs remain candidates. Concept costume and title season are illustrative only.
+
+## 1 · Title and save entry
+GameShell replaces the default dashboard at main.tsx. Ctrl+Shift+D on title opens the legacy workbench. F11 toggles fullscreen. The new title artwork is an original generated illustration without baked controls. Slot location comes from the existing join. No SQL migration. Two shell tests, production build and 45 Rust tests passed. Native validation follows on the integrated build.
