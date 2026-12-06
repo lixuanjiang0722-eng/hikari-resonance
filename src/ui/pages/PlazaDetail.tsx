@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { CampusScene } from "./campusScenes";
 
 const size = 48;
-const illustrated = new Set(["planter","terracePlanter","fountain","gate","entrance"]);
+
 
 // Deterministic material detail. Coordinates stay in the existing collision grid.
 export function PlazaDetail({scene}: {scene:CampusScene}) {
@@ -19,7 +19,7 @@ export function PlazaDetail({scene}: {scene:CampusScene}) {
     };
     scene.rows.forEach((row,j)=>Array.from(row).forEach((tile,i)=>{
       const x=i*size,y=j*size;
-      const foliage=tile==="Y" || tile==="#";
+      const foliage=tile==="Y" || tile==="B" || tile==="E" || tile==="#";
       if (foliage) {
         rect(tile==="#"?"#405848":"#849756",x,y,size,size);
         for(let n=0;n<145;n++){
@@ -38,7 +38,7 @@ export function PlazaDetail({scene}: {scene:CampusScene}) {
             rect(random()>.5?"#658355":"#879152",u,v-2,4,2);
           }
         }
-      } else if (".@FgIRTPSEKC".includes(tile)) {
+      } else if (".@FgIRTPSKC".includes(tile)) {
         rect("#a98480",x,y,size,size);
         for(let b=0;b<2;b++) for(let a=0;a<2;a++){
           const l=x+24*a, t=y+24*b;
@@ -49,10 +49,6 @@ export function PlazaDetail({scene}: {scene:CampusScene}) {
         }
       }
     }));
-    // Leave the original pavilion, bench and sign readable above the paving.
-    for (const o of scene.scenery??[]) {
-      if(!illustrated.has(o.art)) ctx.clearRect?.(Math.round(o.x*size),Math.round(o.y*size),Math.round(o.columns*size),Math.round(o.rows*size));
-    }
     // Dappled shade cast in the same direction across tile seams.
     for(let i=0;i<columns*size;i+=3) for(let j=0;j<rows*size;j+=3){
       const d=Math.sin((i+j*.4)/48)+Math.cos((j-i*.45)/37)+.48*Math.sin(i/13+j/9);
@@ -62,7 +58,7 @@ export function PlazaDetail({scene}: {scene:CampusScene}) {
   },[scene,columns,rows]);
   return <>
     <canvas className="hr-paving" aria-hidden="true" ref={canvas} width={columns*size} height={rows*size}/>
-    {scene.scenery?.filter(o=>illustrated.has(o.art)).map(o=><span aria-hidden="true" key={o.x+":"+o.y}
+    {scene.scenery?.map(o=><span aria-hidden="true" key={o.x+":"+o.y}
       className={"campus-scenery campus-scenery--"+o.art} style={{
         left:100*o.x/columns+"%",top:100*o.y/rows+"%",width:100*o.columns/columns+"%",height:100*o.rows/rows+"%"
       }}/>)}

@@ -57,3 +57,27 @@ it("loads by id, isolates Esc, preserves map position and checkpoints the active
   expect(map.dataset.position).toBe(pos);
   expect(gameSaves.perform).not.toHaveBeenCalled();
 });
+
+it("marks the active slot and keeps conflicting versions unavailable",async()=>{
+  const user=userEvent.setup();
+  vi.mocked(gameSaves.list).mockResolvedValue({...data,slots:[slot,{...slot,id:"two",compatible:false}]});
+  render(<GameShell/>);
+  await user.click(await screen.findByRole("button",{name:"读取存档"}));
+  expect(screen.getByRole("button",{name:/秋日.*当前.*学院正门/})).toBeEnabled();
+  expect(screen.getByRole("button",{name:/当前版本无法载入/})).toBeDisabled();
+});
+
+it("refreshes after a committed create without creating twice",async()=>{
+  const user=userEvent.setup();
+  vi.mocked(gameSaves.create).mockClear();
+  vi.mocked(gameSaves.list).mockResolvedValueOnce({slots:[],active:null})
+    .mockRejectedValueOnce(new Error("unavailable")).mockResolvedValue(data);
+  render(<GameShell/>);
+  await user.click(await screen.findByRole("button",{name:"新游戏"}));
+  await user.type(screen.getByLabelText("存档名称"),"秋日{Enter}");
+  const refresh=await screen.findByRole("button",{name:"重新读取"});
+  expect(refresh).toHaveFocus();
+  await user.click(refresh);
+  expect(await screen.findByRole("button",{name:"继续游戏"})).toBeEnabled();
+  expect(gameSaves.create).toHaveBeenCalledTimes(1);
+});

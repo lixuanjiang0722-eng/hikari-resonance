@@ -41,12 +41,18 @@ export function GameShell() {
 
   useLayoutEffect(() => {
     const scope = root.current;
-    if (screen === "explore") {
+    if (refresh || error) {
+      scope?.querySelector<HTMLButtonElement>(".hr-toast button")?.focus();
+    } else if (screen === "explore") {
+      if (scope?.querySelector(".campus-desk,.dorm-encounter,.campus-inspection,.dorm-dialogue")) {
+        scope.querySelector<HTMLElement>(".campus-desk,.dorm-encounter,.campus-inspection,.dorm-dialogue")?.focus();
+        return;
+      }
       scope?.querySelector<HTMLElement>(".campus-board,.dorm-board")?.focus({preventScroll:true});
     } else if (screen !== "developer") {
       scope?.querySelector<HTMLElement>("[data-page] input,[data-page] button:not(:disabled)")?.focus();
     }
-  }, [screen, refresh]);
+  }, [screen, refresh, error, saved]);
 
   async function transact(work: () => Promise<void>, next: Screen, checkpoint = false) {
     if (lock.current) return;
@@ -120,7 +126,7 @@ export function GameShell() {
     }
   }
 
-  if (screen === "developer") return <><button className="dev-return" onClick={() => void transact(async()=>{}, "title")}>返回标题</button><App /></>;
+  if (screen === "developer") return <><button className="dev-return" disabled={busy} onClick={() => void transact(async()=>{}, "title")}>{refresh ? "重新读取并返回标题" : "返回标题"}</button><App /></>;
   const load = (id: string) => void transact(() => gameSaves.load(id), "explore");
   const settings = <>
     <button onClick={() => windowAction("fullscreen")}>切换全屏　F11</button>
@@ -162,9 +168,9 @@ export function GameShell() {
         </form>}
         {screen === "load" && <div className="hr-slots">
           {!data?.slots.length && <p>暂无存档</p>}
-          {data?.slots.map(s => <button className="hr-slot" key={s.id} disabled={!s.compatible} onClick={() => load(s.id)}>
+          {data?.slots.map((s, index) => <button className="hr-slot" key={s.id} disabled={!s.compatible} onClick={() => load(s.id)}>
             {s.locationId === "campus_room207" && <span className="hr-thumb" aria-hidden="true" />}
-            <div>{s.name}<small>{s.compatible ? [s.locationName,formatTimestamp(s.worldTime,s.timezone,"24h","compact")].filter(Boolean).join(" · ") : "当前版本无法载入"}</small></div>
+            <div>{String(index+1).padStart(2,"0")}　{s.name}{s.id === game?.id && " · 当前"}<small>{s.compatible ? [s.locationName,formatTimestamp(s.worldTime,s.timezone,"24h","compact")].filter(Boolean).join(" · ") : "当前版本无法载入"}</small></div>
           </button>)}
         </div>}
         {screen === "settings" && settings}

@@ -327,7 +327,7 @@ export function CampusAdventure({
             onClick={() => { move(direction); board.current?.focus(); }}>{glyph}</Button>
         ))}
         <Button type="button" variant="primary" disabled={!canInteract} aria-keyshortcuts="F Enter"
-          onClick={() => { board.current?.focus(); interact(); }}>{object?.label ?? "互动"}</Button>
+          onClick={() => { board.current?.focus(); interact(); }}>{object?.label ?? "互动"}{!nearbyDesk && canInteract && quote && <span className="hr-quote">　·　{quote}</span>}</Button>
       </div>}
     </section>
   );
