@@ -1,0 +1,10 @@
+# Game Experience V1
+
+## 0 · Baseline
+PR #33 → #34 (ce596ef) → feat/game-experience-shell-v1. The previous desktop build d9f6c10 and #34 share a tree. Calendar is a separate worktree. The baseline passed 81 frontend and 45 Rust tests. No database or migration change is needed.
+
+- main.tsx currently starts App (world dashboard). Retain it as an explicit developer entry. Introduce ui/game for title, focus, save commands and settings.
+- game_saves/mod.rs reads game_state in the same transaction as slots. Project existing location fields to the picker. Retain Rust revision, request and compatibility checks.
+- Reuse CampusAdventure, DormAdventure and the Tiled loader. Preserve mounted maps under menus. Keep scene changes keyed to location. Move route and action controls into the menu.
+- Reuse the guarded 207 encounter. Keep the player's choices manual. Do not import concept text, statistics or story events.
+- V2 public profile and current user brief agree on 圣栀音乐学院 / 管弦系法国圆号专业. Earlier single-school and fixed power designs remain candidates. Concept costume and title season are illustrative only.
