@@ -14,3 +14,6 @@ GameShell replaces the default dashboard at main.tsx. Ctrl+Shift+D on title open
 
 ## 2 · Full-window field
 Field, stage.css, CampusAdventure and DormAdventure retain the live board, aspect and camera under the overlay. Esc is owned by the innermost interaction. Top HUD reads the save timezone and weather. Tracking can be hidden. 21 scoped movement, conversation and shell tests passed with the production build.
+
+## 3 · Pause menu
+GameMenu and menu.css bind public identity, inventory, pending tasks, dated academic plan, known contacts, route markers, event journal, local actions, checkpoint and settings. No simulated stats. Q/E and Esc tested in the frontend. Production build and both shell tests passed.

@@ -41,6 +41,15 @@ it("loads by id, isolates Esc, preserves map position and checkpoints the active
   const pos=map.dataset.position;
   await user.keyboard("{Escape}a");
   expect(map.closest("[inert]")).toBeTruthy();
+  expect(screen.getByText(/管弦系法国圆号专业/)).toBeVisible();
+  await user.keyboard("e");
+  expect(screen.getByText(/手机 × 1/)).toBeVisible();
+  await user.click(button("人物关系"));
+  expect(screen.queryByText(/栞奈/)).toBeNull();
+  await user.click(button("日历与课程表"));
+  expect(screen.getByText(/暂无课程安排/)).toBeVisible();
+  await user.click(button("任务"));
+  await user.click(screen.getByRole("button",{name:/目标追踪/}));
   await user.click(button("保存游戏"));
   await waitFor(()=>expect(gameSaves.save).toHaveBeenCalledWith("one"));
   await user.keyboard("{Escape}");
