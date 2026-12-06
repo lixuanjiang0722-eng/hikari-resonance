@@ -17,3 +17,6 @@ Field, stage.css, CampusAdventure and DormAdventure retain the live board, aspec
 
 ## 3 · Pause menu
 GameMenu and menu.css bind public identity, inventory, pending tasks, dated academic plan, known contacts, route markers, event journal, local actions, checkpoint and settings. No simulated stats. Q/E and Esc tested in the frontend. Production build and both shell tests passed.
+
+## 4 · Room 207
+DormAdventure and NovelLine use independent scenery, a provisional AI-generated sprite based on the earlier map palette, choice layer, transcript, three speeds and replay skip. Auto can only close the completed response, never select a choice. The temporary illustration is not a character sheet. All 8 dorm tests and the production build passed. Additional expressions and full-length scripts remain open.

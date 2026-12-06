@@ -50,3 +50,15 @@
   .hr .hr-title {left:51%; width:44%}
   .hr-hud,.hr-objective {font-size:.88em}
 }
+.hr-portrait {display:none}
+.hr-stage .hr-portrait {display:block; position:absolute; height:131%; top:3%; right:4%; pointer-events:none; animation:hr-fade .55s ease}
+.hr-stage .dorm-encounter-dialogue {inset:auto 9% 5%; overflow:visible; gap:.55em; font-size:clamp(14px,1.28vw,29px)}
+.hr-stage .dorm-encounter-choices {position:absolute; left:5%; bottom:calc(100% + 4vh); width:48%; gap:.65em}
+.hr-stage .dorm-encounter-choices button {text-align:center; justify-content:center; background:var(--glass); padding:.6em 1em; backdrop-filter:blur(14px)}
+.hr-stage .dorm-encounter-description,.hr-stage .dorm-encounter-status {font-size:.85em}
+.hr-stage .dorm-encounter-footer button,.hr-stage .dorm-encounter-line button {font-size:.8em; padding:.32em .96em; min-height:0; width:fit-content}
+.hr-stage .dorm-encounter-line button {position:absolute; right:2em; top:1em}
+.hr-history {padding:.8em; background:#16142c; border:1px solid var(--edge); max-height:19vh; overflow:auto}
+.hr-stage .dorm-encounter-dialogue:has(.hr-history) .dorm-encounter-choices {visibility:hidden}
+.hr-stage .dorm-encounter-dialogue:has(.hr-history) .dorm-encounter-line {display:none}
+@media(max-height:700px){.hr-stage .dorm-encounter-dialogue {padding:.8em 1.3em}}
