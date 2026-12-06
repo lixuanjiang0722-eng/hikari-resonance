@@ -123,6 +123,33 @@
       "max": 10,
       "fare": "none",
       "bidirectional": true
+    },
+    {
+      "a": "campus_teaching",
+      "b": "campus_practice",
+      "min": 3,
+      "max": 5,
+      "fare": "none",
+      "bidirectional": true,
+      "status": "PLAYTEST_ESTIMATE"
+    },
+    {
+      "a": "campus_library",
+      "b": "campus_student_center",
+      "min": 4,
+      "max": 6,
+      "fare": "none",
+      "bidirectional": true,
+      "status": "PLAYTEST_ESTIMATE"
+    },
+    {
+      "a": "campus_student_center",
+      "b": "campus_canteen",
+      "min": 3,
+      "max": 5,
+      "fare": "none",
+      "bidirectional": true,
+      "status": "PLAYTEST_ESTIMATE"
     }
   ]
 }

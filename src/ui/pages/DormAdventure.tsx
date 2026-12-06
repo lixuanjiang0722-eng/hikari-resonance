@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { authoredDormMaps } from "../../data/dormMaps";
 import type { ActionOffer, CurrentGame, KannaChoice } from "../../data/gameSaves";
 import { Button } from "../components";
+import { DormFieldLayers } from "./DormFieldLayers";
+import type { Facing } from "./HikariSprite";
 import "./DormAdventure.css";
 
 const dormLocations = ["campus_dorm_floor2", "campus_room207"] as const;
@@ -9,35 +12,6 @@ export function isDormLocation(location: string): location is DormLocation {
   return dormLocations.some(id => id === location);
 }
 type Point = { x: number; y: number };
-
-const maps = {
-  campus_dorm_floor2: {
-    title: "宿舍二层",
-    spawn: { x: 2, y: 4 },
-    rows: [
-      "#############",
-      "#....#....D.#",
-      "#...........#",
-      "#...........#",
-      "#S...N......#",
-      "#...........#",
-      "#############",
-    ],
-  },
-  campus_room207: {
-    title: "207 宿舍",
-    spawn: { x: 5, y: 4 },
-    rows: [
-      "#############",
-      "#BB...W..CCC#",
-      "#BB.........#",
-      "#.........K.#",
-      "#TT.........#",
-      "#TT..D......#",
-      "#############",
-    ],
-  },
-};
 
 const directions = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -55,35 +29,91 @@ const lines: Record<KannaChoice, { player: string; kanna: string }> = {
   },
 };
 
-const tileNames: Record<string, string> = {
-  "#": "wall", B: "bed", T: "desk", C: "closet", W: "window", D: "door", S: "stairs", N: "notice",
-};
+type KannaOffer = ActionOffer & { action: { kind: "meet_kanna"; target: KannaChoice } };
+
+function KannaEncounter({ meeting, choices, busy, onClose, onAction }: {
+  meeting: CurrentGame["kannaMeeting"];
+  choices: KannaOffer[];
+  busy: boolean;
+  onClose(): void;
+  onAction(offer: ActionOffer): void;
+}) {
+  const scene = useRef<HTMLElement>(null);
+  const savedLine = meeting ? lines[meeting.choice] : undefined;
+
+  useEffect(() => {
+    if (!busy) scene.current?.focus();
+  }, [busy, meeting?.choice]);
+
+  return (
+    <section className="dorm-encounter" aria-label="栞奈的对话" ref={scene} tabIndex={-1}
+      onKeyDown={event => {
+        if (event.key === "Escape" && !busy) onClose();
+      }}>
+      <div className="dorm-encounter-backdrop" aria-hidden="true" />
+      <div className="dorm-encounter-dialogue">
+        {savedLine ? <>
+          <div className="dorm-encounter-line dorm-encounter-line--player">
+            <strong>白川光</strong>
+            <p>{savedLine.player}</p>
+          </div>
+          <div className="dorm-encounter-line">
+            <strong>月岛栞奈</strong>
+            <p>{savedLine.kanna}</p>
+          </div>
+          <small className="dorm-encounter-status" role="status">初次见面已记入存档</small>
+        </> : choices.length > 0 ? <>
+          <p className="dorm-encounter-description">窗边的女生把箱子往里挪了挪。她的包上挂着一个游戏角色的小挂件。</p>
+          <div className="dorm-encounter-line">
+            <strong>窗边的女生</strong>
+            <p>「你也是 207 的？进来吧，走道给你留出来了。」</p>
+          </div>
+          <div className="dorm-encounter-choices" role="group" aria-label="选择白川光的回应" aria-busy={busy}>
+            {choices.map(offer => (
+              <Button key={offer.action.target} type="button" disabled={busy} onClick={() => onAction(offer)}>
+                {lines[offer.action.target].player}
+              </Button>
+            ))}
+          </div>
+        </> : <p role="status">当前无法继续这段对话。</p>}
+        <div className="dorm-encounter-footer">
+          {busy && <p role="status">处理中…</p>}
+          <Button type="button" disabled={busy} variant={savedLine ? "primary" : "ghost"} onClick={onClose}>回到地图</Button>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 type Nearby = { point: Point } & (
   | { kind: "move"; label: string; destination: string }
   | { kind: "notice" | "talk"; label: string }
 );
 
-export function DormAdventure({ location, game, busy, onAction }: {
+export function DormAdventure({ location, from, game, busy, onAction, onConversationChange }: {
   location: DormLocation;
+  from?: string;
   game: CurrentGame;
   busy: boolean;
   onAction(offer: ActionOffer): void;
+  onConversationChange?(open: boolean): void;
 }) {
-  const map = maps[location];
+  const map = authoredDormMaps[location];
   const inRoom = location === "campus_room207";
-  const [player, setPlayer] = useState<Point>(map.spawn);
-  const [facing, setFacing] = useState<"left" | "right">("right");
+  const [player, setPlayer] = useState<Point>(() => (from ? map.entries[from] : undefined) ?? map.spawn);
+  const [facing, setFacing] = useState<Facing>("right");
   const [panel, setPanel] = useState<"notice" | "talk" | null>(null);
   const board = useRef<HTMLDivElement>(null);
-  const conversation = useRef<HTMLElement>(null);
-  const choices = game.offers.filter(offer => offer.action.kind === "meet_kanna" && !offer.blocked);
+  const notice = useRef<HTMLElement>(null);
+  const choices = game.offers.filter((offer): offer is KannaOffer =>
+    offer.action.kind === "meet_kanna" && !offer.blocked
+  );
   const kannaPresent = inRoom && choices.length > 0;
   const meeting = game.kannaMeeting;
 
   useEffect(() => {
-    if (panel) conversation.current?.focus();
-    else board.current?.focus();
+    if (panel === "notice") notice.current?.focus();
+    else if (!panel) board.current?.focus();
   }, [panel]);
 
   function tileAt(point: Point) {
@@ -92,7 +122,7 @@ export function DormAdventure({ location, game, busy, onAction }: {
 
   function move(dx: number, dy: number) {
     if (busy || panel) return;
-    if (dx !== 0) setFacing(dx > 0 ? "right" : "left");
+    setFacing(dx ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
     setPlayer(previous => {
       const proposed = { x: previous.x + dx, y: previous.y + dy };
       const tile = tileAt(proposed);
@@ -124,12 +154,19 @@ export function DormAdventure({ location, game, busy, onAction }: {
   ) : undefined;
   const canInteract = Boolean(nearby && (nearby.kind !== "move" || (passage && !passage.blocked)));
 
+  function showConversation(open: boolean) {
+    setPanel(open ? "talk" : null);
+    onConversationChange?.(open);
+  }
+
   function interact() {
     if (!nearby || !canInteract || busy || panel) return;
     if (nearby.kind === "move") {
       if (passage) onAction(passage);
+    } else if (nearby.kind === "talk") {
+      showConversation(true);
     } else {
-      setPanel(nearby.kind);
+      setPanel("notice");
     }
   }
 
@@ -146,6 +183,11 @@ export function DormAdventure({ location, game, busy, onAction }: {
     }
   }
 
+  if (panel === "talk") {
+    return <KannaEncounter meeting={meeting} choices={choices} busy={busy} onAction={onAction}
+      onClose={() => showConversation(false)} />;
+  }
+
   return (
     <section className="dorm-adventure" aria-label="宿舍探索">
       <div className="dorm-scene-title">
@@ -155,47 +197,15 @@ export function DormAdventure({ location, game, busy, onAction }: {
       <div className="dorm-board" aria-label={`${map.title}地图，白川光在第 ${player.x + 1} 列第 ${player.y + 1} 行`}
         aria-describedby="dorm-interaction" tabIndex={0} ref={board} onKeyDown={handleKeys}
         data-position={`${player.x},${player.y}`}>
-        {map.rows.flatMap((row, y) => Array.from(row, (tile, x) => {
-          const highlighted = !panel && canInteract && !busy
-            && nearby?.point.x === x && nearby.point.y === y;
-          return (
-            <span key={`${x},${y}`} aria-hidden="true"
-              className={`dorm-tile dorm-tile--${tileNames[tile] ?? "floor"}${highlighted ? " dorm-tile--interactive" : ""}`}>
-              {tile === "D" && <span className="dorm-map-sign">{inRoom ? "出口" : "207"}</span>}
-              {tile === "S" && <span className="dorm-map-sign">楼梯</span>}
-              {tile === "N" && <span className="dorm-map-sign">公告</span>}
-              {tile === "K" && kannaPresent && <span className="dorm-person dorm-person--kanna"><b>栞奈</b></span>}
-              {player.x === x && player.y === y && <span className={`dorm-person dorm-person--hikari dorm-person--${facing}`}><b>光</b></span>}
-            </span>
-          );
-        }))}
+        <DormFieldLayers scene={map} player={player} facing={facing} showKanna={kannaPresent}
+          highlighted={!panel && canInteract && !busy ? nearby?.point : undefined} />
       </div>
-      {panel ? <section ref={conversation} tabIndex={-1} aria-label={panel === "notice" ? "走廊公告" : "栞奈的对话"}
+      {panel === "notice" ? <section ref={notice} tabIndex={-1} aria-label="走廊公告"
         className="dorm-dialogue" onKeyDown={event => {
           if (event.key === "Escape" && !busy) setPanel(null);
         }}>
-        {panel === "notice" ? <>
-          <h4>走廊公告</h4>
-          <p>新生入住期间，请把行李带回各自房间，保持走廊畅通。</p>
-        </> : <>
-          <h4>月岛栞奈</h4>
-          {meeting ? <>
-            <p><strong>你</strong>　{lines[meeting.choice].player}</p>
-            <p><strong>栞奈</strong>　{lines[meeting.choice].kanna}</p>
-            <small>初次见面已记入存档</small>
-          </> : <>
-            <p>窗边的女生把箱子往里挪了挪。她的包上挂着一个游戏角色的小挂件。</p>
-            <p>「你也是 207 的？进来吧，走道给你留出来了。」</p>
-            <div className="dorm-controls">
-              {choices.map(offer => {
-                if (offer.action.kind !== "meet_kanna") return null;
-                return <Button key={offer.action.target} disabled={busy} onClick={() => onAction(offer)}>
-                  {lines[offer.action.target].player}
-                </Button>;
-              })}
-            </div>
-          </>}
-        </>}
+        <h4>走廊公告</h4>
+        <p>新生入住期间，请把行李带回各自房间，保持走廊畅通。</p>
         <Button type="button" disabled={busy} variant="ghost" onClick={() => setPanel(null)}>回到地图</Button>
       </section> : <>
         <p id="dorm-interaction" role="status">
@@ -213,7 +223,7 @@ export function DormAdventure({ location, game, busy, onAction }: {
           <Button disabled={!canInteract || busy} variant="primary" aria-keyshortcuts="F Enter" onClick={interact}>
             {nearby?.label ?? "互动"}
           </Button>
-          {inRoom && meeting && <Button variant="ghost" onClick={() => setPanel("talk")}>回看初次见面</Button>}
+          {inRoom && meeting && <Button variant="ghost" disabled={busy} onClick={() => showConversation(true)}>回看初次见面</Button>}
         </div>
       </>}
     </section>

@@ -97,6 +97,13 @@ struct GameState {
     character_id: String,
 }
 
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum OpeningGoal {
+    Register,
+    CheckIn,
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CurrentGame {
@@ -108,6 +115,8 @@ pub(crate) struct CurrentGame {
     state: GameState,
     items: Vec<Item>,
     todos: Vec<String>,
+    opening_goal: Option<OpeningGoal>,
+    opening_progress: actions::OpeningProgress,
     academic_plan: Option<academics::AcademicPlan>,
     revision: i64,
     offers: Vec<actions::Offer>,
@@ -188,12 +197,19 @@ impl GameSaves {
                 .bind(&id)
                 .fetch_all(&mut *tx)
                 .await?;
-                let rows: Vec<String> = sqlx::query_scalar(
-                    "SELECT details_json FROM game_plans WHERE save_id = ? AND kind = 'todo' AND completed_at IS NULL ORDER BY rowid",
+                let rows: Vec<(String, String)> = sqlx::query_as(
+                    "SELECT id, details_json FROM game_plans WHERE save_id = ? AND kind = 'todo' AND completed_at IS NULL ORDER BY rowid",
                 ).bind(&id).fetch_all(&mut *tx).await?;
+                let opening_goal = if rows.iter().any(|(id, _)| id == "registration") {
+                    Some(OpeningGoal::Register)
+                } else if rows.iter().any(|(id, _)| id == "dorm_checkin") {
+                    Some(OpeningGoal::CheckIn)
+                } else {
+                    None
+                };
                 let todos = rows
                     .iter()
-                    .map(|row| serde_json::from_str(row))
+                    .map(|(_, details)| serde_json::from_str(details))
                     .collect::<std::result::Result<_, _>>()?;
                 let academic_plan =
                     academics::view(&mut tx, &id, &state.opening_id, world_local.naive_local())
@@ -208,6 +224,8 @@ impl GameSaves {
                     state,
                     items,
                     todos,
+                    opening_goal,
+                    opening_progress: action_view.opening_progress,
                     academic_plan,
                     revision: action_view.revision,
                     offers: action_view.offers,

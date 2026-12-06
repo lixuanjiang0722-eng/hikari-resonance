@@ -1,0 +1,66 @@
+.campus-exploration-tools { display: grid; gap: .45rem; }
+.campus-exploration-tools:empty { display: none; }
+.campus-adventure--classic {
+  padding: clamp(.55rem, 1.4vw, .9rem);
+  border-radius: .35rem;
+  background: #1b192a;
+}
+.campus-adventure--classic .campus-scene-header h3,
+.campus-prompt--announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.campus-adventure--classic .campus-scene-header { justify-content: flex-end; }
+.campus-adventure--classic .campus-exploration-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.campus-adventure--classic .campus-exploration-tools { display: grid; gap: .45rem; }
+.campus-exploration-tools:empty { display: none; }
+.campus-adventure--classic .campus-objective,
+.campus-adventure--classic .campus-wayfinding { flex: 1 1 13rem; }
+.campus-board--pixel {
+  border: 4px solid #252439;
+  border-radius: .15rem;
+  box-shadow: 0 0 0 1px #776887, 0 3px 0 #12101d;
+  background: #335254;
+}
+.campus-pixel-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.campus-board--pixel .campus-world--pixel .campus-tile {
+  background: transparent;
+  box-shadow: none;
+}
+.campus-board--pixel .campus-marker {
+  border-radius: .1rem;
+  font-size: clamp(.58rem, .96vw, .76rem);
+  box-shadow: 0 1px 0 #18182a;
+}
+.campus-board--pixel .campus-tile:not(.campus-tile--nearby):not(.campus-tile--waypoint):not(:hover) .campus-marker {
+  opacity: 0;
+}
+.campus-board--pixel .campus-route-step {
+  border-radius: 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+.campus-board--pixel .hikari-sprite {
+  width: 125%;
+  bottom: -6%;
+  image-rendering: pixelated;
+  background-image: url("../../assets/sprites/hikari-walk-pixel-v1.png");
+  filter: none;
+}
+.campus-board--pixel .campus-player::after { background: #271f3866; }
+.campus-adventure--classic .campus-controls button { border-radius: .2rem; }

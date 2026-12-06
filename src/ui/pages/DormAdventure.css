@@ -1,5 +1,4 @@
 .dorm-adventure {
-  --dorm-wall: #4b3b56;
   display: grid;
   gap: .65rem;
   margin-block: 1rem 1.5rem;
@@ -18,65 +17,13 @@
 .dorm-scene-title h3, .dorm-adventure p { margin: 0; }
 .dorm-scene-title span { font-size: .85rem; color: #e0d0e7; }
 .dorm-board {
-  display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr));
   overflow: hidden;
   border: 2px solid #6f577b;
   border-radius: .4rem;
   outline-offset: 3px;
-  background: #91808b;
+  background: #15101d;
 }
 .dorm-board:focus-visible { outline: 2px solid #d6b6f0; }
-.dorm-tile {
-  position: relative;
-  min-width: 0;
-  aspect-ratio: 1.45;
-  background: repeating-linear-gradient(90deg, #ab8691 0 46%, #997682 46% 50%);
-  box-shadow: inset 0 -1px #684a635c;
-}
-.dorm-tile--wall { background: linear-gradient(#6f5c76 14%, var(--dorm-wall) 14% 82%, #372e45 82%); }
-.dorm-tile--bed { background: linear-gradient(90deg, #dbcec6 26%, #736992 26% 82%, #574e6d 82%); border: 1px solid #6e5982; }
-.dorm-tile--desk { background: linear-gradient(#bf947d 75%, #6f4a54 75%); }
-.dorm-tile--closet { background: linear-gradient(90deg, #917080 46%, #574557 46% 52%, #8a6577 52%); }
-.dorm-tile--window { background: linear-gradient(125deg,#b989a9, #eac5aa 70%); box-shadow: inset 0 0 0 3px #745676; }
-.dorm-tile--door { background: linear-gradient(90deg, #80516e 12%, #52334f 12% 90%, #80516e 90%); }
-.dorm-tile--stairs { background: repeating-linear-gradient(#645274 0 4px,#886c90 4px 7px); }
-.dorm-tile--notice { background: linear-gradient(#b49173,#7b555e); }
-.dorm-map-sign {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: clamp(.55rem, 1vw, .78rem);
-  font-weight: 700;
-  color: #fff4e9;
-}
-.dorm-person {
-  position: absolute;
-  z-index: 1;
-  width: 59%;
-  height: 100%;
-  bottom: 1px;
-  left: 20%;
-  border-radius: 22% 22% 13% 13%;
-  background: linear-gradient(var(--hair) 0 25%, #f1cbb7 25% 51%, #f3edeb 51% 76%, #404159 76%);
-  box-shadow: 0 2px 0 #382a38aa, inset 3px 0 0 var(--hair);
-}
-.dorm-person--hikari { --hair: #281e3e; }
-.dorm-person--kanna { --hair: #744761; }
-.dorm-person--right { box-shadow: 0 2px 0 #382a38aa, inset -3px 0 0 var(--hair); }
-.dorm-person b {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: .08rem .32rem;
-  border-radius: .25rem;
-  background: #30243c;
-  color: #fff5fa;
-  font-size: .7rem;
-  white-space: nowrap;
-}
 .dorm-dialogue {
   display: grid;
   justify-items: start;
@@ -89,7 +36,56 @@
 .dorm-dialogue h4 { margin: 0; color: #e7c6f7; }
 .dorm-controls button { min-width: 2.7rem; }
 
-.dorm-tile--interactive { outline: 2px solid #f4c989; outline-offset: -2px; }
+.dorm-encounter {
+  margin-block: 1rem 1.5rem;
+  overflow: hidden;
+  border: 1px solid #826b83;
+  border-radius: .75rem;
+  background: #211a2b;
+  outline-offset: 3px;
+}
+.dorm-encounter:focus-visible { outline: 2px solid #d6afe2; }
+.dorm-encounter-backdrop {
+  aspect-ratio: 16 / 9;
+  max-height: 21rem;
+  background: linear-gradient(0deg, #211a2b 0%, #211a2b14 31%, transparent 68%),
+    #503d4c url("../../assets/sprites/dorm-room207-vn-v1.jpg") center / cover no-repeat;
+}
+.dorm-encounter-dialogue {
+  position: relative;
+  display: grid;
+  gap: .75rem;
+  margin-top: -1.75rem;
+  padding: 0 clamp(.85rem, 3vw, 1.35rem) 1rem;
+}
+.dorm-encounter-dialogue p { margin: 0; }
+.dorm-encounter-description { color: #e2d4e4; }
+.dorm-encounter-line {
+  display: grid;
+  gap: .28rem;
+  padding: .65rem .85rem;
+  border: 1px solid #74607e;
+  border-radius: .45rem;
+  background: #30243c;
+  color: #fff6f1;
+}
+.dorm-encounter-line strong { color: #ffdbb0; }
+.dorm-encounter-line--player {
+  border-color: #675773;
+  background: #261e33;
+}
+.dorm-encounter-line--player strong { color: #e8c5f6; }
+.dorm-encounter-choices { display: grid; gap: .45rem; }
+.dorm-encounter-choices button { width: 100%; text-align: left; }
+.dorm-encounter-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+.dorm-encounter-status { color: #d7c6e0; }
+
 .dorm-adventure kbd {
   padding: .08rem .4rem;
   border: 1px solid #a87c62;

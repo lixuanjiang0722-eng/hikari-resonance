@@ -46,3 +46,65 @@ Calendar 导航、命令和数据层在独立分支 `test/world-engine-calendar-
 完成报到与入住后，进入宿舍二层可用方向键或 WASD 操控光。走近楼梯、公告栏、207 房门或人物后按 F 互动，也可使用屏幕上的方向和互动按钮。房间内的格子移动用于可视探索。过门换场和相遇沿用世界引擎的移动及事件事务。
 
 栞奈是光已分配的舍友。首次相遇为本切片编写的可选校园场景，原型把场景开放时间定为游戏当地 09:00 至 21:00。玩家选定一句回应后，存档才记录实际见面和所选对白。该记录可回看，重试或重载不会重复触发。
+
+## 校园步行测试版
+
+校园正门连到报到大厅、主教学楼、琴房楼、食堂和学生活动中心。图书馆经主教学楼进入，宿舍经食堂前往，入住后可上二层进入 207。各场景可用方向键或 WASD 移动，靠近门、柜台或告示后按 F。行动菜单与路线仍可展开。返程时从来路对应的门口进入地图，重新打开存档时从该地点的默认格出发。
+
+场景布置是测试用视觉布局。跨地点、报到、入住、用餐和练琴使用原有 Rust 行动报价与存档事务。格内移动和阅读现场说明不耗游戏时间。没有新增迁移或持久化字段。
+
+### 开学指引和行走像素图
+
+开学指引从存档未完成的报到、入住待办读取下一步。跨地点指引用 Rust 返回的开放路线，场景内用地面点标出绕过障碍的步行线路。可关闭指引。指引与行走动画只改变展示，按 F 才提交行动。
+
+白川光四方向像素图由内置 ImageGen 生成，原稿以透明图集保存。运行版使用 256×256 的缩放图集，服装是本次测试的视觉选择。
+
+<details>
+<summary>像素图生成提示词</summary>
+
+Asset type: original top-down 2D JRPG controllable player sprite sheet for Hikari Resonance, stylized concept. Generate one square image on genuinely TRANSPARENT background (true alpha). Exact uniform 4 columns by 4 rows, equal square cells, strictly centered per cell at x,y of 12.5%,37.5%,62.5%,87.5%. Every cell depicts the same full-body original 18-year-old college music student Shirakawa Hikari with very dark violet long hair and purple-gray eyes. Relaxed ivory cardigan, muted lavender skirt over dark leggings, sensible brown shoes, everyday campus outfit for this playtest. Chibi 16-bit pixel art with neat clustered pixels, strong silhouette legible at 36x36 display, slight overhead camera, no equipment. Row 1 front facing downscreen, row 2 facing left, row 3 facing right, row 4 back facing upscreen. Each row, column 1 resting, column 2 left foot forward, column 3 passing, column 4 right foot forward. Maintain registration, head height, sizes and matching grounding per cell. Use about two thirds of each cell height and never touch or overlap cell edges. No floor shadows, outlines outside characters, grids, labels, borders, extra sprites, watermarks or backgrounds. Render directly as a clean production sprite sheet, preserve transparency between every frame.
+
+</details>
+
+### 正门广场美术
+
+正门广场使用内置 ImageGen 生成的透明场景图集。喷泉、花坛、建筑入口和校门按可走动地图摆放，原有门口及碰撞规则沿用。喷泉旁可按 F 查看环境，查看不会写入存档。运行版使用 256×256 的缩放图集。
+
+<details>
+<summary>广场素材生成提示词</summary>
+
+Create an original transparent RGBA PNG game props atlas for Hikari Resonance, a 2D pixel-art JRPG about a music college. EXACT 2 BY 2 equal-cell grid on a SQUARE canvas. True alpha, no background of any kind. One isolated prop per quadrant, large enough to fill about 82 percent of its cell and visually centered strictly inside its own quadrant, clear gaps between quadrants. Slight overhead oblique camera matching a top-down portable-console JRPG with relaxed early autumn campus atmosphere. Top-left: broad oval stone plaza fountain, pale warm stone masonry basin, muted turquoise water, small central tier with pixel glints and a modest rising jet, isolated. Top-right: a compact rectangular ornamental landscaped bed with two lush dark sage-green shade trees and a patch of cream and dusty mauve flowers framed by a clean low stone border, isolated. Bottom-left: an isolated two-column university building entrance porch facing the viewer, with shallow bronze awning and timber double doors in a limestone arch, understated Georgian music college design, no signs or surroundings. Bottom-right: an isolated formal wrought-iron campus gate with two limestone pillars and graceful bronze accents, front view from the same slightly elevated angle, no lettering. Muted sage, dusty violet, slate teal, and warm ivory stone. Carefully placed crisp pixel clusters, rich shadows, small readable silhouettes, consistent lighting and perspective. No scene floor beyond the subject footprints, no characters, no text, no watermark, no frame lines, no grid marks. Do not mix or overlap quadrants.
+
+</details>
+
+### 报到与入住柜台
+
+靠近报到大厅或宿舍服务台按 F，步行地图切换到柜台场景。行动菜单也打开同一场景。柜台显示后端当前报价或受限原因，只有确认按钮才提交行动。成功反馈来自存档待办和物品列表，关闭场景回到原本所在地图格。无需数据库迁移。
+
+两处背景使用内置 ImageGen 生成，运行版为缩放后的双场景图集。
+
+<details>
+<summary>柜台背景生成提示词</summary>
+
+Create one SQUARE color illustration atlas arranged as EXACT TWO stacked panoramic panels, upper half precisely rows 0%–50%, lower half 50%–100%. No frames, no borders, no gutters, no characters, no text, no legible lettering. Original 2D JRPG / visual novel environment art for Hikari Resonance, muted dusk-lavender shadows, slate teal highlights, aged warm ivory, subtle crisp pixel-painted texture like detailed original indie pixel scene art, soft September morning window light. TOP HALF: facing the welcoming freshman registration counter of a collegiate conservatory, aged brass rail, high arched windows and light cream wall, two open ledger books and blank card stand on counter, glimpses of a columned hall. BOTTOM HALF: facing a smaller intimate second location, student residence service counter, wood and plum tones, tidy grid of wood key cubbies in the background, small softly glowing lamp, papers and simple leafy pot. Both eye-level viewpoints with the counter occupying lower third of each panel, beautiful depth, material texture, atmospheric shadows, clearly distinct settings. Each half stands alone as a full-bleed wide game backdrop. Keep every detail strictly within its own half, no objects crossing the exact center dividing line.
+
+</details>
+
+### 207 初遇场景画面
+
+玩家走进 207 后仍先自由探索。靠近栞奈按 F 才从步行地图切换到寝室背景和对话选项。选择回应前可以离开画面，返回时保留角色在地图上的位置。选项提交和回看沿用已有的初遇事件，未新增存档字段。
+
+寝室背景使用内置 ImageGen 生成，运行版为缩放后的 960×540 场景图。
+
+<details>
+<summary>207 背景生成提示词</summary>
+
+Create an original full-bleed wide 16:9 background for the Room 207 first meeting in Hikari Resonance, a 2D JRPG and visual novel about starting at a music conservatory. One coherent game background rather than a collage. Eye-level view from just inside a modest two-person student dorm, facing a large window with pale soft September overcast afternoon light. Simple beds and desks, wooden wardrobes, clean warm wood, gently worn cream walls, subdued lavender fabric and a small plum-colored luggage case safely set beside the window. An open walking aisle leads towards the window. Faint campus trees outside, without any readable details. Same original carefully pixel-painted illustrated style as a warm indie JRPG, rich shadow and visual depth, lavender, walnut, warm ivory, sage accents. Soft light, quiet welcoming everyday atmosphere. The scene is meant to sit above a separate readable dialogue panel. Include no people, no portraits, no text, no writing, no character-specific personal details, no magical objects, no watermark, no frame or interface elements.
+
+</details>
+
+### 宿舍的分层地图
+
+[宿舍二层](../src/data/dorm-maps/floor2.tmj)和 [207 宿舍](../src/data/dorm-maps/room207.tmj)是可用 Tiled 编辑的地图源文件。地面、家具、前景、碰撞、出生点、交互点和灯光分别编辑。出生点可以按来路指定，退出 207 后留在房门口附近。桌椅、衣柜和角色按脚底位置决定遮挡，前景门框和局部光照独立绘制。栞奈地图小人的配色是试玩美术。
+
+地图的数据只决定位置和视觉。按 F 后由现有所在地点和后端行动报价来决定能否换场或触发初遇。角色对白、世界时间、钥匙和 SQLite 存档沿用现有规则。

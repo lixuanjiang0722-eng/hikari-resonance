@@ -1,0 +1,8 @@
+.campus-city-guide-access { color: #e7d7e6; }
+.campus-city-guide-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem 1.5rem;
+}
+.campus-city-guide-places h3 { margin: 0 0 .45rem; }
+.campus-city-guide-places ul { margin: 0; padding-inline-start: 1.3rem; }
