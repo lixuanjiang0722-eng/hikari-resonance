@@ -14,12 +14,15 @@ export function FreeScene({actor,portrait,game,social,onRefresh,onClose}:Props){
   const [waiting,setWaiting]=useState(false);
   const [error,setError]=useState("");
   const [log,setLog]=useState(false);
+  const [replay,setReplay]=useState<number>();
+  const [auto,setAuto]=useState(false);
+  const past=replay===undefined?undefined:social.history[Math.floor(replay/2)];
   const lock=useRef(false);
   const attempt=useRef({signature:"",request:""});
   const input=useRef<HTMLTextAreaElement>(null);
   const latest=social.history.at(-1);
   const initial=useRef(latest?.at);
-  useEffect(()=>{if(!waiting && !log)input.current?.focus();},[waiting,log]);
+  useEffect(()=>{if(!waiting && !log && !past)input.current?.focus();},[waiting,log,past]);
   async function send(kind:TurnMode,body:string){
     body=body.trim();
     if(!body || lock.current || !social.available)return;
@@ -39,11 +42,18 @@ export function FreeScene({actor,portrait,game,social,onRefresh,onClose}:Props){
   }
   return <section className="dorm-encounter hr-free" aria-label={actor+" · 自由互动"} onKeyDown={e=>{
     e.stopPropagation();
-    if(e.key==="Escape"&&!e.nativeEvent.isComposing&&!lock.current){if(log)setLog(false);else onClose();}
+    if(e.key==="Escape"&&!e.nativeEvent.isComposing&&!lock.current){if(past)setReplay(undefined);else if(log)setLog(false);else onClose();}
   }}>
     <SceneStage actors={social.present?[{id:actor,portrait,at:"right"}]:[]}>
       <header>{actor}　·　{social.activity}　│　{formatTimestamp(game.state.worldTime,game.state.timezone,"24h","compact")}</header>
-      {log ? <div className="hr-history">{social.history.map(line=><div key={line.at}>
+      {past && replay!==undefined ? <>
+        <SceneBeat beat={{id:"replay-"+replay,read:true,speaker:replay%2?actor:game.characterName,text:replay%2?past.reply:past.player}}
+          speed={localStorage.getItem("hr.reduce")==="yes"?0:24} auto={auto}
+          onEnd={()=>setReplay(replay+1<social.history.length*2?replay+1:undefined)}/>
+        <div><button onClick={()=>setAuto(!auto)}>自动 · {auto?"开":"关"}</button>
+          <button onClick={()=>setReplay(replay+1<social.history.length*2?replay+1:undefined)}>下一句</button>
+          <button onClick={()=>setReplay(undefined)}>结束回放</button></div>
+      </> : log ? <div className="hr-history">{social.history.map(line=><div key={line.at}>
         <small>{formatTimestamp(line.at,game.state.timezone,"24h","compact")}</small>
         <p>{game.characterName}　{line.player}</p><p>{actor}　{line.reply}</p>
       </div>)}{!latest&&"还没有自由对话记录。"}</div> : <>
@@ -69,11 +79,13 @@ export function FreeScene({actor,portrait,game,social,onRefresh,onClose}:Props){
             <button disabled={!text.trim()} onClick={()=>send(mode,text)}>{mode==="act"?"确认行动":"发送"}</button>
           </div>
         </fieldset>}
+        {!social.available && <p>这段交谈已经结束，可以返回地图。</p>}
         {waiting && <p role="status">DeepSeek 正在回应，世界时间暂停中…</p>}
         {error && <p role="alert">{error}</p>}
       </>}
       <footer><small>发送至 DeepSeek V4 Pro · 仅本档双方交流与当前场景</small>
-        <button disabled={waiting} onClick={()=>setLog(!log)}>{log?"继续":"对话历史"}</button>
+        {log && latest && !past && <button onClick={()=>setReplay(0)}>回放对话</button>}
+        <button disabled={waiting} onClick={()=>{setReplay(undefined);setLog(!log);}}>{log?"继续":"对话历史"}</button>
         <button disabled={waiting} onClick={onClose}>回到地图</button></footer>
     </SceneStage>
   </section>;

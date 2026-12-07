@@ -10,7 +10,7 @@
 .hr-free textarea {flex:1;resize:none;color:white;background:#17142aab;padding:.55em;font:inherit;border:1px solid var(--edge)}
 .hr-free textarea::placeholder {color:#c9bdd5}
 .hr-free footer small {margin-right:auto;color:#d1c0dd}
-.hr-free .hr-history {max-height:45vh;white-space:pre-wrap}
+.hr-free .hr-history {max-height:42vh;white-space:pre-wrap}
 .hr-free .hr-player-line {color:#decde5;max-height:9vh;overflow:auto}
 .hr-free p {overflow-wrap:anywhere}
 .hr-free [role=alert]{color:#ffd7ba}

@@ -30,4 +30,3 @@ export function useMapPose(game:CurrentGame, enabled:boolean, from:string|undefi
   },[enabled,key,position,facing,location,game.revision]);
   return {position,setPosition,facing,setFacing};
 }
-

@@ -189,3 +189,26 @@ impl StreamDecoder {
         Ok(self.content.trim().into())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn split_utf8_hides_reasoning_captures_usage_and_requires_done() {
+        let wire = "data: {\"choices\":[{\"delta\":{\"reasoning_content\":\"hidden\"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"音符\"},\"finish_reason\":\"stop\"}]}\r\n\ndata: {\"usage\":{\"total_tokens\":42}}\n\n";
+        let mut partial = StreamDecoder::default();
+        partial.feed(wire.as_bytes()).unwrap();
+        assert!(partial.finish().is_err());
+        let mut decoder = StreamDecoder::default();
+        for b in wire.bytes() {
+            decoder.feed(&[b]).unwrap();
+        }
+        decoder.feed(b"data: [DONE]\n").unwrap();
+        assert_eq!(decoder.tokens, Some(42));
+        assert_eq!(decoder.finish().unwrap(), "音符");
+        assert_eq!(
+            configured_key(Ok(String::new()), || panic!()),
+            Some(String::new())
+        );
+    }
+}

@@ -38,4 +38,3 @@ export function SceneBeat({beat,speed,auto=false,onEnd}:{
   return <NovelLine key={beat.id} speaker={beat.speaker??"旁白"} text={beat.text}
     read={beat.read} speed={speed} auto={auto} onEnd={onEnd}/>;
 }
-

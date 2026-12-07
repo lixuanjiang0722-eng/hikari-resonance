@@ -34,7 +34,8 @@ const lines: Record<KannaChoice, { player: string; kanna: string }> = {
 
 type KannaOffer = ActionOffer & { action: { kind: "meet_kanna"; target: KannaChoice } };
 
-function KannaEncounter({ meeting, choices, busy, onClose, onAction }: {
+function KannaEncounter({ meeting, choices, busy, onClose, onAction, onContinue }: {
+  onContinue?():void;
   meeting: CurrentGame["kannaMeeting"];
   choices: KannaOffer[];
   busy: boolean;
@@ -97,6 +98,7 @@ function KannaEncounter({ meeting, choices, busy, onClose, onAction }: {
             setSpeed(next);
           }}>文字 · {speed===0?"即时":speed===28?"普通":"慢速"}</Button>
           <Button disabled={busy} aria-pressed={auto} onClick={()=>setAuto(!auto)}>自动 · {auto?"开":"关"}</Button>
+          {!replay && savedLine && onContinue && <Button disabled={busy} onClick={onContinue}>继续聊聊</Button>}
           <Button type="button" disabled={busy} variant={savedLine ? "primary" : "ghost"} onClick={onClose}>回到地图</Button>
         </div>
       </SceneStage>
@@ -214,7 +216,7 @@ export function DormAdventure({ location, from, game, busy, onAction, refreshGam
   }
 
   if (panel === "talk") {
-    return <KannaEncounter meeting={meeting} choices={choices} busy={busy} onAction={onAction}
+    return <KannaEncounter meeting={meeting} onContinue={social?.available?()=>setPanel("free"):undefined} choices={choices} busy={busy} onAction={onAction}
       onClose={() => showConversation(false)} />;
   }
 
