@@ -10,6 +10,7 @@ import { formatTimestamp } from "../formatters/dateTime";
 
 export interface FieldProps {
   game: CurrentGame;
+  refreshGame(): Promise<void>;
   busy: boolean;
   menu: boolean;
   onAction(offer: ActionOffer): void;
@@ -36,14 +37,14 @@ export function Field(props: FieldProps) {
   useEffect(() => {last.current = id;}, [id]);
   return <>
     <div className="hr-stage" inert={menu} data-location={id} onMouseDown={e => {
-      if (e.target instanceof Element && !e.target.closest("button,input,select")) {
+      if (e.target instanceof Element && !e.target.closest("button,input,select,textarea,.dorm-encounter")) {
         e.currentTarget.querySelector<HTMLElement>(".campus-board,.dorm-board")?.focus();
       }
     }}>
       {scene && <CampusAdventure key={id} game={game} scene={scene} waypointId={marker} from={last.current} busy={busy || menu}
         onAction={onAction} guideEnabled={guide} onGuideChange={setGuide} desk={desk} onDeskChange={setDesk}/>}
       {isDormLocation(id) && <DormAdventure key={id} location={id} from={last.current} game={game}
-        busy={busy || menu} onAction={onAction} onConversationChange={setTalk}/>}
+        busy={busy || menu} onAction={onAction} refreshGame={props.refreshGame} onConversationChange={setTalk}/>}
       {!desk && !talk && <>
         {(game.pending || marker || guide && game.openingGoal) && <div className="hr-objective">
           <small>✦　{game.pending ? "待决定" : "当前目标"}</small>

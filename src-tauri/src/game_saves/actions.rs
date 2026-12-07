@@ -113,7 +113,7 @@ pub(crate) struct Event {
 pub(crate) struct PendingEvent {
     id: String,
     label: String,
-    due_at_epoch: i64,
+    pub(super) due_at_epoch: i64,
 }
 
 #[derive(FromRow)]

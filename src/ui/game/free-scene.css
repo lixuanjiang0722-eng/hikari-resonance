@@ -1,0 +1,14 @@
+.hr-stage .hr-free .dorm-encounter-dialogue {inset:auto 6% 4%;max-height:78vh;overflow:auto;gap:.45em;padding:1em 1.5em}
+.hr-free fieldset {display:grid;margin:0;border:0;padding:0;gap:.5em;min-width:0}
+.hr-free fieldset div,.hr-free footer {display:flex;align-items:center;gap:.55em;flex-wrap:wrap}
+.hr-free header,.room-presence {color:var(--gold)}
+.room-presence {padding:.6em 1em;background:var(--glass);border-radius:1em}
+.hr-stage .hr-free button {padding:.38em .8em;border-radius:.35em;font-size:.88em;cursor:pointer}
+.hr-stage .hr-free button[aria-pressed=true] {background:var(--glow)}
+.hr-free textarea {flex:1;resize:none;color:white;background:#17142aab;padding:.55em;font:inherit;border:1px solid var(--edge)}
+.hr-free textarea::placeholder {color:#c9bdd5}
+.hr-free footer small {margin-right:auto;color:#d1c0dd}
+.hr-free .hr-history {max-height:45vh;white-space:pre-wrap}
+.hr-free .hr-player-line {color:#decde5;max-height:9vh;overflow:auto}
+.hr-free p {overflow-wrap:anywhere}
+.hr-free [role=alert]{color:#ffd7ba}

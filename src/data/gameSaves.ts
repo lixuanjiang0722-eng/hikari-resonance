@@ -17,7 +17,7 @@ export type KannaChoice = "introduce" | "ask_about_charm";
 
 export type WorldAction = { kind: "move"; target: string }
   | { kind: "meet_kanna"; target: KannaChoice }
-  | { kind: "wait" | "wait_two_hours" | "wait_one_day" | "look" | "register" | "check_in" | "rest" | "meal" | "practice" | "read_library" };
+  | { kind: "organize" | "wait" | "wait_two_hours" | "wait_one_day" | "look" | "register" | "check_in" | "rest" | "meal" | "practice" | "read_library" };
 
 export interface ActionOffer {
   id: string;
@@ -54,7 +54,13 @@ export interface AcademicPlan {
   unreadableCount: number;
 }
 
+export type TurnMode = "talk" | "act" | "observe" | "invite" | "accept" | "decline";
+export interface Conversation {
+  present:boolean; available:boolean; activity:string; invitation:boolean; sharedGames:number;
+  history:Array<{at:string;player:string;reply:string;mode:TurnMode;intent:string;model:string;elapsedMs:number;tokens:number|null}>;
+}
 export interface CurrentGame {
+  social?:Conversation|null;
   kannaMeeting: { choice: KannaChoice; worldTime: string } | null;
   academicPlan: AcademicPlan | null;
   routes: CampusRoute[];
@@ -98,6 +104,8 @@ export interface GamePracticeLog {
 }
 
 export const gameSaves = {
+  interact: (id:string,request:string,revision:number,mode:TurnMode,text:string) =>
+    invoke<void>("room_interaction",{id,request,revision,mode,text}),
   practiceLog: () => invoke<GamePracticeLog | null>("get_game_practice_log"),
   perform: (id: string, request: string, revision: number, action: WorldAction) =>
     invoke<void>("perform_game_action", { id, request, revision, action }),

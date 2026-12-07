@@ -73,6 +73,7 @@ export function GameMenu(props: Props) {
       {page===4 && <>
         <p>琴音　·　好友</p>
         {game.kannaMeeting && <p>月岛栞奈　·　207 室友　／　初遇于 {local(game.kannaMeeting.worldTime)}</p>}
+        {!!game.social?.sharedGames && <p>与栞奈一起玩过 {game.social.sharedGames} 次游戏</p>}
       </>}
       {page===5 && <>
         <p>当前位置　{state.locationName}</p>

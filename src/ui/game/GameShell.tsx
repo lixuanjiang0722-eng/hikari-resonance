@@ -177,7 +177,7 @@ export function GameShell() {
         <button onClick={() => {setError(""); go("title");}}>返回标题</button>
       </section>}
     </div>}
-    {playing && game && <Field game={game} busy={busy || refresh} menu={screen === "menu"} onAction={perform}
+    {playing && game && <Field refreshGame={() => transact(async()=>{}, "explore")} game={game} busy={busy || refresh} menu={screen === "menu"} onAction={perform}
       openMenu={() => {setSaved(false); go("menu");}} resume={() => go("explore")}
       title={() => {setError(""); go("title");}} saved={saved} settings={settings}
       save={() => void transact(() => gameSaves.save(game.id), "menu", true)} />}

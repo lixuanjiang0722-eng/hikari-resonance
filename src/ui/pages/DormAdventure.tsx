@@ -5,6 +5,7 @@ import { Button } from "../components";
 import { DormFieldLayers } from "./DormFieldLayers";
 import type { Facing } from "./HikariSprite";
 import "./DormAdventure.css";
+import { FreeScene } from "../game/FreeScene";
 import { NovelLine } from "../game/NovelLine";
 import portrait from "../../assets/sprites/roommate-study.png";
 
@@ -110,25 +111,27 @@ type Nearby = { point: Point } & (
   | { kind: "notice" | "talk"; label: string }
 );
 
-export function DormAdventure({ location, from, game, busy, onAction, onConversationChange }: {
+export function DormAdventure({ location, from, game, busy, onAction, refreshGame, onConversationChange }: {
   location: DormLocation;
   from?: string;
   game: CurrentGame;
   busy: boolean;
   onAction(offer: ActionOffer): void;
+  refreshGame?():Promise<void>;
   onConversationChange?(open: boolean): void;
 }) {
   const map = authoredDormMaps[location];
   const inRoom = location === "campus_room207";
   const [player, setPlayer] = useState<Point>(() => (from ? map.entries[from] : undefined) ?? map.spawn);
   const [facing, setFacing] = useState<Facing>("right");
-  const [panel, setPanel] = useState<"notice" | "talk" | null>(null);
+  const [panel, setPanel] = useState<"notice" | "talk" | "free" | null>(null);
   const board = useRef<HTMLDivElement>(null);
   const notice = useRef<HTMLElement>(null);
   const choices = game.offers.filter((offer): offer is KannaOffer =>
     offer.action.kind === "meet_kanna" && !offer.blocked
   );
-  const kannaPresent = inRoom && choices.length > 0;
+  const social = refreshGame ? game.social : null;
+  const kannaPresent = inRoom && (choices.length > 0 || !!social?.present);
   const meeting = game.kannaMeeting;
 
   useEffect(() => {
@@ -162,7 +165,7 @@ export function DormAdventure({ location, from, game, busy, onAction, onConversa
           : { point, kind: "move", label: "进入 207", destination: "campus_room207" };
         case "S": return { point, kind: "move", label: "走下楼梯", destination: "campus_dorm" };
         case "N": return { point, kind: "notice", label: "查看公告栏" };
-        case "K": if (kannaPresent) return { point, kind: "talk", label: "和栞奈说话" };
+        case "K": if (kannaPresent) return { point, kind: "talk", label: social?.invitation ? "栞奈想一起玩游戏" : "和栞奈说话" };
       }
     }
     return undefined;
@@ -184,7 +187,11 @@ export function DormAdventure({ location, from, game, busy, onAction, onConversa
     if (nearby.kind === "move") {
       if (passage) onAction(passage);
     } else if (nearby.kind === "talk") {
-      showConversation(true);
+      if (social) {
+        if (!social.available) return;
+        setPanel("free");
+        onConversationChange?.(true);
+      } else showConversation(true);
     } else {
       setPanel("notice");
     }
@@ -201,6 +208,11 @@ export function DormAdventure({ location, from, game, busy, onAction, onConversa
       event.preventDefault();
       if (!event.repeat) interact();
     }
+  }
+
+  if (panel === "free" && social && refreshGame) {
+    return <FreeScene actor="月岛栞奈" portrait={portrait} game={game} social={social}
+      onRefresh={refreshGame} onClose={()=>showConversation(false)} />;
   }
 
   if (panel === "talk") {
@@ -240,9 +252,10 @@ export function DormAdventure({ location, from, game, busy, onAction, onConversa
           ] as const).map(([arrow, label, dx, dy]) => (
             <Button key={label} disabled={busy} aria-label={label} onClick={() => { move(dx, dy); board.current?.focus(); }}>{arrow}</Button>
           ))}
-          <Button disabled={!canInteract || busy} variant="primary" aria-keyshortcuts="F Enter" onClick={interact}>
+          <Button disabled={!canInteract || busy || (nearby?.kind === "talk" && social?.available === false)} variant="primary" aria-keyshortcuts="F Enter" onClick={interact}>
             {nearby?.label ?? "互动"}
           </Button>
+          {social && <small className="room-presence">{social.invitation ? "栞奈邀请你一起玩游戏" : "栞奈 · "+social.activity}</small>}
           {inRoom && meeting && <Button variant="ghost" disabled={busy} onClick={() => showConversation(true)}>回看初次见面</Button>}
         </div>
       </>}
