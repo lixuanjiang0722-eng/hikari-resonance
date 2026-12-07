@@ -3,6 +3,7 @@ import type { ActionOffer, CampusRoute, CurrentGame } from "../../data/gameSaves
 import { Button, Select } from "../components";
 import { formatDuration } from "../formatters/duration";
 import type { CampusScene } from "./campusScenes";
+import { useMapPose } from "../game/useMapPose";
 import { HikariSprite, type Facing } from "./HikariSprite";
 import { CampusDesk, deskIsComplete, isCampusDesk, type CampusDeskKind } from "./CampusDesk";
 import "./CampusAdventure.css";
@@ -105,11 +106,12 @@ function nextCampusPassage(route: CampusRoute | undefined, offers: ActionOffer[]
 }
 
 export function CampusAdventure({
-  game, scene, from, busy, onAction, guideEnabled, onGuideChange, desk, onDeskChange,
+  game, scene, from, busy, onAction, rememberPose, guideEnabled, onGuideChange, desk, onDeskChange,
   waypointId, waypointName, onWaypointChange,
 }: {
   game: CurrentGame;
   scene: CampusScene;
+  rememberPose?:boolean;
   from?: string;
   busy: boolean;
   guideEnabled: boolean;
@@ -121,14 +123,13 @@ export function CampusAdventure({
   onWaypointChange?(destinationId: string | undefined, destinationName?: string): void;
   onAction(offer: ActionOffer): void;
 }) {
-  const [position, setPosition] = useState(() => spawn(scene, from));
+  const {position,setPosition,facing,setFacing}=useMapPose(game,!!rememberPose,from,spawn(scene,from),"up",p=>walkable(scene,p));
   const columns = scene.rows[0].length;
   const rows = scene.rows.length;
   const visible = { columns: Math.min(columns, cameraLimit.columns), rows: Math.min(rows, cameraLimit.rows) };
   const origin = { x: cameraEdge(position.x, columns, visible.columns), y: cameraEdge(position.y, rows, visible.rows) };
   const hasCamera = visible.columns < columns || visible.rows < rows;
   const pickerId = useId();
-  const [facing, setFacing] = useState<Facing>("up");
   const [inspection, setInspection] = useState<{ label: string; description: string }>();
   const [pixelReady, setPixelReady] = useState(false);
   const artwork = useRef<HTMLCanvasElement>(null);

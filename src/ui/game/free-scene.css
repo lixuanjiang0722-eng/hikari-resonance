@@ -1,4 +1,6 @@
 .hr-stage .hr-free .dorm-encounter-dialogue {inset:auto 6% 4%;max-height:78vh;overflow:auto;gap:.45em;padding:1em 1.5em}
+.hr-stage .hr-portrait[data-at=left]{left:4%;right:auto}
+.hr-stage .hr-portrait[data-at=center]{left:50%;right:auto;transform:translateX(-50%)}
 .hr-free fieldset {display:grid;margin:0;border:0;padding:0;gap:.5em;min-width:0}
 .hr-free fieldset div,.hr-free footer {display:flex;align-items:center;gap:.55em;flex-wrap:wrap}
 .hr-free header,.room-presence {color:var(--gold)}

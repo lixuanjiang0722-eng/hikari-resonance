@@ -41,7 +41,7 @@ export function Field(props: FieldProps) {
         e.currentTarget.querySelector<HTMLElement>(".campus-board,.dorm-board")?.focus();
       }
     }}>
-      {scene && <CampusAdventure key={id} game={game} scene={scene} waypointId={marker} from={last.current} busy={busy || menu}
+      {scene && <CampusAdventure rememberPose key={id} game={game} scene={scene} waypointId={marker} from={last.current} busy={busy || menu}
         onAction={onAction} guideEnabled={guide} onGuideChange={setGuide} desk={desk} onDeskChange={setDesk}/>}
       {isDormLocation(id) && <DormAdventure key={id} location={id} from={last.current} game={game}
         busy={busy || menu} onAction={onAction} refreshGame={props.refreshGame} onConversationChange={setTalk}/>}

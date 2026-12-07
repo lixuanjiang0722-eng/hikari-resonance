@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import {gameSaves,type CurrentGame,type Conversation,type TurnMode} from "../../data/gameSaves";
 import {formatTimestamp} from "../formatters/dateTime";
-import {NovelLine} from "./NovelLine";
+import {SceneStage,SceneBeat} from "./SceneStage";
 import "./free-scene.css";
 
 interface Props {
@@ -41,16 +41,14 @@ export function FreeScene({actor,portrait,game,social,onRefresh,onClose}:Props){
     e.stopPropagation();
     if(e.key==="Escape"&&!e.nativeEvent.isComposing&&!lock.current){if(log)setLog(false);else onClose();}
   }}>
-    <div className="dorm-encounter-backdrop" aria-hidden="true"/>
-    {social.present && <img className="hr-portrait" src={portrait} alt=""/>}
-    <div className="dorm-encounter-dialogue">
+    <SceneStage actors={social.present?[{id:actor,portrait,at:"right"}]:[]}>
       <header>{actor}　·　{social.activity}　│　{formatTimestamp(game.state.worldTime,game.state.timezone,"24h","compact")}</header>
       {log ? <div className="hr-history">{social.history.map(line=><div key={line.at}>
         <small>{formatTimestamp(line.at,game.state.timezone,"24h","compact")}</small>
         <p>{game.characterName}　{line.player}</p><p>{actor}　{line.reply}</p>
       </div>)}{!latest&&"还没有自由对话记录。"}</div> : <>
         {latest && <><p className="hr-player-line">{game.characterName}　{latest.player}</p>
-          <NovelLine key={latest.at} speaker={actor} text={latest.reply} read={initial.current===latest.at}
+          <SceneBeat beat={{id:latest.at,speaker:actor,text:latest.reply,read:initial.current===latest.at}}
             speed={initial.current===latest.at || localStorage.getItem("hr.reduce")==="yes"?0:23} auto={false}/></>}
         {social.available && <fieldset disabled={waiting}>
           {social.invitation && <div>一起玩游戏？
@@ -58,7 +56,7 @@ export function FreeScene({actor,portrait,game,social,onRefresh,onClose}:Props){
             <button onClick={()=>send("decline","这次先不玩了，谢谢。")}>婉拒</button></div>}
           <div>{([["talk","对白"],["act","行动"],["observe","观察"]] as const).map(([id,label])=>
             <button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{label}</button>)}
-            <button onClick={()=>setText("你最近在玩什么游戏？")}>问问游戏</button>
+            <button onClick={()=>{setMode("talk");setText("你最近在玩什么游戏？");input.current?.focus();}}>问问游戏</button>
             <button onClick={()=>send("invite","现在一起玩十五分钟游戏吗？")}>邀请一起玩 · 同意后 15 分钟</button></div>
           <div className="hr-compose">
             <textarea ref={input} maxLength={420} aria-label="自由输入" value={text} rows={2}
@@ -77,6 +75,6 @@ export function FreeScene({actor,portrait,game,social,onRefresh,onClose}:Props){
       <footer><small>发送至 DeepSeek V4 Pro · 仅本档双方交流与当前场景</small>
         <button disabled={waiting} onClick={()=>setLog(!log)}>{log?"继续":"对话历史"}</button>
         <button disabled={waiting} onClick={onClose}>回到地图</button></footer>
-    </div>
+    </SceneStage>
   </section>;
 }

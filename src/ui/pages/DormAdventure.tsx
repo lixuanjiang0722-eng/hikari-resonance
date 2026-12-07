@@ -3,10 +3,10 @@ import { authoredDormMaps } from "../../data/dormMaps";
 import type { ActionOffer, CurrentGame, KannaChoice } from "../../data/gameSaves";
 import { Button } from "../components";
 import { DormFieldLayers } from "./DormFieldLayers";
-import type { Facing } from "./HikariSprite";
 import "./DormAdventure.css";
 import { FreeScene } from "../game/FreeScene";
-import { NovelLine } from "../game/NovelLine";
+import { SceneStage,SceneBeat } from "../game/SceneStage";
+import { useMapPose } from "../game/useMapPose";
 import portrait from "../../assets/sprites/roommate-study.png";
 
 const dormLocations = ["campus_dorm_floor2", "campus_room207"] as const;
@@ -64,9 +64,7 @@ function KannaEncounter({ meeting, choices, busy, onClose, onAction }: {
           buttons[(i+(event.key === "ArrowDown"?1:-1)+buttons.length)%buttons.length]?.focus();
         }
       }}>
-      <div className="dorm-encounter-backdrop" aria-hidden="true" />
-      <img className="hr-portrait" src={portrait} alt="" />
-      <div className="dorm-encounter-dialogue">
+      <SceneStage actors={[{id:"kanna",portrait,at:"right"}]}>
         {log && <div className="hr-history" role="region" aria-label="对话记录">
           <p>窗边的女生　{greeting}</p>
           {savedLine && <><p>白川光　{savedLine.player}</p><p>月岛栞奈　{savedLine.kanna}</p></>}
@@ -76,12 +74,12 @@ function KannaEncounter({ meeting, choices, busy, onClose, onAction }: {
             <strong>白川光</strong>
             <p>{savedLine.player}</p>
           </div>
-          <NovelLine key="reply" speaker="月岛栞奈" text={savedLine.kanna} read={replay}
+          <SceneBeat beat={{id:"reply",speaker:"月岛栞奈",text:savedLine.kanna,read:replay}}
             auto={auto && !log && !busy} speed={speed} onEnd={onClose}/>
           <small className="dorm-encounter-status" role="status">初次见面已记入存档</small>
         </> : choices.length > 0 ? <>
           <p className="dorm-encounter-description">窗边的女生把箱子往里挪了挪。她的包上挂着一个游戏角色的小挂件。</p>
-          <NovelLine key="greeting" speaker="窗边的女生" text={greeting} read={false} auto={false} speed={speed}/>
+          <SceneBeat beat={{id:"greeting",speaker:"窗边的女生",text:greeting,read:false}} auto={false} speed={speed}/>
           <div className="dorm-encounter-choices" role="group" aria-label="选择白川光的回应" aria-busy={busy}>
             {choices.map(offer => (
               <Button key={offer.action.target} type="button" disabled={busy} onClick={() => onAction(offer)}>
@@ -101,7 +99,7 @@ function KannaEncounter({ meeting, choices, busy, onClose, onAction }: {
           <Button disabled={busy} aria-pressed={auto} onClick={()=>setAuto(!auto)}>自动 · {auto?"开":"关"}</Button>
           <Button type="button" disabled={busy} variant={savedLine ? "primary" : "ghost"} onClick={onClose}>回到地图</Button>
         </div>
-      </div>
+      </SceneStage>
     </section>
   );
 }
@@ -122,8 +120,8 @@ export function DormAdventure({ location, from, game, busy, onAction, refreshGam
 }) {
   const map = authoredDormMaps[location];
   const inRoom = location === "campus_room207";
-  const [player, setPlayer] = useState<Point>(() => (from ? map.entries[from] : undefined) ?? map.spawn);
-  const [facing, setFacing] = useState<Facing>("right");
+  const {position:player,setPosition:setPlayer,facing,setFacing}=useMapPose(game,!!refreshGame,from,
+    (from ? map.entries[from] : undefined) ?? map.spawn,"right",p=>map.rows[p.y]?.[p.x]===".");
   const [panel, setPanel] = useState<"notice" | "talk" | "free" | null>(null);
   const board = useRef<HTMLDivElement>(null);
   const notice = useRef<HTMLElement>(null);
@@ -149,7 +147,7 @@ export function DormAdventure({ location, from, game, busy, onAction, refreshGam
     setPlayer(previous => {
       const proposed = { x: previous.x + dx, y: previous.y + dy };
       const tile = tileAt(proposed);
-      return tile === "." || (tile === "K" && !kannaPresent) ? proposed : previous;
+      return tile === "." || (tile === "K" && !kannaPresent && !refreshGame) ? proposed : previous;
     });
   }
 
