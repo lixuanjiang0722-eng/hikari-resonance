@@ -13,6 +13,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 chrono = { version = "0.4", features = ["clock", "serde"] }
 chrono-tz = "0.10"
 serde = { version = "1", features = ["derive"] }
@@ -27,3 +28,6 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 tauri-plugin-single-instance = "=2.4.5"
 
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"

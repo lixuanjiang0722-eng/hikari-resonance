@@ -1,5 +1,5 @@
 use super::{allowance, GameSaves, Profile, Result, PROFILE, VERSION};
-use chrono::{DateTime, Duration, NaiveTime, Timelike, Utc};
+use chrono::{DateTime, Duration, NaiveTime, Utc};
 use chrono_tz::Tz;
 use serde::{Deserialize, Serialize};
 use sqlx::{FromRow, SqliteConnection};
@@ -82,6 +82,9 @@ pub(crate) enum Action {
     Practice,
     ReadLibrary,
     MeetKanna(KannaChoice),
+    Organize,
+    #[serde(skip_deserializing)]
+    Exchange(Box<super::social::Exchange>),
 }
 
 #[derive(Serialize)]
@@ -176,6 +179,7 @@ impl Evaluation {
             "campus_dorm" => actions.push(Action::CheckIn),
             "campus_room207" => {
                 actions.push(Action::Rest);
+                actions.push(Action::Organize);
                 if !self.state.met_kanna {
                     actions.extend([
                         Action::MeetKanna(KannaChoice::Introduce),
@@ -289,6 +293,22 @@ impl Evaluation {
                 }
                 ("check_in".into(), "办理宿舍入住".into(), 10, 0)
             }
+            Action::Organize => {
+                if place != "campus_room207" || !self.state.housed {
+                    blocked = Some("请先回到已入住的207。".into());
+                }
+                ("organize".into(), "整理自己的乐谱".into(), 10, 0)
+            }
+            Action::Exchange(turn) => {
+                if place != "campus_room207" || !self.state.housed || !self.state.met_kanna {
+                    blocked = Some("无法进行这轮互动".into());
+                }
+                let minutes = turn.validate(now).unwrap_or_else(|error| {
+                    blocked = Some(error);
+                    0
+                });
+                ("room_exchange".into(), turn.label().into(), minutes, 0)
+            }
             Action::Rest => {
                 if place != "campus_room207" || !self.state.housed {
                     blocked = Some("需在已入住的 207 宿舍休息".into());
@@ -314,7 +334,7 @@ impl Evaluation {
                 ("read_library".into(), "图书馆阅读".into(), 30, 0)
             }
             Action::MeetKanna(choice) => {
-                let present = (9..21).contains(&now.time().hour());
+                let present = super::social::available(now, 1);
                 if place != "campus_room207" || !self.state.housed || self.state.met_kanna {
                     blocked = Some("当前无法触发这次相遇".into());
                 } else if !present {

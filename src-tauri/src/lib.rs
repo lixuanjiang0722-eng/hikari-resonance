@@ -39,6 +39,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            game_saves::commands::room_interaction,
             game_saves::commands::list_game_saves,
             game_saves::commands::get_game_practice_log,
             game_saves::commands::perform_game_action,

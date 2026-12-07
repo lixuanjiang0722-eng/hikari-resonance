@@ -3,6 +3,8 @@ mod actions;
 mod allowance;
 pub(crate) mod commands;
 mod practice;
+mod provider;
+pub(crate) mod social;
 
 #[cfg(test)]
 mod action_tests;
@@ -126,6 +128,7 @@ pub(crate) struct CurrentGame {
     pending: Option<actions::PendingEvent>,
     events: Vec<actions::Event>,
     kanna_meeting: Option<actions::KannaMeeting>,
+    social: Option<social::Social>,
 }
 
 #[derive(Serialize)]
@@ -217,7 +220,16 @@ impl GameSaves {
                     academics::view(&mut tx, &id, &state.opening_id, world_local.naive_local())
                         .await?;
                 let action_view = actions::view(&mut tx, &id).await?;
+                let social = social::view(
+                    &mut tx,
+                    &id,
+                    world_local,
+                    state.location_id == "campus_room207",
+                    action_view.kanna_meeting.is_some(),
+                )
+                .await?;
                 Some(CurrentGame {
+                    social,
                     id,
                     character_name: profile.identity.name,
                     birth_date: birth,

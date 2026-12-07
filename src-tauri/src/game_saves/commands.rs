@@ -67,3 +67,15 @@ pub(crate) async fn get_game_practice_log(
         .await
         .map_err(|error| error.to_string())
 }
+
+#[tauri::command]
+pub(crate) async fn room_interaction(
+    store: State<'_, GameSaves>,
+    id: String,
+    request: String,
+    revision: i64,
+    mode: super::social::Mode,
+    text: String,
+) -> Result<(), String> {
+    store.interact(&id, &request, revision, mode, &text).await
+}
